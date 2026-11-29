@@ -1,38 +1,52 @@
 import { config } from 'dotenv'
 import { defineConfig } from 'drizzle-kit'
 
-config({
-  path: ['../../.env.local', '../../.env', '.env.local', '.env'],
+// Load only the dedicated migration environment.
+// The path is relative to the packages/db working directory.
+const migrationEnv = config({
+  path: '../../.env.migration.local',
+  override: true,
 })
 
+if (migrationEnv.error) {
+  throw migrationEnv.error
+}
+
 function getMigrationDatabaseUrl(): string {
-  // Prioritaskan koneksi direct (unpooled) agar drizzle-kit tidak terkena batasan PgBouncer pada Neon.
-  const directUrl = process.env.DIRECT_DATABASE_URL?.trim()
-  if (directUrl) {
-    return directUrl
+  const migrationUrl = process.env.DRIZZLE_MIGRATION_DATABASE_URL?.trim()
+
+  if (!migrationUrl) {
+    throw new Error(
+      'DRIZZLE_MIGRATION_DATABASE_URL is missing. ' +
+        'Configure it in the monorepo root .env.migration.local.',
+    )
   }
 
-  const pooledOrLocalUrl = process.env.DATABASE_URL?.trim()
-  if (pooledOrLocalUrl) {
-    return pooledOrLocalUrl
-  }
-
-  throw new Error(
-    'DIRECT_DATABASE_URL or DATABASE_URL is missing. Please configure it in the monorepo root .env.local or .env.',
-  )
+  return migrationUrl
 }
 
 export default defineConfig({
   dialect: 'postgresql',
+
+  // Existing project schema and migration directory.
   schema: './src/schema.ts',
   out: './drizzle',
+
   strict: true,
+
   tablesFilter: [
     '!spatial_ref_sys',
     '!geography_columns',
     '!geometry_columns',
     '!raster_columns',
   ],
+
+  // Store the migration journal in the existing drizzle schema.
+  migrations: {
+    schema: 'drizzle',
+    table: '__drizzle_migrations',
+  },
+
   dbCredentials: {
     url: getMigrationDatabaseUrl(),
   },
