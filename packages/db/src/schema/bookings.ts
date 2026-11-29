@@ -69,7 +69,9 @@ export const bookings = pgTable('bookings', {
   affiliateCommissionIdr: bigint('affiliate_commission_idr', { mode: 'number' })
     .default(0)
     .notNull(),
-  cancelPolicySnapshotJson: jsonb('cancel_policy_snapshot_json').notNull(),
+  cancelPolicySnapshotJson: jsonb('cancel_policy_snapshot_json')
+    .$type<Record<string, string | number | boolean | null>>()
+    .notNull(),
   productPolicyVersion: integer('product_policy_version').notNull(),
 
   // Operational state & opaque QR verification token

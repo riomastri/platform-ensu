@@ -23,7 +23,9 @@ export const notificationsOutbox = pgTable('notifications_outbox', {
   }),
   channel: notificationChannelEnum('channel').notNull(),
   templateCode: text('template_code').notNull(),
-  payloadJson: jsonb('payload_json').notNull(),
+  payloadJson: jsonb('payload_json')
+    .$type<Record<string, string | number | boolean | null>>()
+    .notNull(),
   status: notificationStatusEnum('status').default('PENDING').notNull(),
   attempts: integer('attempts').default(0).notNull(),
   lastError: text('last_error'),

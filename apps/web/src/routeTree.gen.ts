@@ -10,12 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/_admin'
+import { Route as SupplierRouteImport } from './routes/_supplier'
+import { Route as LocalePublicRouteImport } from './routes/$locale._public'
+import { Route as LocaleTravelerRouteImport } from './routes/$locale._traveler'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiConciergeRouteImport } from './routes/api/concierge'
+import { Route as LocalePublicIndexRouteImport } from './routes/$locale._public.index'
+import { Route as LocalePublicAuthRouteImport } from './routes/$locale._public.auth'
+import { Route as AdminAdminCatalogRouteImport } from './routes/_admin.admin.catalog'
+import { Route as AdminAdminOperationsRouteImport } from './routes/_admin.admin.operations'
+import { Route as SupplierSupplierIndexRouteImport } from './routes/_supplier.supplier.index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiWebhooksDokuRouteImport } from './routes/api/webhooks/doku'
+import { Route as LocalePublicDestinationsSlugRouteImport } from './routes/$locale._public.destinations.$slug'
+import { Route as LocalePublicExperiencesIndexRouteImport } from './routes/$locale._public.experiences.index'
+import { Route as LocalePublicExperiencesSlugRouteImport } from './routes/$locale._public.experiences.$slug'
+import { Route as LocalePublicItinerariesSlugRouteImport } from './routes/$locale._public.itineraries.$slug'
+import { Route as LocaleTravelerBookingsIndexRouteImport } from './routes/$locale._traveler.bookings.index'
+import { Route as LocaleTravelerCheckoutBookingIdRouteImport } from './routes/$locale._traveler.checkout.$bookingId'
+import { Route as LocaleTravelerPaymentsIdRouteImport } from './routes/$locale._traveler.payments.$id'
+import { Route as SupplierSupplierBookingsIdRouteImport } from './routes/_supplier.supplier.bookings.$id'
+import { Route as LocaleTravelerBookingsIdIndexRouteImport } from './routes/$locale._traveler.bookings.$id.index'
+import { Route as LocaleTravelerBookingsIdReviewRouteImport } from './routes/$locale._traveler.bookings.$id.review'
+import { Route as LocaleTravelerBookingsIdStatusRouteImport } from './routes/$locale._traveler.bookings.$id.status'
+import { Route as LocaleTravelerBookingsIdVoucherRouteImport } from './routes/$locale._traveler.bookings.$id.voucher'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupplierRoute = SupplierRouteImport.update({
+  id: '/_supplier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocalePublicRoute = LocalePublicRouteImport.update({
+  id: '/$locale/_public',
+  path: '/$locale',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleTravelerRoute = LocaleTravelerRouteImport.update({
+  id: '/$locale/_traveler',
+  path: '/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -23,40 +64,287 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiConciergeRoute = ApiConciergeRouteImport.update({
+  id: '/api/concierge',
+  path: '/api/concierge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocalePublicIndexRoute = LocalePublicIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
+const LocalePublicAuthRoute = LocalePublicAuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
+const AdminAdminCatalogRoute = AdminAdminCatalogRouteImport.update({
+  id: '/admin/catalog',
+  path: '/admin/catalog',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminOperationsRoute = AdminAdminOperationsRouteImport.update({
+  id: '/admin/operations',
+  path: '/admin/operations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const SupplierSupplierIndexRoute = SupplierSupplierIndexRouteImport.update({
+  id: '/supplier/',
+  path: '/supplier/',
+  getParentRoute: () => SupplierRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhooksDokuRoute = ApiWebhooksDokuRouteImport.update({
+  id: '/api/webhooks/doku',
+  path: '/api/webhooks/doku',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocalePublicDestinationsSlugRoute =
+  LocalePublicDestinationsSlugRouteImport.update({
+    id: '/destinations/$slug',
+    path: '/destinations/$slug',
+    getParentRoute: () => LocalePublicRoute,
+  } as any)
+const LocalePublicExperiencesIndexRoute =
+  LocalePublicExperiencesIndexRouteImport.update({
+    id: '/experiences/',
+    path: '/experiences/',
+    getParentRoute: () => LocalePublicRoute,
+  } as any)
+const LocalePublicExperiencesSlugRoute =
+  LocalePublicExperiencesSlugRouteImport.update({
+    id: '/experiences/$slug',
+    path: '/experiences/$slug',
+    getParentRoute: () => LocalePublicRoute,
+  } as any)
+const LocalePublicItinerariesSlugRoute =
+  LocalePublicItinerariesSlugRouteImport.update({
+    id: '/itineraries/$slug',
+    path: '/itineraries/$slug',
+    getParentRoute: () => LocalePublicRoute,
+  } as any)
+const LocaleTravelerBookingsIndexRoute =
+  LocaleTravelerBookingsIndexRouteImport.update({
+    id: '/bookings/',
+    path: '/bookings/',
+    getParentRoute: () => LocaleTravelerRoute,
+  } as any)
+const LocaleTravelerCheckoutBookingIdRoute =
+  LocaleTravelerCheckoutBookingIdRouteImport.update({
+    id: '/checkout/$bookingId',
+    path: '/checkout/$bookingId',
+    getParentRoute: () => LocaleTravelerRoute,
+  } as any)
+const LocaleTravelerPaymentsIdRoute =
+  LocaleTravelerPaymentsIdRouteImport.update({
+    id: '/payments/$id',
+    path: '/payments/$id',
+    getParentRoute: () => LocaleTravelerRoute,
+  } as any)
+const SupplierSupplierBookingsIdRoute =
+  SupplierSupplierBookingsIdRouteImport.update({
+    id: '/supplier/bookings/$id',
+    path: '/supplier/bookings/$id',
+    getParentRoute: () => SupplierRoute,
+  } as any)
+const LocaleTravelerBookingsIdIndexRoute =
+  LocaleTravelerBookingsIdIndexRouteImport.update({
+    id: '/bookings/$id/',
+    path: '/bookings/$id/',
+    getParentRoute: () => LocaleTravelerRoute,
+  } as any)
+const LocaleTravelerBookingsIdReviewRoute =
+  LocaleTravelerBookingsIdReviewRouteImport.update({
+    id: '/bookings/$id/review',
+    path: '/bookings/$id/review',
+    getParentRoute: () => LocaleTravelerRoute,
+  } as any)
+const LocaleTravelerBookingsIdStatusRoute =
+  LocaleTravelerBookingsIdStatusRouteImport.update({
+    id: '/bookings/$id/status',
+    path: '/bookings/$id/status',
+    getParentRoute: () => LocaleTravelerRoute,
+  } as any)
+const LocaleTravelerBookingsIdVoucherRoute =
+  LocaleTravelerBookingsIdVoucherRouteImport.update({
+    id: '/bookings/$id/voucher',
+    path: '/bookings/$id/voucher',
+    getParentRoute: () => LocaleTravelerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$locale': typeof LocaleTravelerRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/api/concierge': typeof ApiConciergeRoute
+  '/$locale/auth': typeof LocalePublicAuthRoute
+  '/admin/catalog': typeof AdminAdminCatalogRoute
+  '/admin/operations': typeof AdminAdminOperationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/webhooks/doku': typeof ApiWebhooksDokuRoute
+  '/$locale/': typeof LocalePublicIndexRoute
+  '/supplier/': typeof SupplierSupplierIndexRoute
+  '/$locale/destinations/$slug': typeof LocalePublicDestinationsSlugRoute
+  '/$locale/experiences/$slug': typeof LocalePublicExperiencesSlugRoute
+  '/$locale/itineraries/$slug': typeof LocalePublicItinerariesSlugRoute
+  '/$locale/checkout/$bookingId': typeof LocaleTravelerCheckoutBookingIdRoute
+  '/$locale/payments/$id': typeof LocaleTravelerPaymentsIdRoute
+  '/supplier/bookings/$id': typeof SupplierSupplierBookingsIdRoute
+  '/$locale/experiences/': typeof LocalePublicExperiencesIndexRoute
+  '/$locale/bookings/': typeof LocaleTravelerBookingsIndexRoute
+  '/$locale/bookings/$id/review': typeof LocaleTravelerBookingsIdReviewRoute
+  '/$locale/bookings/$id/status': typeof LocaleTravelerBookingsIdStatusRoute
+  '/$locale/bookings/$id/voucher': typeof LocaleTravelerBookingsIdVoucherRoute
+  '/$locale/bookings/$id/': typeof LocaleTravelerBookingsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$locale': typeof LocalePublicIndexRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/concierge': typeof ApiConciergeRoute
+  '/$locale/auth': typeof LocalePublicAuthRoute
+  '/admin/catalog': typeof AdminAdminCatalogRoute
+  '/admin/operations': typeof AdminAdminOperationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/webhooks/doku': typeof ApiWebhooksDokuRoute
+  '/supplier': typeof SupplierSupplierIndexRoute
+  '/$locale/destinations/$slug': typeof LocalePublicDestinationsSlugRoute
+  '/$locale/experiences/$slug': typeof LocalePublicExperiencesSlugRoute
+  '/$locale/itineraries/$slug': typeof LocalePublicItinerariesSlugRoute
+  '/$locale/checkout/$bookingId': typeof LocaleTravelerCheckoutBookingIdRoute
+  '/$locale/payments/$id': typeof LocaleTravelerPaymentsIdRoute
+  '/supplier/bookings/$id': typeof SupplierSupplierBookingsIdRoute
+  '/$locale/experiences': typeof LocalePublicExperiencesIndexRoute
+  '/$locale/bookings': typeof LocaleTravelerBookingsIndexRoute
+  '/$locale/bookings/$id/review': typeof LocaleTravelerBookingsIdReviewRoute
+  '/$locale/bookings/$id/status': typeof LocaleTravelerBookingsIdStatusRoute
+  '/$locale/bookings/$id/voucher': typeof LocaleTravelerBookingsIdVoucherRoute
+  '/$locale/bookings/$id': typeof LocaleTravelerBookingsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_admin': typeof AdminRouteWithChildren
+  '/_supplier': typeof SupplierRouteWithChildren
+  '/$locale/_public': typeof LocalePublicRouteWithChildren
+  '/$locale/_traveler': typeof LocaleTravelerRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/api/concierge': typeof ApiConciergeRoute
+  '/$locale/_public/auth': typeof LocalePublicAuthRoute
+  '/_admin/admin/catalog': typeof AdminAdminCatalogRoute
+  '/_admin/admin/operations': typeof AdminAdminOperationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/webhooks/doku': typeof ApiWebhooksDokuRoute
+  '/$locale/_public/': typeof LocalePublicIndexRoute
+  '/_supplier/supplier/': typeof SupplierSupplierIndexRoute
+  '/$locale/_public/destinations/$slug': typeof LocalePublicDestinationsSlugRoute
+  '/$locale/_public/experiences/$slug': typeof LocalePublicExperiencesSlugRoute
+  '/$locale/_public/itineraries/$slug': typeof LocalePublicItinerariesSlugRoute
+  '/$locale/_traveler/checkout/$bookingId': typeof LocaleTravelerCheckoutBookingIdRoute
+  '/$locale/_traveler/payments/$id': typeof LocaleTravelerPaymentsIdRoute
+  '/_supplier/supplier/bookings/$id': typeof SupplierSupplierBookingsIdRoute
+  '/$locale/_public/experiences/': typeof LocalePublicExperiencesIndexRoute
+  '/$locale/_traveler/bookings/': typeof LocaleTravelerBookingsIndexRoute
+  '/$locale/_traveler/bookings/$id/review': typeof LocaleTravelerBookingsIdReviewRoute
+  '/$locale/_traveler/bookings/$id/status': typeof LocaleTravelerBookingsIdStatusRoute
+  '/$locale/_traveler/bookings/$id/voucher': typeof LocaleTravelerBookingsIdVoucherRoute
+  '/$locale/_traveler/bookings/$id/': typeof LocaleTravelerBookingsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/chat' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/$locale'
+    | '/api/chat'
+    | '/api/concierge'
+    | '/$locale/auth'
+    | '/admin/catalog'
+    | '/admin/operations'
+    | '/api/auth/$'
+    | '/api/webhooks/doku'
+    | '/$locale/'
+    | '/supplier/'
+    | '/$locale/destinations/$slug'
+    | '/$locale/experiences/$slug'
+    | '/$locale/itineraries/$slug'
+    | '/$locale/checkout/$bookingId'
+    | '/$locale/payments/$id'
+    | '/supplier/bookings/$id'
+    | '/$locale/experiences/'
+    | '/$locale/bookings/'
+    | '/$locale/bookings/$id/review'
+    | '/$locale/bookings/$id/status'
+    | '/$locale/bookings/$id/voucher'
+    | '/$locale/bookings/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/chat' | '/api/auth/$'
-  id: '__root__' | '/' | '/api/chat' | '/api/auth/$'
+  to:
+    | '/'
+    | '/$locale'
+    | '/api/chat'
+    | '/api/concierge'
+    | '/$locale/auth'
+    | '/admin/catalog'
+    | '/admin/operations'
+    | '/api/auth/$'
+    | '/api/webhooks/doku'
+    | '/supplier'
+    | '/$locale/destinations/$slug'
+    | '/$locale/experiences/$slug'
+    | '/$locale/itineraries/$slug'
+    | '/$locale/checkout/$bookingId'
+    | '/$locale/payments/$id'
+    | '/supplier/bookings/$id'
+    | '/$locale/experiences'
+    | '/$locale/bookings'
+    | '/$locale/bookings/$id/review'
+    | '/$locale/bookings/$id/status'
+    | '/$locale/bookings/$id/voucher'
+    | '/$locale/bookings/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_admin'
+    | '/_supplier'
+    | '/$locale/_public'
+    | '/$locale/_traveler'
+    | '/api/chat'
+    | '/api/concierge'
+    | '/$locale/_public/auth'
+    | '/_admin/admin/catalog'
+    | '/_admin/admin/operations'
+    | '/api/auth/$'
+    | '/api/webhooks/doku'
+    | '/$locale/_public/'
+    | '/_supplier/supplier/'
+    | '/$locale/_public/destinations/$slug'
+    | '/$locale/_public/experiences/$slug'
+    | '/$locale/_public/itineraries/$slug'
+    | '/$locale/_traveler/checkout/$bookingId'
+    | '/$locale/_traveler/payments/$id'
+    | '/_supplier/supplier/bookings/$id'
+    | '/$locale/_public/experiences/'
+    | '/$locale/_traveler/bookings/'
+    | '/$locale/_traveler/bookings/$id/review'
+    | '/$locale/_traveler/bookings/$id/status'
+    | '/$locale/_traveler/bookings/$id/voucher'
+    | '/$locale/_traveler/bookings/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  SupplierRoute: typeof SupplierRouteWithChildren
+  LocalePublicRoute: typeof LocalePublicRouteWithChildren
+  LocaleTravelerRoute: typeof LocaleTravelerRouteWithChildren
   ApiChatRoute: typeof ApiChatRoute
+  ApiConciergeRoute: typeof ApiConciergeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiWebhooksDokuRoute: typeof ApiWebhooksDokuRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,12 +356,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_admin': {
+      id: '/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_supplier': {
+      id: '/_supplier'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SupplierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/_public': {
+      id: '/$locale/_public'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocalePublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/_traveler': {
+      id: '/$locale/_traveler'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleTravelerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/concierge': {
+      id: '/api/concierge'
+      path: '/api/concierge'
+      fullPath: '/api/concierge'
+      preLoaderRoute: typeof ApiConciergeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/_public/': {
+      id: '/$locale/_public/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocalePublicIndexRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/auth': {
+      id: '/$locale/_public/auth'
+      path: '/auth'
+      fullPath: '/$locale/auth'
+      preLoaderRoute: typeof LocalePublicAuthRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/_admin/admin/catalog': {
+      id: '/_admin/admin/catalog'
+      path: '/admin/catalog'
+      fullPath: '/admin/catalog'
+      preLoaderRoute: typeof AdminAdminCatalogRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/operations': {
+      id: '/_admin/admin/operations'
+      path: '/admin/operations'
+      fullPath: '/admin/operations'
+      preLoaderRoute: typeof AdminAdminOperationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_supplier/supplier/': {
+      id: '/_supplier/supplier/'
+      path: '/supplier'
+      fullPath: '/supplier/'
+      preLoaderRoute: typeof SupplierSupplierIndexRouteImport
+      parentRoute: typeof SupplierRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -82,13 +440,182 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhooks/doku': {
+      id: '/api/webhooks/doku'
+      path: '/api/webhooks/doku'
+      fullPath: '/api/webhooks/doku'
+      preLoaderRoute: typeof ApiWebhooksDokuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/_public/destinations/$slug': {
+      id: '/$locale/_public/destinations/$slug'
+      path: '/destinations/$slug'
+      fullPath: '/$locale/destinations/$slug'
+      preLoaderRoute: typeof LocalePublicDestinationsSlugRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/experiences/': {
+      id: '/$locale/_public/experiences/'
+      path: '/experiences'
+      fullPath: '/$locale/experiences/'
+      preLoaderRoute: typeof LocalePublicExperiencesIndexRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/experiences/$slug': {
+      id: '/$locale/_public/experiences/$slug'
+      path: '/experiences/$slug'
+      fullPath: '/$locale/experiences/$slug'
+      preLoaderRoute: typeof LocalePublicExperiencesSlugRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/itineraries/$slug': {
+      id: '/$locale/_public/itineraries/$slug'
+      path: '/itineraries/$slug'
+      fullPath: '/$locale/itineraries/$slug'
+      preLoaderRoute: typeof LocalePublicItinerariesSlugRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_traveler/bookings/': {
+      id: '/$locale/_traveler/bookings/'
+      path: '/bookings'
+      fullPath: '/$locale/bookings/'
+      preLoaderRoute: typeof LocaleTravelerBookingsIndexRouteImport
+      parentRoute: typeof LocaleTravelerRoute
+    }
+    '/$locale/_traveler/checkout/$bookingId': {
+      id: '/$locale/_traveler/checkout/$bookingId'
+      path: '/checkout/$bookingId'
+      fullPath: '/$locale/checkout/$bookingId'
+      preLoaderRoute: typeof LocaleTravelerCheckoutBookingIdRouteImport
+      parentRoute: typeof LocaleTravelerRoute
+    }
+    '/$locale/_traveler/payments/$id': {
+      id: '/$locale/_traveler/payments/$id'
+      path: '/payments/$id'
+      fullPath: '/$locale/payments/$id'
+      preLoaderRoute: typeof LocaleTravelerPaymentsIdRouteImport
+      parentRoute: typeof LocaleTravelerRoute
+    }
+    '/_supplier/supplier/bookings/$id': {
+      id: '/_supplier/supplier/bookings/$id'
+      path: '/supplier/bookings/$id'
+      fullPath: '/supplier/bookings/$id'
+      preLoaderRoute: typeof SupplierSupplierBookingsIdRouteImport
+      parentRoute: typeof SupplierRoute
+    }
+    '/$locale/_traveler/bookings/$id/': {
+      id: '/$locale/_traveler/bookings/$id/'
+      path: '/bookings/$id'
+      fullPath: '/$locale/bookings/$id/'
+      preLoaderRoute: typeof LocaleTravelerBookingsIdIndexRouteImport
+      parentRoute: typeof LocaleTravelerRoute
+    }
+    '/$locale/_traveler/bookings/$id/review': {
+      id: '/$locale/_traveler/bookings/$id/review'
+      path: '/bookings/$id/review'
+      fullPath: '/$locale/bookings/$id/review'
+      preLoaderRoute: typeof LocaleTravelerBookingsIdReviewRouteImport
+      parentRoute: typeof LocaleTravelerRoute
+    }
+    '/$locale/_traveler/bookings/$id/status': {
+      id: '/$locale/_traveler/bookings/$id/status'
+      path: '/bookings/$id/status'
+      fullPath: '/$locale/bookings/$id/status'
+      preLoaderRoute: typeof LocaleTravelerBookingsIdStatusRouteImport
+      parentRoute: typeof LocaleTravelerRoute
+    }
+    '/$locale/_traveler/bookings/$id/voucher': {
+      id: '/$locale/_traveler/bookings/$id/voucher'
+      path: '/bookings/$id/voucher'
+      fullPath: '/$locale/bookings/$id/voucher'
+      preLoaderRoute: typeof LocaleTravelerBookingsIdVoucherRouteImport
+      parentRoute: typeof LocaleTravelerRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAdminCatalogRoute: typeof AdminAdminCatalogRoute
+  AdminAdminOperationsRoute: typeof AdminAdminOperationsRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminCatalogRoute: AdminAdminCatalogRoute,
+  AdminAdminOperationsRoute: AdminAdminOperationsRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface SupplierRouteChildren {
+  SupplierSupplierIndexRoute: typeof SupplierSupplierIndexRoute
+  SupplierSupplierBookingsIdRoute: typeof SupplierSupplierBookingsIdRoute
+}
+
+const SupplierRouteChildren: SupplierRouteChildren = {
+  SupplierSupplierIndexRoute: SupplierSupplierIndexRoute,
+  SupplierSupplierBookingsIdRoute: SupplierSupplierBookingsIdRoute,
+}
+
+const SupplierRouteWithChildren = SupplierRoute._addFileChildren(
+  SupplierRouteChildren,
+)
+
+interface LocalePublicRouteChildren {
+  LocalePublicAuthRoute: typeof LocalePublicAuthRoute
+  LocalePublicIndexRoute: typeof LocalePublicIndexRoute
+  LocalePublicDestinationsSlugRoute: typeof LocalePublicDestinationsSlugRoute
+  LocalePublicExperiencesSlugRoute: typeof LocalePublicExperiencesSlugRoute
+  LocalePublicItinerariesSlugRoute: typeof LocalePublicItinerariesSlugRoute
+  LocalePublicExperiencesIndexRoute: typeof LocalePublicExperiencesIndexRoute
+}
+
+const LocalePublicRouteChildren: LocalePublicRouteChildren = {
+  LocalePublicAuthRoute: LocalePublicAuthRoute,
+  LocalePublicIndexRoute: LocalePublicIndexRoute,
+  LocalePublicDestinationsSlugRoute: LocalePublicDestinationsSlugRoute,
+  LocalePublicExperiencesSlugRoute: LocalePublicExperiencesSlugRoute,
+  LocalePublicItinerariesSlugRoute: LocalePublicItinerariesSlugRoute,
+  LocalePublicExperiencesIndexRoute: LocalePublicExperiencesIndexRoute,
+}
+
+const LocalePublicRouteWithChildren = LocalePublicRoute._addFileChildren(
+  LocalePublicRouteChildren,
+)
+
+interface LocaleTravelerRouteChildren {
+  LocaleTravelerCheckoutBookingIdRoute: typeof LocaleTravelerCheckoutBookingIdRoute
+  LocaleTravelerPaymentsIdRoute: typeof LocaleTravelerPaymentsIdRoute
+  LocaleTravelerBookingsIndexRoute: typeof LocaleTravelerBookingsIndexRoute
+  LocaleTravelerBookingsIdReviewRoute: typeof LocaleTravelerBookingsIdReviewRoute
+  LocaleTravelerBookingsIdStatusRoute: typeof LocaleTravelerBookingsIdStatusRoute
+  LocaleTravelerBookingsIdVoucherRoute: typeof LocaleTravelerBookingsIdVoucherRoute
+  LocaleTravelerBookingsIdIndexRoute: typeof LocaleTravelerBookingsIdIndexRoute
+}
+
+const LocaleTravelerRouteChildren: LocaleTravelerRouteChildren = {
+  LocaleTravelerCheckoutBookingIdRoute: LocaleTravelerCheckoutBookingIdRoute,
+  LocaleTravelerPaymentsIdRoute: LocaleTravelerPaymentsIdRoute,
+  LocaleTravelerBookingsIndexRoute: LocaleTravelerBookingsIndexRoute,
+  LocaleTravelerBookingsIdReviewRoute: LocaleTravelerBookingsIdReviewRoute,
+  LocaleTravelerBookingsIdStatusRoute: LocaleTravelerBookingsIdStatusRoute,
+  LocaleTravelerBookingsIdVoucherRoute: LocaleTravelerBookingsIdVoucherRoute,
+  LocaleTravelerBookingsIdIndexRoute: LocaleTravelerBookingsIdIndexRoute,
+}
+
+const LocaleTravelerRouteWithChildren = LocaleTravelerRoute._addFileChildren(
+  LocaleTravelerRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  SupplierRoute: SupplierRouteWithChildren,
+  LocalePublicRoute: LocalePublicRouteWithChildren,
+  LocaleTravelerRoute: LocaleTravelerRouteWithChildren,
   ApiChatRoute: ApiChatRoute,
+  ApiConciergeRoute: ApiConciergeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiWebhooksDokuRoute: ApiWebhooksDokuRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

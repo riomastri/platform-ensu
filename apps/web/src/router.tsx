@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, isServer } from '@tanstack/react-query'
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 import { routeTree } from './routeTree.gen'
@@ -8,6 +8,8 @@ export function getRouter() {
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,
+        // Wajib Infinity di sisi server untuk mencegah kebocoran memori AsyncLocalStorage saat SSR.
+        gcTime: isServer ? Infinity : 5 * 60 * 1000,
       },
     },
   })

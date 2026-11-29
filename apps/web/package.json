@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.9.0"
+    "node": ">=26.0.0"
   },
   "imports": {
     "#/*": "./src/*"
@@ -23,7 +23,10 @@
     "@encounter/api": "workspace:*",
     "@encounter/db": "workspace:*",
     "@encounter/design-tokens": "workspace:*",
+    "@encounter/domain": "workspace:*",
+    "@encounter/integrations": "workspace:*",
     "@encounter/shared": "workspace:*",
+    "@encounter/ui": "workspace:*",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
@@ -36,17 +39,23 @@
     "@tanstack/ai-openrouter": "^1.1.2",
     "@tanstack/ai-react": "^1.1.1",
     "@tanstack/react-devtools": "0.10.15",
+    "@tanstack/react-form": "^1.12.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-router-devtools": "1.167.4",
     "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "1.169.7",
+    "@tanstack/react-table": "^9.0.0-alpha.4",
     "@unpic/react": "^1.0.2",
     "better-auth": "^1.7.28",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "drizzle-orm": "^0.45.1",
     "lucide-react": "^1.83.0",
+    "maplibre-gl": "^5.3.0",
     "nitro": "3.0.261103-rc",
+    "pg-boss": "^12.0.0",
+    "pmtiles": "^4.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "shadcn": "^4.23.1",

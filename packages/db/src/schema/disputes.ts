@@ -74,7 +74,9 @@ export const disputes = pgTable('disputes', {
     .notNull()
     .references(() => user.id, { onDelete: 'restrict' }),
   status: disputeStatusEnum('status').default('OPEN').notNull(),
-  evidenceJson: jsonb('evidence_json').notNull(),
+  evidenceJson: jsonb('evidence_json')
+    .$type<Record<string, string | number | boolean | null>>()
+    .notNull(),
   resolutionNotes: text('resolution_notes'),
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()

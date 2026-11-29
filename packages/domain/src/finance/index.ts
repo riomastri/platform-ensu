@@ -207,3 +207,142 @@ export function evaluateT4LateCancelSettlement(input: {
     platformCommissionIdr,
   }
 }
+
+export function build1pBookingLedgerPostings(input: {
+  bookingId: string
+  supplierId: string
+  cashAccount: 'CASH_DOKU_CLEARING' | 'CASH_WISE_BANK'
+  netPayableIdr: number
+  pdfCreditAppliedIdr: number
+  grossTotalIdr: number
+  communityShareIdr: number
+  idempotencyPrefix?: string
+}): LedgerPostingInput[] {
+  const prefix = input.idempotencyPrefix ?? `1p-pay:${input.bookingId}`
+  const entries: LedgerPostingInput[] = []
+
+  if (input.netPayableIdr > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: input.cashAccount,
+      direction: 'DEBIT',
+      amountIdr: input.netPayableIdr,
+      idempotencyKey: `${prefix}:cash`,
+    })
+  }
+  if (input.pdfCreditAppliedIdr > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: 'PDF_CREDIT_DISCOUNT_EXPENSE',
+      direction: 'DEBIT',
+      amountIdr: input.pdfCreditAppliedIdr,
+      idempotencyKey: `${prefix}:pdf-credit`,
+    })
+  }
+
+  const net1pRev = Math.max(0, input.grossTotalIdr - input.communityShareIdr)
+  if (net1pRev > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: 'PLATFORM_1P_GROSS_REV',
+      direction: 'CREDIT',
+      amountIdr: net1pRev,
+      idempotencyKey: `${prefix}:rev-1p`,
+    })
+  }
+  if (input.communityShareIdr > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: 'MENTAWAI_COMMUNITY_PAYABLE',
+      direction: 'CREDIT',
+      amountIdr: input.communityShareIdr,
+      idempotencyKey: `${prefix}:mentawai-share`,
+    })
+  }
+
+  return entries
+}
+
+export function build3pBookingLedgerPostings(input: {
+  bookingId: string
+  supplierId: string
+  netPayableIdr: number
+  pdfCreditAppliedIdr: number
+  supplierNetIdr: number
+  platformCommissionIdr: number
+  idempotencyPrefix?: string
+}): LedgerPostingInput[] {
+  const prefix = input.idempotencyPrefix ?? `3p-pay:${input.bookingId}`
+  const entries: LedgerPostingInput[] = []
+
+  if (input.netPayableIdr > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: 'CASH_DOKU_CLEARING',
+      direction: 'DEBIT',
+      amountIdr: input.netPayableIdr,
+      idempotencyKey: `${prefix}:cash`,
+    })
+  }
+  if (input.pdfCreditAppliedIdr > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: 'PDF_CREDIT_DISCOUNT_EXPENSE',
+      direction: 'DEBIT',
+      amountIdr: input.pdfCreditAppliedIdr,
+      idempotencyKey: `${prefix}:pdf-credit`,
+    })
+  }
+  if (input.supplierNetIdr > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: 'SUPPLIER_PAYABLE',
+      direction: 'CREDIT',
+      amountIdr: input.supplierNetIdr,
+      idempotencyKey: `${prefix}:supplier-payable`,
+    })
+  }
+  if (input.platformCommissionIdr > 0) {
+    entries.push({
+      bookingId: input.bookingId,
+      supplierId: input.supplierId,
+      accountCode: 'PLATFORM_COMMISSION_REV',
+      direction: 'CREDIT',
+      amountIdr: input.platformCommissionIdr,
+      idempotencyKey: `${prefix}:platform-comm`,
+    })
+  }
+
+  return entries
+}
+
+export function buildItineraryOrderLedgerPostings(input: {
+  itineraryOrderId: string
+  priceIdr: number
+  idempotencyPrefix?: string
+}): LedgerPostingInput[] {
+  const prefix = input.idempotencyPrefix ?? `itin-pay:${input.itineraryOrderId}`
+  return [
+    {
+      itineraryOrderId: input.itineraryOrderId,
+      accountCode: 'CASH_DOKU_CLEARING',
+      direction: 'DEBIT',
+      amountIdr: input.priceIdr,
+      idempotencyKey: `${prefix}:cash`,
+    },
+    {
+      itineraryOrderId: input.itineraryOrderId,
+      accountCode: 'ITINERARY_DIGITAL_REV',
+      direction: 'CREDIT',
+      amountIdr: input.priceIdr,
+      idempotencyKey: `${prefix}:rev`,
+    },
+  ]
+}

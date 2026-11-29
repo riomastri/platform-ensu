@@ -3,18 +3,22 @@ import type { FormEvent } from 'react'
 
 import { AlertCircle, Info, Loader2 } from 'lucide-react'
 
-import { Alert, AlertDescription } from '#/components/ui/alert'
-import { Button } from '#/components/ui/button'
 import {
+  Alert,
+  AlertDescription,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card'
-import { Input } from '#/components/ui/input'
-import { Label } from '#/components/ui/label'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '#/components/ui/tabs'
+  Input,
+  Label,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@encounter/ui'
 import { authClient } from '#/lib/auth-client'
 
 type AuthMode = 'sign-in' | 'sign-up'

@@ -1,0 +1,26 @@
+{
+  "brand": "Encounter Sumatra",
+  "nav": {
+    "experiences": "Experiences",
+    "destinations": "Destinations",
+    "itineraries": "Itinerary Guides",
+    "myBookings": "My Bookings",
+    "supplierPortal": "Supplier Portal",
+    "adminConsole": "Admin Console",
+    "signIn": "Sign In",
+    "aiConcierge": "AI Concierge"
+  },
+  "hero": {
+    "title": "Explore Authentic Curated Sumatra",
+    "subtitle": "First-Party Signature expeditions and verified local experiences across West Sumatra & Mentawai.",
+    "ctaExplore": "Explore Experiences",
+    "ctaAi": "Ask AI Concierge"
+  },
+  "common": {
+    "idrOnlyNotice": "All payments are processed strictly in IDR without Dynamic Currency Conversion (DCC).",
+    "piiMaskedNotice": "Direct contact details remain hidden until booking is confirmed.",
+    "emergency247": "24/7 Active Travel Emergency: +62-811-ENCOUNTER",
+    "requestToBook": "Request to Book",
+    "loading": "Loading..."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Encounter Sumatra",
+  "short_name": "Encounter Sumatra",
+  "description": "Curated Sumatra & Mentawai travel marketplace and AI Concierge.",
+  "start_url": "/en/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "lang": "en"
+}

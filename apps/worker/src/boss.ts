@@ -1,0 +1,42 @@
+import { createDbPool, type DbClient } from '@encounter/db'
+import * as schema from '@encounter/db/schema'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import { PgBoss } from 'pg-boss'
+
+export const WORKER_QUEUES = {
+  BOOKING_REVIEW_TIMEOUT: 'booking.review-timeout',
+  BOOKING_PAYMENT_TIMEOUT: 'booking.payment-timeout',
+  VOUCHER_GENERATE_PDF: 'voucher.generate-pdf',
+  ITINERARY_GENERATE_PDF: 'itinerary.generate-pdf',
+  NOTIFY_DISPATCH: 'notify.dispatch',
+  DOKU_RECONCILE: 'doku.reconcile',
+  WISE_POLL_MUTATIONS: 'wise.poll-mutations',
+  COMPLAINT_WINDOW_ELAPSED: 'settlement.complaint-window-elapsed',
+  AI_RAG_SYNC: 'ai.rag-sync',
+} as const
+
+export function createWorkerPool() {
+  const rawMax = process.env.DB_POOL_MAX_WORKER?.trim()
+  const max = rawMax ? Number.parseInt(rawMax, 10) : 15
+  return createDbPool(Number.isFinite(max) && max > 0 ? max : 15)
+}
+
+export function createWorkerDb(pool: ReturnType<typeof createWorkerPool>): DbClient {
+  return drizzle({ client: pool, schema })
+}
+
+export function createBossInstance(): PgBoss {
+  const connectionString =
+    process.env.DIRECT_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim()
+
+  if (!connectionString) {
+    throw new Error(
+      '[worker] DATABASE_URL or DIRECT_DATABASE_URL is required for pg-boss.',
+    )
+  }
+
+  return new PgBoss({
+    connectionString,
+    max: 5,
+  })
+}

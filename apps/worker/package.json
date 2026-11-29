@@ -1,0 +1,32 @@
+{
+  "name": "@encounter/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "worker": "node --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env --experimental-strip-types src/index.ts",
+    "dev": "bun --watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
+  },
+  "dependencies": {
+    "@encounter/db": "workspace:*",
+    "@encounter/domain": "workspace:*",
+    "@encounter/integrations": "workspace:*",
+    "@encounter/shared": "workspace:*",
+    "drizzle-orm": "^0.45.1",
+    "pg": "^8.16.3",
+    "pg-boss": "^12.0.0"
+  },
+  "devDependencies": {
+    "@tanstack/eslint-config": "0.5.0",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.15.6",
+    "eslint": "^9.20.0",
+    "typescript": "^6.0.2"
+  }
+}

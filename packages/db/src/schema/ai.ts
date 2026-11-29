@@ -98,7 +98,9 @@ export const aiToolAuditLogs = pgTable('ai_tool_audit_logs', {
     .notNull()
     .references(() => aiThreads.id, { onDelete: 'cascade' }),
   toolName: text('tool_name').notNull(),
-  argsScrubbedJson: jsonb('args_scrubbed_json').notNull(),
+  argsScrubbedJson: jsonb('args_scrubbed_json')
+    .$type<Record<string, string | number | boolean | null>>()
+    .notNull(),
   approvalRequired: boolean('approval_required').default(false).notNull(),
   approvalResolvedByUserId: text('approval_resolved_by_user_id').references(
     () => user.id,

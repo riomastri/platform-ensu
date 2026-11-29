@@ -135,6 +135,15 @@ export function computeBookingFinancialSnapshot(
 }
 
 /**
+ * Generates a unique human-readable booking code (`ES-YYYYMMDD-XXXXXX`).
+ */
+export function generateBookingCode(now: Date = new Date()): string {
+  const ymd = now.toISOString().slice(0, 10).replace(/-/g, '')
+  const suffix = randomBytes(3).toString('hex').toUpperCase()
+  return `ES-${ymd}-${suffix}`
+}
+
+/**
  * Token verifikasi opaque >= 128-bit (24 byte = 192-bit) CSPRNG.
  */
 export function generateOpaqueVoucherToken(): string {

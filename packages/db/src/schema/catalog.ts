@@ -62,7 +62,9 @@ export const experiences = pgTable(
       precision: 5,
       scale: 2,
     }),
-    customCancelPolicyJson: jsonb('custom_cancel_policy_json'),
+    customCancelPolicyJson: jsonb('custom_cancel_policy_json').$type<
+      Record<string, string | number | boolean | null>
+    >(),
     policyVersion: integer('policy_version').default(1).notNull(),
     status: experienceStatusEnum('status').default('pending_review').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })

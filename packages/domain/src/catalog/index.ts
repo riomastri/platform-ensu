@@ -3,6 +3,7 @@ import {
   type BookingStatus,
   type CapacityBasis,
   type InventoryMode,
+  type OperatorTier,
 } from '@encounter/shared'
 
 export function validateExperienceCapacityBasis(
@@ -40,6 +41,7 @@ export interface ExperiencePublicInput {
   id: string
   slug: string
   category: string
+  operatorTier: OperatorTier
   titleId: string
   titleEn: string
   summaryId: string
@@ -61,6 +63,7 @@ export function sanitizeExperienceForPublic(exp: ExperiencePublicInput) {
     id: exp.id,
     slug: exp.slug,
     category: exp.category,
+    operatorTier: exp.operatorTier,
     titleId: exp.titleId,
     titleEn: exp.titleEn,
     summaryId: exp.summaryId,

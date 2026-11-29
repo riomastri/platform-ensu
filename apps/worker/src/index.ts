@@ -1,0 +1,132 @@
+import {
+  createBossInstance,
+  createWorkerDb,
+  createWorkerPool,
+  WORKER_QUEUES,
+} from './boss'
+import {
+  handleComplaintWindowElapsedJob,
+  type ComplaintWindowElapsedPayload,
+} from './jobs/complaint-window'
+import { handleDokuReconcileJob } from './jobs/doku-reconcile'
+import {
+  handleItineraryPdfJob,
+  type ItineraryPdfPayload,
+} from './jobs/itinerary-pdf'
+import { handleNotifyDispatchJob, type NotifyDispatchPayload } from './jobs/notify'
+import {
+  handlePaymentTimeoutJob,
+  type PaymentTimeoutPayload,
+} from './jobs/payment-timeout'
+import { handleRagSyncJob, type RagSyncPayload } from './jobs/rag-sync'
+import {
+  handleReviewTimeoutJob,
+  type ReviewTimeoutPayload,
+} from './jobs/review-timeout'
+import { handleVoucherPdfJob, type VoucherPdfPayload } from './jobs/voucher-pdf'
+import { handleWisePollMutationsJob } from './jobs/wise-reconcile'
+
+async function startWorker() {
+  const pool = createWorkerPool()
+  const db = createWorkerDb(pool)
+  const boss = createBossInstance()
+
+  boss.on('error', (error) => {
+    console.error('[worker] pg-boss error:', error)
+  })
+
+  await boss.start()
+
+  for (const queueName of Object.values(WORKER_QUEUES)) {
+    await boss.createQueue(queueName)
+  }
+
+  await boss.work<ReviewTimeoutPayload>(
+    WORKER_QUEUES.BOOKING_REVIEW_TIMEOUT,
+    async (jobs) => {
+      for (const job of jobs) {
+        await handleReviewTimeoutJob(db, job.data)
+      }
+    },
+  )
+
+  await boss.work<PaymentTimeoutPayload>(
+    WORKER_QUEUES.BOOKING_PAYMENT_TIMEOUT,
+    async (jobs) => {
+      for (const job of jobs) {
+        await handlePaymentTimeoutJob(db, job.data)
+      }
+    },
+  )
+
+  await boss.work<VoucherPdfPayload>(
+    WORKER_QUEUES.VOUCHER_GENERATE_PDF,
+    async (jobs) => {
+      for (const job of jobs) {
+        await handleVoucherPdfJob(db, job.data)
+      }
+    },
+  )
+
+  await boss.work<ItineraryPdfPayload>(
+    WORKER_QUEUES.ITINERARY_GENERATE_PDF,
+    async (jobs) => {
+      for (const job of jobs) {
+        await handleItineraryPdfJob(db, job.data)
+      }
+    },
+  )
+
+  await boss.work<NotifyDispatchPayload>(
+    WORKER_QUEUES.NOTIFY_DISPATCH,
+    async (jobs) => {
+      for (const job of jobs) {
+        await handleNotifyDispatchJob(db, job.data)
+      }
+    },
+  )
+
+  await boss.work(WORKER_QUEUES.DOKU_RECONCILE, async () => {
+    await handleDokuReconcileJob(db)
+  })
+
+  await boss.work(WORKER_QUEUES.WISE_POLL_MUTATIONS, async () => {
+    await handleWisePollMutationsJob(db)
+  })
+
+  await boss.work<ComplaintWindowElapsedPayload>(
+    WORKER_QUEUES.COMPLAINT_WINDOW_ELAPSED,
+    async (jobs) => {
+      for (const job of jobs) {
+        await handleComplaintWindowElapsedJob(db, job.data)
+      }
+    },
+  )
+
+  await boss.work<RagSyncPayload>(WORKER_QUEUES.AI_RAG_SYNC, async (jobs) => {
+    for (const job of jobs) {
+      await handleRagSyncJob(db, job.data)
+    }
+  })
+
+  await boss.schedule(WORKER_QUEUES.DOKU_RECONCILE, '*/5 * * * *')
+  await boss.schedule(WORKER_QUEUES.WISE_POLL_MUTATIONS, '*/5 * * * *')
+  await boss.schedule(WORKER_QUEUES.AI_RAG_SYNC, '0 */6 * * *')
+
+  console.info('[worker] pg-boss v12 worker started with 9 registered queues.')
+
+  const shutdown = async () => {
+    console.info('[worker] Shutting down gracefully...')
+    await boss.stop()
+    await pool.end()
+    process.exit(0)
+  }
+
+  process.on('SIGINT', () => void shutdown())
+  process.on('SIGTERM', () => void shutdown())
+}
+
+startWorker().catch((error) => {
+  console.error('[worker] Fatal startup error:', error)
+  process.exit(1)
+})

@@ -1,0 +1,26 @@
+{
+  "brand": "Encounter Sumatra",
+  "nav": {
+    "experiences": "Pengalaman",
+    "destinations": "Destinasi",
+    "itineraries": "Panduan Itinerary",
+    "myBookings": "Pesanan Saya",
+    "supplierPortal": "Portal Mitra",
+    "adminConsole": "Konsol Admin",
+    "signIn": "Masuk",
+    "aiConcierge": "AI Concierge"
+  },
+  "hero": {
+    "title": "Jelajahi Sumatra Otentik & Terkurasi",
+    "subtitle": "Paket Signature First-Party dan pengalaman lokal terverifikasi di Sumatera Barat & Mentawai.",
+    "ctaExplore": "Cari Pengalaman",
+    "ctaAi": "Tanya AI Concierge"
+  },
+  "common": {
+    "idrOnlyNotice": "Semua pembayaran diproses dalam IDR tanpa konversi mata uang dinamis (DCC).",
+    "piiMaskedNotice": "Kontak langsung disembunyikan hingga pemesanan terkonfirmasi.",
+    "emergency247": "Darurat Perjalanan 24/7: +62-811-ENCOUNTER",
+    "requestToBook": "Ajukan Pemesanan",
+    "loading": "Memuat..."
+  }
+}
