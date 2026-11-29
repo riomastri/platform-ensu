@@ -1,0 +1,37 @@
+{
+  "name": "@encounter/integrations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./doku": "./src/doku/index.ts",
+    "./midtrans-port": "./src/midtrans-port/index.ts",
+    "./wise": "./src/wise/index.ts",
+    "./cloudflare-r2": "./src/cloudflare-r2/index.ts",
+    "./cloudflare-pdf": "./src/cloudflare-pdf/index.ts",
+    "./notifications": "./src/notifications/index.ts",
+    "./ai-router": "./src/ai-router/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0",
+    "@encounter/db": "workspace:*",
+    "@encounter/domain": "workspace:*",
+    "@encounter/shared": "workspace:*",
+    "@tanstack/ai": "^1.8.0",
+    "@tanstack/ai-cloudflare": "latest",
+    "@tanstack/ai-openai": "latest",
+    "drizzle-orm": "^0.45.1"
+  },
+  "devDependencies": {
+    "@tanstack/eslint-config": "0.5.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^9.20.0",
+    "typescript": "^6.0.2"
+  }
+}

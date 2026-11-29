@@ -1,6 +1,6 @@
 # Platform Encounter Sumatra (`platform-ensu`)
 
-Monorepo resmi **Platform Encounter Sumatra** yang dibangun dengan **Bun**, **Turborepo**, **TanStack Start** (React 19 + TanStack Router + Nitro), **TanStack AI**, **Better Auth**, **oRPC**, **Drizzle ORM + Neon PostgreSQL**, dan **Upstash Redis REST**.
+Monorepo resmi **Platform Encounter Sumatra** yang dibangun dengan **Bun** (dev/tooling), **Node.js 26 LTS** (runtime produksi), **Turborepo**, **TanStack Start 1.0** (React 19 + TanStack Router + Nitro), **TanStack AI 1.0**, **Better Auth**, **Drizzle ORM + PostgreSQL 18 (PostGIS + pgvector + RLS)**, dan **`pg-boss v12`**.
 
 ---
 
@@ -28,10 +28,9 @@ platform-ensu/
 ## Prasyarat Sistem
 
 - **Bun** `1.4.5` (lihat `packageManager` di `package.json`)
-- **Node.js** `>=22.9.0` (dibutuhkan untuk menjalankan hasil build Nitro dengan `--env-file-if-exists`)
-- **Akun Neon PostgreSQL** (gunakan branch `dev` untuk pengembangan lokal)
-- **Akun Upstash Redis** (REST API untuk rate limiting `/api/chat`)
-- **Docker & Docker Compose** _(opsional, hanya jika ingin menjalankan PostgreSQL + Valkey lokal secara offline)_
+- **Node.js** `>=26.0.0` (dibutuhkan untuk menjalankan hasil build Nitro produksi dengan `--env-file-if-exists`)
+- **PostgreSQL 18** dengan ekstensi `postgis`, `vector`, dan `pg_trgm` (lokal via Docker Compose atau VPS; Neon bersifat opsional untuk pratinjau)
+- **Docker & Docker Compose** _(opsional untuk PostgreSQL 18 lokal + Valkey `optional-cache` fail-open)_
 
 ---
 
@@ -96,6 +95,9 @@ Aplikasi web berjalan di `http://localhost:3000`. Vite pada `apps/web/vite.confi
 | Perintah                            | Fungsi                                                                       |
 | :---------------------------------- | :--------------------------------------------------------------------------- |
 | `bun run dev`                       | Menjalankan seluruh task `dev` via Turborepo (`@encounter/web` di port 3000) |
+| `bun run worker`                    | Menjalankan worker latar belakang `pg-boss v12` (`@encounter/worker`)        |
+| `bun run test`                      | Menjalankan seluruh unit & integration tests via Turborepo                   |
+| `bun run ai:eval`                   | Menjalankan evaluasi deterministik 100 Golden Dataset AI Concierge           |
 | `bun run build`                     | Membangun bundle produksi Nitro ke `apps/web/.output/`                       |
 | `bun --filter @encounter/web start` | Menjalankan hasil build produksi via Node.js dengan `--env-file-if-exists`   |
 

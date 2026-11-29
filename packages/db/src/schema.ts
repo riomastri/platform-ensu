@@ -1,3 +1,18 @@
 // Skema utama database Platform Encounter Sumatra.
 // Re-export seluruh tabel auth (better-auth) dan skema domain di bawah ini.
+export * from './schema/enums'
 export * from './schema/auth'
+export * from './schema/geo'
+export * from './schema/suppliers'
+export * from './schema/catalog'
+export * from './schema/inventory'
+export * from './schema/bookings'
+export * from './schema/reviews'
+export * from './schema/payments'
+export * from './schema/ledger'
+export * from './schema/disputes'
+export * from './schema/itineraries'
+export * from './schema/notifications'
+export * from './schema/rate_limits'
+export * from './schema/affiliates'
+export * from './schema/ai'

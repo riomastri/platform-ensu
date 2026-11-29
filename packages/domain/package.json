@@ -1,0 +1,41 @@
+{
+  "name": "@encounter/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./catalog": "./src/catalog/index.ts",
+    "./supplier": "./src/supplier/index.ts",
+    "./safety": "./src/safety/index.ts",
+    "./inventory": "./src/inventory/index.ts",
+    "./booking": "./src/booking/index.ts",
+    "./payments": "./src/payments/index.ts",
+    "./finance": "./src/finance/index.ts",
+    "./itineraries": "./src/itineraries/index.ts",
+    "./reviews": "./src/reviews/index.ts",
+    "./rate-limit": "./src/rate-limit/index.ts",
+    "./ai-guardrails": "./src/ai-guardrails/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@encounter/db": "workspace:*",
+    "@encounter/shared": "workspace:*",
+    "@tanstack/ai": "^1.8.0",
+    "drizzle-orm": "^0.45.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tanstack/eslint-config": "0.5.0",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "eslint": "^9.20.0",
+    "pg": "^8.16.3",
+    "typescript": "^6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

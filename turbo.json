@@ -9,11 +9,24 @@
       "cache": false,
       "persistent": true
     },
+    "worker": {
+      "cache": false,
+      "persistent": true
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
     "lint": {
       "dependsOn": ["^lint"]
+    },
+    "test": {
+      "dependsOn": ["^typecheck"]
+    },
+    "test:e2e": {
+      "cache": false
+    },
+    "ai:eval": {
+      "cache": false
     }
   }
 }

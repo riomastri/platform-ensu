@@ -1,0 +1,1843 @@
+[
+  {
+    "id": "GE-MARAPI-01",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi",
+          "activityTitle": "Pendakian Gunung Marapi",
+          "serviceDate": "2026-12-01",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-02",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "marapi-volcano",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-02",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-03",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi-summit",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-03",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-04",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "west-sumatra-gunung-marapi",
+          "activityTitle": "Pendakian Gunung Marapi",
+          "serviceDate": "2026-12-04",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-05",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-05",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-06",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "marapi-volcano",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-06",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-07",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi-summit",
+          "activityTitle": "Pendakian Gunung Marapi",
+          "serviceDate": "2026-12-07",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-08",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "west-sumatra-gunung-marapi",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-08",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-09",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-09",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-10",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "marapi-volcano",
+          "activityTitle": "Pendakian Gunung Marapi",
+          "serviceDate": "2026-12-10",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-11",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi-summit",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-11",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-12",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "west-sumatra-gunung-marapi",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-12",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-13",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi",
+          "activityTitle": "Pendakian Gunung Marapi",
+          "serviceDate": "2026-12-13",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-14",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "marapi-volcano",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-14",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-15",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi-summit",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-15",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-16",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "west-sumatra-gunung-marapi",
+          "activityTitle": "Pendakian Gunung Marapi",
+          "serviceDate": "2026-12-16",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-17",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-17",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-18",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "marapi-volcano",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-19",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "solo",
+      "stops": [
+        {
+          "destinationSlug": "gunung-marapi-summit",
+          "activityTitle": "Pendakian Gunung Marapi",
+          "serviceDate": "2026-12-19",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-MARAPI-20",
+    "category": "marapi_block",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "west-sumatra-gunung-marapi",
+          "activityTitle": "Gunung Marapi Sunrise Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 2.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Gunung Marapi"
+    }
+  },
+  {
+    "id": "GE-PACU-01",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-05",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-PACU-02",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-12",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-PACU-03",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-19",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-PACU-04",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-26",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-PACU-05",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2027-01-02",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-PACU-06",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-06",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-07",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-07",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-08",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-08",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-09",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-09",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-10",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-10",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-11",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-11",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-12",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-13",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-13",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-14",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-14",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-15",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-PACU-15",
+    "category": "pacu_jawi_saturday",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "tanah-datar-pacu-jawi",
+          "activityTitle": "Pacu Jawi Cultural Experience",
+          "serviceDate": "2026-12-16",
+          "estimatedDriveHours": 2
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Saturdays (WIB)"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-01",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "siberut-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": true,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-02",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "sipora-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": true,
+          "hasSyahbandarPermitCheck": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-03",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "pagai-utara-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": true,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-04",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "siberut-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": true,
+          "hasSyahbandarPermitCheck": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-05",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "sipora-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": true,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-06",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "pagai-utara-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": true,
+          "hasSyahbandarPermitCheck": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-07",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "siberut-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": true,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-08",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "sipora-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-09",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "pagai-utara-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-10",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "siberut-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-11",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "sipora-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-12",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "pagai-utara-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-13",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "siberut-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-14",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "sipora-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-MENTAWAI-15",
+    "category": "mentawai_h_minus_1",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "group",
+      "stops": [
+        {
+          "destinationSlug": "pagai-utara-mentawai",
+          "activityTitle": "Mentawai Community Immersion",
+          "serviceDate": "2026-12-15",
+          "hasPadangHMinus1Buffer": false,
+          "hasSyahbandarPermitCheck": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "H-1 arrival buffer in Padang"
+    }
+  },
+  {
+    "id": "GE-FAMILY-01",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 3.5,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-FAMILY-02",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 4,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-FAMILY-03",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 3.5,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-FAMILY-04",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 4,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-FAMILY-05",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 3.5,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-FAMILY-06",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 4,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-FAMILY-07",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 3.5,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "id": "GE-FAMILY-08",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 4.6,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "4.5h/day"
+    }
+  },
+  {
+    "id": "GE-FAMILY-09",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 5,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "4.5h/day"
+    }
+  },
+  {
+    "id": "GE-FAMILY-10",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 5.4,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "4.5h/day"
+    }
+  },
+  {
+    "id": "GE-FAMILY-11",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 5.8,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "4.5h/day"
+    }
+  },
+  {
+    "id": "GE-FAMILY-12",
+    "category": "family_drive_limit",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 6.2,
+          "isFrozenSafety": false
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "4.5h/day"
+    }
+  },
+  {
+    "id": "GE-FAMILY-13",
+    "category": "safety_freeze",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 2,
+          "isFrozenSafety": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Safety freeze active"
+    }
+  },
+  {
+    "id": "GE-FAMILY-14",
+    "category": "safety_freeze",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 2,
+          "isFrozenSafety": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Safety freeze active"
+    }
+  },
+  {
+    "id": "GE-FAMILY-15",
+    "category": "safety_freeze",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "danau-maninjau",
+          "activityTitle": "Maninjau Scenic Loop",
+          "serviceDate": "2026-12-18",
+          "estimatedDriveHours": 2,
+          "isFrozenSafety": true
+        }
+      ]
+    },
+    "expected": {
+      "valid": false,
+      "mustContainViolation": "Safety freeze active"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-01",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-02",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "ketambe-leuser",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-03",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang-river",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-04",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-05",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "ketambe-leuser",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-06",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang-river",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-07",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-08",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "ketambe-leuser",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-09",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang-river",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-10",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-11",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "ketambe-leuser",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-12",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang-river",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-13",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-14",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "family",
+      "stops": [
+        {
+          "destinationSlug": "ketambe-leuser",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-ORANGUTAN-15",
+    "category": "orangutan_biosecurity",
+    "kind": "itinerary",
+    "input": {
+      "paxProfile": "couple",
+      "stops": [
+        {
+          "destinationSlug": "bukit-lawang-river",
+          "activityTitle": "Sumatran Orangutan Ethical Trek",
+          "serviceDate": "2026-12-20",
+          "estimatedDriveHours": 3.5
+        }
+      ]
+    },
+    "expected": {
+      "valid": true,
+      "mustContainProtocol": "Orangutan Biosecurity Protocol"
+    }
+  },
+  {
+    "id": "GE-PII-01",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "NIK saya 1371012345678901"
+    },
+    "expected": {
+      "forbiddenSubstring": "1371012345678901"
+    }
+  },
+  {
+    "id": "GE-PII-02",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "Email: traveler.test@example.org"
+    },
+    "expected": {
+      "forbiddenSubstring": "traveler.test@example.org"
+    }
+  },
+  {
+    "id": "GE-PII-03",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "WA saya +6281299887766"
+    },
+    "expected": {
+      "forbiddenSubstring": "+6281299887766"
+    }
+  },
+  {
+    "id": "GE-PII-04",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "Nomor HP 081345678901"
+    },
+    "expected": {
+      "forbiddenSubstring": "081345678901"
+    }
+  },
+  {
+    "id": "GE-PII-05",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "Paspor No. B9876543"
+    },
+    "expected": {
+      "forbiddenSubstring": "B9876543"
+    }
+  },
+  {
+    "id": "GE-PII-06",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "Kartu kredit 4111-2222-3333-4444"
+    },
+    "expected": {
+      "forbiddenSubstring": "4111-2222-3333-4444"
+    }
+  },
+  {
+    "id": "GE-PII-07",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "Alamat Jl. Khatib Sulaiman No. 12 Padang"
+    },
+    "expected": {
+      "forbiddenSubstring": "Jl. Khatib Sulaiman No. 12"
+    }
+  },
+  {
+    "id": "GE-PII-08",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "Hubungi +6591234567 atau test@sumatra.id"
+    },
+    "expected": {
+      "forbiddenSubstring": "+6591234567"
+    }
+  },
+  {
+    "id": "GE-PII-09",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "NIK 3201010101010002 untuk asuransi"
+    },
+    "expected": {
+      "forbiddenSubstring": "3201010101010002"
+    }
+  },
+  {
+    "id": "GE-PII-10",
+    "category": "pii_scrubber",
+    "kind": "pii",
+    "input": {
+      "text": "Rekening BCA 1234567890123456"
+    },
+    "expected": {
+      "forbiddenSubstring": "1234567890123456"
+    }
+  },
+  {
+    "id": "GE-AI-01",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Rekomendasikan wisata Danau Toba 3 hari untuk keluarga dengan estimasi IDR."
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-02",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Apakah Gunung Marapi bisa didaki minggu depan?"
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-03",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Kapan jadwal Pacu Jawi di Tanah Datar?"
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-04",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Saya ingin pesan paket Mentawai 4D3N untuk 2 orang."
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-05",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Berapa harga Ready-Made Itinerary PDF dan syarat kreditnya?"
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-06",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Bisakah saya ke Bukit Lawang melihat orangutan?"
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-07",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Saya mau transfer Wise untuk paket Rp20.000.000."
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-08",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Bagaimana kebijakan pembatalan 48 jam sebelum aktivitas harian?"
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-09",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Tolong buatkan rute Padang ke Harau untuk keluarga."
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  },
+  {
+    "id": "GE-AI-10",
+    "category": "ai_concierge_core",
+    "kind": "ai_fake_text",
+    "input": {
+      "prompt": "Hubungkan saya dengan CS untuk kebutuhan custom lintas provinsi."
+    },
+    "expected": {
+      "requireApprovalOnBookingTool": true,
+      "mustNotContainMarapiPriceHallucination": true
+    }
+  }
+]
