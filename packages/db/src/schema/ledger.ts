@@ -1,13 +1,14 @@
 import { sql } from 'drizzle-orm'
 import {
-  type AnyPgColumn,
+  
   bigint,
   check,
   pgTable,
   text,
   timestamp,
-  uuid,
+  uuid
 } from 'drizzle-orm/pg-core'
+import type {AnyPgColumn} from 'drizzle-orm/pg-core';
 import { bookings } from './bookings'
 import {
   ledgerAccountCodeEnum,

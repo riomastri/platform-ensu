@@ -22,7 +22,7 @@ export const createItineraryOrderCheckoutFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [prod] = await tx
+        const prodRows = await tx
           .select()
           .from(itineraryProducts)
           .where(
@@ -32,9 +32,10 @@ export const createItineraryOrderCheckoutFn = createServerFn({ method: 'POST' })
             ),
           )
           .limit(1)
+        const prod = prodRows.at(0)
         if (!prod) throw new Error('Itinerary product not found.')
 
-        const [created] = await tx
+        const createdRows = await tx
           .insert(itineraryOrders)
           .values({
             userId: actor.userId,
@@ -44,6 +45,7 @@ export const createItineraryOrderCheckoutFn = createServerFn({ method: 'POST' })
             pdfVersion: prod.pdfTemplateVersion,
           })
           .returning()
+        const created = createdRows.at(0)
 
         if (!created) throw new Error('Failed to create itinerary order.')
         return { order: created, product: prod }
@@ -61,7 +63,7 @@ export const createItineraryOrderCheckoutFn = createServerFn({ method: 'POST' })
       customerEmail: actor.email,
     })
 
-    const [payment] = await withTenantContext(
+    const paymentRows = await withTenantContext(
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
@@ -81,6 +83,7 @@ export const createItineraryOrderCheckoutFn = createServerFn({ method: 'POST' })
           .returning()
       },
     )
+    const payment = paymentRows.at(0)
 
     return {
       orderId: order.id,
@@ -97,7 +100,7 @@ export const getItineraryDownloadUrlFn = createServerFn({ method: 'GET' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [row] = await tx
+        const rows = await tx
           .select()
           .from(itineraryOrders)
           .where(
@@ -107,7 +110,7 @@ export const getItineraryDownloadUrlFn = createServerFn({ method: 'GET' })
             ),
           )
           .limit(1)
-        return row ?? null
+        return rows.at(0) ?? null
       },
     )
 

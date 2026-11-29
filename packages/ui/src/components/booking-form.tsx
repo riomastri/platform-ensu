@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { formatIdr, type InventoryMode } from '@encounter/shared'
+import { useState  } from 'react'
+import type {FormEvent} from 'react';
+import { formatIdr  } from '@encounter/shared'
+import type {InventoryMode} from '@encounter/shared';
 import { cn } from 'cn'
 import { Button } from './button'
 import { Input } from './input'

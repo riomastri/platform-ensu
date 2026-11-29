@@ -1,30 +1,37 @@
 import {
+  WORKER_QUEUES,
   createBossInstance,
   createWorkerDb,
   createWorkerPool,
-  WORKER_QUEUES,
 } from './boss'
 import {
-  handleComplaintWindowElapsedJob,
-  type ComplaintWindowElapsedPayload,
+  
+  handleComplaintWindowElapsedJob
 } from './jobs/complaint-window'
 import { handleDokuReconcileJob } from './jobs/doku-reconcile'
 import {
-  handleItineraryPdfJob,
-  type ItineraryPdfPayload,
+  
+  handleItineraryPdfJob
 } from './jobs/itinerary-pdf'
-import { handleNotifyDispatchJob, type NotifyDispatchPayload } from './jobs/notify'
+import {  handleNotifyDispatchJob } from './jobs/notify'
 import {
-  handlePaymentTimeoutJob,
-  type PaymentTimeoutPayload,
+  
+  handlePaymentTimeoutJob
 } from './jobs/payment-timeout'
-import { handleRagSyncJob, type RagSyncPayload } from './jobs/rag-sync'
+import {  handleRagSyncJob } from './jobs/rag-sync'
 import {
-  handleReviewTimeoutJob,
-  type ReviewTimeoutPayload,
+  
+  handleReviewTimeoutJob
 } from './jobs/review-timeout'
-import { handleVoucherPdfJob, type VoucherPdfPayload } from './jobs/voucher-pdf'
+import {  handleVoucherPdfJob } from './jobs/voucher-pdf'
 import { handleWisePollMutationsJob } from './jobs/wise-reconcile'
+import type {VoucherPdfPayload} from './jobs/voucher-pdf';
+import type {ReviewTimeoutPayload} from './jobs/review-timeout';
+import type {RagSyncPayload} from './jobs/rag-sync';
+import type {PaymentTimeoutPayload} from './jobs/payment-timeout';
+import type {NotifyDispatchPayload} from './jobs/notify';
+import type {ItineraryPdfPayload} from './jobs/itinerary-pdf';
+import type {ComplaintWindowElapsedPayload} from './jobs/complaint-window';
 
 async function startWorker() {
   const pool = createWorkerPool()

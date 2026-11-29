@@ -1,4 +1,5 @@
-import { formatIdr, type Locale } from '@encounter/shared'
+import { formatIdr  } from '@encounter/shared'
+import type {Locale} from '@encounter/shared';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@encounter/ui'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
@@ -43,7 +44,8 @@ function BookingRequestStatusScreen() {
           </p>
           <p className="text-xs text-muted-foreground">
             Direct Contact:{' '}
-            {supplierContact
+            {supplierContact.email &&
+            supplierContact.email !== '[HIDDEN_UNTIL_CONFIRMED]'
               ? `${supplierContact.email} / ${supplierContact.whatsapp}`
               : 'Masked until BOOKING_CONFIRMED'}
           </p>

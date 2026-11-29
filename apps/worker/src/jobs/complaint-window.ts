@@ -1,13 +1,14 @@
 import {
+  
   bookingStatusAuditLogs,
   bookings,
   disputes,
   payments,
-  withTenantContext,
-  type DbClient,
+  withTenantContext
 } from '@encounter/db'
 import { releaseDokuHoldOrSettlement } from '@encounter/integrations/doku'
 import { and, eq, inArray } from 'drizzle-orm'
+import type {DbClient} from '@encounter/db';
 
 export interface ComplaintWindowElapsedPayload {
   bookingId: string
@@ -21,12 +22,13 @@ export async function handleComplaintWindowElapsedJob(
     db,
     { actorRole: 'worker' },
     async (tx) => {
-      const [booking] = await tx
+      const bookingRows = await tx
         .select()
         .from(bookings)
         .where(eq(bookings.id, payload.bookingId))
         .for('update')
         .limit(1)
+      const booking = bookingRows.at(0)
 
       if (
         !booking ||
@@ -43,7 +45,7 @@ export async function handleComplaintWindowElapsedJob(
         return null
       }
 
-      const [openDispute] = await tx
+      const openDisputes = await tx
         .select({ id: disputes.id })
         .from(disputes)
         .where(
@@ -53,6 +55,7 @@ export async function handleComplaintWindowElapsedJob(
           ),
         )
         .limit(1)
+      const openDispute = openDisputes.at(0)
 
       if (openDispute) {
         await tx
@@ -62,7 +65,7 @@ export async function handleComplaintWindowElapsedJob(
         return null
       }
 
-      const [payment] = await tx
+      const paymentRows = await tx
         .select()
         .from(payments)
         .where(
@@ -72,6 +75,7 @@ export async function handleComplaintWindowElapsedJob(
           ),
         )
         .limit(1)
+      const payment = paymentRows.at(0)
 
       return { booking, payment: payment ?? null }
     },

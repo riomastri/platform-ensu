@@ -22,7 +22,7 @@ export const Route = createFileRoute('/$locale/_traveler')({
         search: { redirect: location.pathname },
       })
     }
-    return { locale: params.locale as Locale, session }
+    return { locale: params.locale, session }
   },
   component: TravelerLayout,
 })

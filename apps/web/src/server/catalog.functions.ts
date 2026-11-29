@@ -90,13 +90,14 @@ export const getDestinationDetailFn = createServerFn({ method: 'GET' })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
-      const [region] = await tx
+      const regionRows = await tx
         .select()
         .from(regions)
         .where(eq(regions.slug, data.slug))
         .limit(1)
+      const region = regionRows.at(0)
 
-      const [province] = region
+      const provinceRows = region
         ? await tx
             .select()
             .from(provinces)
@@ -107,6 +108,7 @@ export const getDestinationDetailFn = createServerFn({ method: 'GET' })
             .from(provinces)
             .where(eq(provinces.slug, data.slug))
             .limit(1)
+      const province = provinceRows.at(0)
 
       const hubs = province
         ? await tx
@@ -141,15 +143,16 @@ export const getExperienceDetailFn = createServerFn({ method: 'GET' })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
-      const [exp] = await tx
+      const expRows = await tx
         .select()
         .from(experiences)
         .where(eq(experiences.slug, data.slug))
         .limit(1)
+      const exp = expRows.at(0)
 
       if (!exp) return null
 
-      const [supplier] = await tx
+      const supplierRows = await tx
         .select({
           id: suppliers.id,
           displayName: suppliers.displayName,
@@ -159,6 +162,7 @@ export const getExperienceDetailFn = createServerFn({ method: 'GET' })
         .from(suppliers)
         .where(eq(suppliers.id, exp.supplierId))
         .limit(1)
+      const supplier = supplierRows.at(0)
 
       const today = new Date().toISOString().slice(0, 10)
       const schedules = await tx
@@ -192,11 +196,11 @@ export const getItineraryProductDetailFn = createServerFn({ method: 'GET' })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
-      const [product] = await tx
+      const productRows = await tx
         .select()
         .from(itineraryProducts)
         .where(eq(itineraryProducts.slug, data.slug))
         .limit(1)
-      return product ?? null
+      return productRows.at(0) ?? null
     })
   })

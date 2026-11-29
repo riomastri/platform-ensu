@@ -1,0 +1,38 @@
+[Unit]
+Description=Encounter Sumatra Background Worker (pg-boss v12)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ensu
+Group=ensu
+WorkingDirectory=/opt/ensu/platform-ensu/apps/worker
+EnvironmentFile=/etc/ensu/ensu.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --max-old-space-size=640 dist/index.mjs
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+# Resource Limits (4 GB VPS budget)
+MemoryMax=768M
+MemoryHigh=640M
+CPUQuota=100%
+
+# Systemd Sandboxing & Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+ReadWritePaths=/var/log/ensu
+
+[Install]
+WantedBy=multi-user.target

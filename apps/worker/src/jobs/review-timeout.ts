@@ -1,11 +1,12 @@
 import {
+  
   bookingStatusAuditLogs,
   bookings,
   notificationsOutbox,
-  withTenantContext,
-  type DbClient,
+  withTenantContext
 } from '@encounter/db'
 import { and, eq } from 'drizzle-orm'
+import type {DbClient} from '@encounter/db';
 
 export interface ReviewTimeoutPayload {
   bookingId: string
@@ -16,12 +17,13 @@ export async function handleReviewTimeoutJob(
   payload: ReviewTimeoutPayload,
 ): Promise<void> {
   await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
-    const [booking] = await tx
+    const bookingRows = await tx
       .select()
       .from(bookings)
       .where(eq(bookings.id, payload.bookingId))
       .for('update')
       .limit(1)
+    const booking = bookingRows.at(0)
 
     if (!booking || booking.bookingStatus !== 'SUPPLIER_REVIEW') {
       return

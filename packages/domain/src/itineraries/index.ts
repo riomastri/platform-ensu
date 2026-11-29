@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm'
-import { itineraryOrders, type DbClient } from '@encounter/db'
+import { itineraryOrders  } from '@encounter/db'
+import type {DbClient} from '@encounter/db';
 import { MIN_ITINERARY_CREDIT_THRESHOLD_IDR } from '@encounter/shared'
 
 export type DrizzleTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]
@@ -32,7 +33,7 @@ export async function reserveItineraryCreditTx(
     )
   }
 
-  const [order] = await tx
+  const orders = await tx
     .select()
     .from(itineraryOrders)
     .where(
@@ -42,6 +43,7 @@ export async function reserveItineraryCreditTx(
       ),
     )
     .for('update')
+  const order = orders.at(0)
 
   if (!order) {
     throw new ItineraryCreditError('Itinerary order not found for user.')
@@ -72,11 +74,12 @@ export async function redeemItineraryCreditTx(
   tx: DrizzleTx,
   bookingId: string,
 ): Promise<{ redeemed: boolean }> {
-  const [order] = await tx
+  const orders = await tx
     .select()
     .from(itineraryOrders)
     .where(eq(itineraryOrders.creditedToBookingId, bookingId))
     .for('update')
+  const order = orders.at(0)
 
   if (!order || order.creditStatus !== 'RESERVED') {
     return { redeemed: false }
@@ -94,11 +97,12 @@ export async function releaseItineraryCreditTx(
   tx: DrizzleTx,
   bookingId: string,
 ): Promise<{ released: boolean }> {
-  const [order] = await tx
+  const orders = await tx
     .select()
     .from(itineraryOrders)
     .where(eq(itineraryOrders.creditedToBookingId, bookingId))
     .for('update')
+  const order = orders.at(0)
 
   if (!order || order.creditStatus !== 'RESERVED') {
     return { released: false }

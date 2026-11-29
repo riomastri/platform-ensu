@@ -1,12 +1,13 @@
 import {
+  
   aiKnowledgeChunks,
   experiences,
   itineraryProducts,
   regions,
-  withTenantContext,
-  type DbClient,
+  withTenantContext
 } from '@encounter/db'
 import { eq } from 'drizzle-orm'
+import type {DbClient} from '@encounter/db';
 
 export interface RagSyncPayload {
   sourceType?: 'destination' | 'experience' | 'itinerary_product' | 'safety_policy'

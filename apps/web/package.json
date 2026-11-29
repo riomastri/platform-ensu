@@ -16,11 +16,11 @@
     "start": "node --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@encounter/api": "workspace:*",
     "@encounter/db": "workspace:*",
     "@encounter/design-tokens": "workspace:*",
     "@encounter/domain": "workspace:*",
@@ -36,7 +36,6 @@
     "@orpc/tanstack-query": "^1.16.6",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/ai": "^1.8.0",
-    "@tanstack/ai-openrouter": "^1.1.2",
     "@tanstack/ai-react": "^1.1.1",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-form": "^1.12.0",
@@ -64,6 +63,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.52.0",
     "@tanstack/devtools-vite": "0.8.7",
     "@tanstack/eslint-config": "0.5.0",
     "@tanstack/intent": "^0.5.6",

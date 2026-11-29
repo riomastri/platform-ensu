@@ -52,17 +52,17 @@ export class WiseAnchorIngestor implements MutationIngestor {
       const cols = lines[i]?.split(',').map((c) => c.trim()) ?? []
       if (cols.length < 4) continue
       const [mutationId, dateStr, amountStr, description] = cols
-      const amountIdr = Number.parseInt(amountStr ?? '0', 10)
+      const amountIdr = Number.parseInt(amountStr, 10)
       if (!mutationId || !Number.isFinite(amountIdr) || amountIdr <= 0) continue
 
-      const refMatch = /ES-WISE-[A-Z0-9]+/i.exec(description ?? '')
+      const refMatch = /ES-WISE-[A-Z0-9]+/i.exec(description)
       mutations.push({
         mutationId,
         referenceCode: refMatch ? refMatch[0].toUpperCase() : '',
         amountIdr,
         currency: 'IDR',
-        receivedAt: new Date(dateStr ?? Date.now()),
-        rawDescription: description ?? '',
+        receivedAt: new Date(dateStr),
+        rawDescription: description,
       })
     }
     return mutations

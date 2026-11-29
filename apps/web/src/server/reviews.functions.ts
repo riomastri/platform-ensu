@@ -21,7 +21,7 @@ export const submitExperienceReviewFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -29,6 +29,7 @@ export const submitExperienceReviewFn = createServerFn({ method: 'POST' })
           )
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking) {
           throw new Error('Booking not found.')

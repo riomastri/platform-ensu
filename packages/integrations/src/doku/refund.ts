@@ -1,4 +1,5 @@
-import { getDokuConfigFromEnv, signDokuRequest, type DokuConfig } from './checkout'
+import { getDokuConfigFromEnv, signDokuRequest  } from './checkout'
+import type {DokuConfig} from './checkout';
 import type { ExecuteRefundInput } from './port'
 
 export async function executeDokuRefund(

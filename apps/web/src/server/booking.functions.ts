@@ -55,20 +55,22 @@ export const createBookingRequestFn = createServerFn({ method: 'POST' })
           throw new Error('Rate limit exceeded for booking requests.')
         }
 
-        const [exp] = await tx
+        const expRows = await tx
           .select()
           .from(experiences)
           .where(eq(experiences.id, data.experienceId))
           .limit(1)
+        const exp = expRows.at(0)
         if (!exp) {
           throw new Error('Experience not found.')
         }
 
-        const [sup] = await tx
+        const supRows = await tx
           .select()
           .from(suppliers)
           .where(eq(suppliers.id, exp.supplierId))
           .limit(1)
+        const sup = supRows.at(0)
         if (!sup) {
           throw new Error('Supplier not found.')
         }
@@ -110,7 +112,7 @@ export const createBookingRequestFn = createServerFn({ method: 'POST' })
             : null,
         })
 
-        const [booking] = await tx
+        const insertedBookings = await tx
           .insert(bookings)
           .values({
             bookingCode: generateBookingCode(),
@@ -137,6 +139,7 @@ export const createBookingRequestFn = createServerFn({ method: 'POST' })
             bookingStatus: 'SUPPLIER_REVIEW',
           })
           .returning()
+        const booking = insertedBookings.at(0)
 
         if (!booking) {
           throw new Error('Failed to create booking.')
@@ -183,26 +186,29 @@ export const getBookingDetailForTravelerFn = createServerFn({ method: 'GET' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
             and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
           )
           .limit(1)
+        const booking = bookingRows.at(0)
         if (!booking) return null
 
-        const [exp] = await tx
+        const expRows = await tx
           .select()
           .from(experiences)
           .where(eq(experiences.id, booking.experienceId))
           .limit(1)
+        const exp = expRows.at(0)
 
-        const [sup] = await tx
+        const supRows = await tx
           .select({ displayName: suppliers.displayName })
           .from(suppliers)
           .where(eq(suppliers.id, booking.supplierId))
           .limit(1)
+        const sup = supRows.at(0)
 
         const bookingDisputes = await tx
           .select()
@@ -270,7 +276,7 @@ export const cancelBookingByTravelerFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -278,6 +284,7 @@ export const cancelBookingByTravelerFn = createServerFn({ method: 'POST' })
           )
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking) throw new Error('Booking not found.')
         if (booking.bookingStatus !== 'BOOKING_CONFIRMED') {
@@ -340,7 +347,7 @@ export const submitComplaint24hFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -348,6 +355,7 @@ export const submitComplaint24hFn = createServerFn({ method: 'POST' })
           )
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking || booking.bookingStatus !== 'EXPERIENCE_COMPLETED') {
           throw new Error('Complaints can only be opened for completed experiences.')

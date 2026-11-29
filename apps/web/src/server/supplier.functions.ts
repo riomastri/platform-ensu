@@ -34,11 +34,12 @@ export const getSupplierDashboardFn = createServerFn({ method: 'GET' }).handler(
       db,
       { actorRole: 'supplier', userId: actor.userId, supplierId },
       async (tx) => {
-        const [supplier] = await tx
+        const supplierRows = await tx
           .select()
           .from(suppliers)
           .where(eq(suppliers.id, supplierId))
           .limit(1)
+        const supplier = supplierRows.at(0)
 
         const supplierExperiences = await tx
           .select()
@@ -98,12 +99,13 @@ export const updateSupplierScheduleQuotaFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'supplier', userId: actor.userId, supplierId },
       async (tx) => {
-        const [schedule] = await tx
+        const scheduleRows = await tx
           .select()
           .from(availabilitySchedules)
           .where(eq(availabilitySchedules.id, data.scheduleId))
           .for('update')
           .limit(1)
+        const schedule = scheduleRows.at(0)
         if (!schedule) throw new Error('Schedule not found.')
 
         if (data.totalCapacity < schedule.committedCapacity) {
@@ -151,7 +153,7 @@ export const getSupplierBookingDetailFn = createServerFn({ method: 'GET' })
       db,
       { actorRole: 'supplier', userId: actor.userId, supplierId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -161,6 +163,7 @@ export const getSupplierBookingDetailFn = createServerFn({ method: 'GET' })
             ),
           )
           .limit(1)
+        const booking = bookingRows.at(0)
         if (!booking) return null
 
         return {
@@ -184,7 +187,7 @@ export const confirmSupplierBookingFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'supplier', userId: actor.userId, supplierId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -195,16 +198,18 @@ export const confirmSupplierBookingFn = createServerFn({ method: 'POST' })
           )
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking || booking.bookingStatus !== 'SUPPLIER_REVIEW') {
           throw new Error('Booking is not in SUPPLIER_REVIEW state.')
         }
 
-        const [exp] = await tx
+        const expRows = await tx
           .select()
           .from(experiences)
           .where(eq(experiences.id, booking.experienceId))
           .limit(1)
+        const exp = expRows.at(0)
         if (!exp || exp.isFrozenSafety) {
           throw new Error('Experience is frozen by safety protocol.')
         }
@@ -257,7 +262,7 @@ export const confirmSupplierBookingFn = createServerFn({ method: 'POST' })
           notes: 'Supplier confirmed; 6-hour atomic inventory hold created.',
         })
 
-        const [outbox] = await tx
+        const outboxRows = await tx
           .insert(notificationsOutbox)
           .values({
             bookingId: booking.id,
@@ -270,6 +275,7 @@ export const confirmSupplierBookingFn = createServerFn({ method: 'POST' })
             },
           })
           .returning({ id: notificationsOutbox.id })
+        const outbox = outboxRows.at(0)
 
         await enqueueJobInTx(
           tx,
@@ -305,7 +311,7 @@ export const rejectSupplierBookingFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'supplier', userId: actor.userId, supplierId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -316,6 +322,7 @@ export const rejectSupplierBookingFn = createServerFn({ method: 'POST' })
           )
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking || booking.bookingStatus !== 'SUPPLIER_REVIEW') {
           throw new Error('Booking cannot be rejected in its current state.')
@@ -363,7 +370,7 @@ export const verifyOpaqueVoucherTokenFn = createServerFn({ method: 'POST' })
           throw new Error('Too many voucher verification attempts. Locked 15 minutes.')
         }
 
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -374,6 +381,7 @@ export const verifyOpaqueVoucherTokenFn = createServerFn({ method: 'POST' })
             ),
           )
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking || booking.webVoucherToken !== data.token.trim()) {
           return { valid: false, bookingCode: null }
@@ -405,7 +413,7 @@ export const markExperienceCompletedBySupplierFn = createServerFn({
       db,
       { actorRole: 'supplier', userId: actor.userId, supplierId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -416,6 +424,7 @@ export const markExperienceCompletedBySupplierFn = createServerFn({
           )
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking) throw new Error('Booking not found.')
         if (booking.bookingStatus !== 'BOOKING_CONFIRMED') {

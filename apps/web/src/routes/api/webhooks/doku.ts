@@ -59,22 +59,24 @@ export const Route = createFileRoute('/api/webhooks/doku')({
           { actorRole: 'worker' },
           async (tx) => {
             // Proteksi replay Request-Id
-            const [existingReplay] = await tx
+            const existingReplayRows = await tx
               .select({ id: payments.id })
               .from(payments)
               .where(eq(payments.dokuRequestId, verified.requestId!))
               .limit(1)
+            const existingReplay = existingReplayRows.at(0)
 
             if (existingReplay) {
               return { status: 200 as const, body: { ok: true, idempotent: true } }
             }
 
-            const [payment] = await tx
+            const paymentRows = await tx
               .select()
               .from(payments)
               .where(eq(payments.gatewayReference, verified.orderId!))
               .for('update')
               .limit(1)
+            const payment = paymentRows.at(0)
 
             if (!payment) {
               return { status: 404 as const, body: { error: 'Payment record not found.' } }
@@ -109,12 +111,13 @@ export const Route = createFileRoute('/api/webhooks/doku')({
 
             // Booking payment vs Ready-Made Itinerary PDF order
             if (payment.bookingId) {
-              const [booking] = await tx
+              const bookingRows = await tx
                 .select()
                 .from(bookings)
                 .where(eq(bookings.id, payment.bookingId))
                 .for('update')
                 .limit(1)
+              const booking = bookingRows.at(0)
 
               if (!booking) {
                 return { status: 404 as const, body: { error: 'Booking not found.' } }
@@ -198,7 +201,7 @@ export const Route = createFileRoute('/api/webhooks/doku')({
 
               await postDoubleEntryJournalTx(tx, randomUUID(), postings)
 
-              const [outbox] = await tx
+              const outboxRows = await tx
                 .insert(notificationsOutbox)
                 .values({
                   bookingId: booking.id,
@@ -212,6 +215,7 @@ export const Route = createFileRoute('/api/webhooks/doku')({
                   },
                 })
                 .returning({ id: notificationsOutbox.id })
+              const outbox = outboxRows.at(0)
 
               await enqueueJobInTx(
                 tx,
@@ -232,12 +236,13 @@ export const Route = createFileRoute('/api/webhooks/doku')({
             }
 
             if (payment.itineraryOrderId) {
-              const [order] = await tx
+              const orderRows = await tx
                 .select()
                 .from(itineraryOrders)
                 .where(eq(itineraryOrders.id, payment.itineraryOrderId))
                 .for('update')
                 .limit(1)
+              const order = orderRows.at(0)
 
               if (!order) {
                 return { status: 404 as const, body: { error: 'Itinerary order not found.' } }

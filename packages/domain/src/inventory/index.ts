@@ -2,9 +2,10 @@ import { and, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm'
 import {
   availabilitySchedules,
   inventoryHolds,
-  inventoryHoldSchedules,
-  type DbClient,
+  inventoryHoldSchedules
+  
 } from '@encounter/db'
+import type {DbClient} from '@encounter/db';
 import type { CapacityBasis, InventoryMode } from '@encounter/shared'
 
 export class InventoryConflictError extends Error {
@@ -174,7 +175,7 @@ export async function acquireMultiDayHoldTx(
     }
   }
 
-  const [hold] = await tx
+  const insertedHolds = await tx
     .insert(inventoryHolds)
     .values({
       bookingId: input.bookingId,
@@ -182,6 +183,7 @@ export async function acquireMultiDayHoldTx(
       expiresAt: input.expiresAt,
     })
     .returning({ id: inventoryHolds.id })
+  const hold = insertedHolds.at(0)
 
   if (!hold) {
     throw new InventoryConflictError('Failed to create inventory hold.')
@@ -205,11 +207,12 @@ export async function commitHoldTx(
   tx: DrizzleTx,
   bookingId: string,
 ): Promise<{ committed: boolean }> {
-  const [hold] = await tx
+  const holds = await tx
     .select()
     .from(inventoryHolds)
     .where(eq(inventoryHolds.bookingId, bookingId))
     .for('update')
+  const hold = holds.at(0)
 
   if (!hold || hold.holdStatus !== 'ACTIVE') {
     return { committed: false }
@@ -256,11 +259,12 @@ export async function releaseHoldTx(
   tx: DrizzleTx,
   bookingId: string,
 ): Promise<{ released: boolean; previousStatus: string | null }> {
-  const [hold] = await tx
+  const holds = await tx
     .select()
     .from(inventoryHolds)
     .where(eq(inventoryHolds.bookingId, bookingId))
     .for('update')
+  const hold = holds.at(0)
 
   if (!hold || hold.holdStatus === 'RELEASED') {
     return { released: false, previousStatus: hold?.holdStatus ?? null }

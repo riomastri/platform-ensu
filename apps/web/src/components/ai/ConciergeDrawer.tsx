@@ -119,7 +119,7 @@ export function ConciergeDrawer({
                                       return { raw: part.arguments }
                                     }
                                   })()
-                                : part.arguments) as Record<string, unknown>
+                                : part.arguments)
                             }
                             onApprove={() => resolveInterrupts(true)}
                             onDeny={() => resolveInterrupts(false)}

@@ -61,7 +61,7 @@ export async function requireSupplierActor(): Promise<{
     db,
     { actorRole: 'admin' },
     async (tx) => {
-      const [row] = await tx
+      const rows = await tx
         .select({
           organizationId: member.organizationId,
           supplierId: suppliers.id,
@@ -77,7 +77,7 @@ export async function requireSupplierActor(): Promise<{
           ),
         )
         .limit(1)
-      return row ?? null
+      return rows.at(0) ?? null
     },
   )
 

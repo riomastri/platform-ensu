@@ -1,6 +1,7 @@
-import { payments, withTenantContext, type DbClient } from '@encounter/db'
+import {  payments, withTenantContext } from '@encounter/db'
 import { queryDokuTransactionStatus } from '@encounter/integrations/doku'
 import { and, eq } from 'drizzle-orm'
+import type {DbClient} from '@encounter/db';
 
 export async function handleDokuReconcileJob(db: DbClient): Promise<void> {
   const pendingDokuPayments = await withTenantContext(

@@ -8,6 +8,6 @@ export interface WiseBankMutation {
 }
 
 export interface MutationIngestor {
-  pollIncomingIdrMutations(since: Date): Promise<WiseBankMutation[]>
-  parseCsvStatement(csvContent: string): WiseBankMutation[]
+  pollIncomingIdrMutations: (since: Date) => Promise<WiseBankMutation[]>
+  parseCsvStatement: (csvContent: string) => WiseBankMutation[]
 }

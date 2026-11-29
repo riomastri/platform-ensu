@@ -15,7 +15,7 @@ export const Route = createFileRoute('/$locale/_public')({
     if (params.locale !== 'id' && params.locale !== 'en') {
       throw notFound()
     }
-    return { locale: params.locale as Locale }
+    return { locale: params.locale }
   },
   component: PublicLayout,
 })

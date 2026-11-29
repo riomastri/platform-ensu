@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm'
-import { rateLimitBuckets, type DbClient } from '@encounter/db'
+import { rateLimitBuckets  } from '@encounter/db'
+import type {DbClient} from '@encounter/db';
 
 export type DrizzleTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]
 
@@ -130,11 +131,12 @@ export async function consumePgRateLimitTx(
   policy: RateLimitPolicy,
   now: Date = new Date(),
 ): Promise<RateLimitDecision> {
-  const [existing] = await tx
+  const existingRows = await tx
     .select()
     .from(rateLimitBuckets)
     .where(eq(rateLimitBuckets.bucketKey, bucketKey))
     .for('update')
+  const existing = existingRows.at(0)
 
   const decision = evaluateRateLimitBucket(
     existing

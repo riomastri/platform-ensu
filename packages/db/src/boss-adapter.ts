@@ -1,5 +1,5 @@
 export interface PgBossDb {
-  executeSql(text: string, values?: unknown[]): Promise<{ rows: unknown[] }>
+  executeSql: (text: string, values?: unknown[]) => Promise<{ rows: unknown[] }>
 }
 
 interface DrizzleTxWithClient {

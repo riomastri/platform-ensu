@@ -1,11 +1,12 @@
 import {
+  
   bookings,
   payments,
-  withTenantContext,
-  type DbClient,
+  withTenantContext
 } from '@encounter/db'
 import { evaluateWiseMatch, wiseAnchorIngestor } from '@encounter/integrations/wise'
 import { and, eq } from 'drizzle-orm'
+import type {DbClient} from '@encounter/db';
 
 export async function handleWisePollMutationsJob(db: DbClient): Promise<void> {
   // No-op aman bila feed VQ-01b (API/webhook mutasi bank IDR) belum diaktifkan.
@@ -36,12 +37,13 @@ export async function handleWisePollMutationsJob(db: DbClient): Promise<void> {
       )
       if (!matchedMutation) continue
 
-      const [booking] = await tx
+      const bookingRows = await tx
         .select()
         .from(bookings)
         .where(eq(bookings.id, payment.bookingId))
         .for('update')
         .limit(1)
+      const booking = bookingRows.at(0)
 
       if (!booking) continue
 

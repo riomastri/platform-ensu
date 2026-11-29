@@ -1,12 +1,13 @@
 import {
+  
   itineraryOrders,
   itineraryProducts,
-  withTenantContext,
-  type DbClient,
+  withTenantContext
 } from '@encounter/db'
 import { renderPdfViaCloudflareBrowserRun } from '@encounter/integrations/cloudflare-pdf'
 import { uploadPrivateR2Object } from '@encounter/integrations/cloudflare-r2'
 import { eq } from 'drizzle-orm'
+import type {DbClient} from '@encounter/db';
 
 export interface ItineraryPdfPayload {
   orderId: string
@@ -17,18 +18,20 @@ export async function handleItineraryPdfJob(
   payload: ItineraryPdfPayload,
 ): Promise<void> {
   const record = await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
-    const [order] = await tx
+    const orderRows = await tx
       .select()
       .from(itineraryOrders)
       .where(eq(itineraryOrders.id, payload.orderId))
       .limit(1)
+    const order = orderRows.at(0)
     if (!order) return null
 
-    const [product] = await tx
+    const productRows = await tx
       .select()
       .from(itineraryProducts)
       .where(eq(itineraryProducts.id, order.itineraryProductId))
       .limit(1)
+    const product = productRows.at(0)
 
     return { order, product: product ?? null }
   })

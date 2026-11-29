@@ -67,7 +67,8 @@ function WebVoucherScreen() {
           <p>
             Operator: <strong>{supplierName}</strong>
           </p>
-          {supplierContact ? (
+          {supplierContact.email &&
+          supplierContact.email !== '[HIDDEN_UNTIL_CONFIRMED]' ? (
             <p className="text-xs text-muted-foreground">
               Contact: {supplierContact.email} | {supplierContact.whatsapp}
             </p>

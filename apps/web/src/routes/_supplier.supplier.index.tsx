@@ -77,7 +77,8 @@ function SupplierDashboardScreen() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Traveler PII:{' '}
-                    {b.travelerContact
+                    {b.travelerContact.email &&
+                    b.travelerContact.email !== '[HIDDEN_UNTIL_CONFIRMED]'
                       ? b.travelerContact.email
                       : 'Masked until BOOKING_CONFIRMED'}
                   </p>

@@ -1,13 +1,14 @@
 import {
+  
   bookingStatusAuditLogs,
   bookings,
   notificationsOutbox,
-  withTenantContext,
-  type DbClient,
+  withTenantContext
 } from '@encounter/db'
 import { releaseHoldTx } from '@encounter/domain/inventory'
 import { releaseItineraryCreditTx } from '@encounter/domain/itineraries'
 import { and, eq } from 'drizzle-orm'
+import type {DbClient} from '@encounter/db';
 
 export interface PaymentTimeoutPayload {
   bookingId: string
@@ -18,12 +19,13 @@ export async function handlePaymentTimeoutJob(
   payload: PaymentTimeoutPayload,
 ): Promise<void> {
   await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
-    const [booking] = await tx
+    const bookingRows = await tx
       .select()
       .from(bookings)
       .where(eq(bookings.id, payload.bookingId))
       .for('update')
       .limit(1)
+    const booking = bookingRows.at(0)
 
     if (!booking || booking.bookingStatus !== 'AWAITING_PAYMENT') {
       return

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
-import { getDokuConfigFromEnv, signDokuRequest, type DokuConfig } from './checkout'
+import { getDokuConfigFromEnv, signDokuRequest  } from './checkout'
+import type {DokuConfig} from './checkout';
 import type { VerifiedWebhookEvent, VerifyWebhookInput } from './port'
 
 const DEFAULT_CLOCK_SKEW_MS = 5 * 60_000 // 5 minutes tolerance until VQ-01 confirms exact window

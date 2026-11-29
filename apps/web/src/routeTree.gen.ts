@@ -14,7 +14,6 @@ import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as SupplierRouteImport } from './routes/_supplier'
 import { Route as LocalePublicRouteImport } from './routes/$locale._public'
 import { Route as LocaleTravelerRouteImport } from './routes/$locale._traveler'
-import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiConciergeRouteImport } from './routes/api/concierge'
 import { Route as LocalePublicIndexRouteImport } from './routes/$locale._public.index'
 import { Route as LocalePublicAuthRouteImport } from './routes/$locale._public.auth'
@@ -57,11 +56,6 @@ const LocalePublicRoute = LocalePublicRouteImport.update({
 const LocaleTravelerRoute = LocaleTravelerRouteImport.update({
   id: '/$locale/_traveler',
   path: '/$locale',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiChatRoute = ApiChatRouteImport.update({
-  id: '/api/chat',
-  path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiConciergeRoute = ApiConciergeRouteImport.update({
@@ -180,7 +174,6 @@ const LocaleTravelerBookingsIdVoucherRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleTravelerRouteWithChildren
-  '/api/chat': typeof ApiChatRoute
   '/api/concierge': typeof ApiConciergeRoute
   '/$locale/auth': typeof LocalePublicAuthRoute
   '/admin/catalog': typeof AdminAdminCatalogRoute
@@ -205,7 +198,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$locale': typeof LocalePublicIndexRoute
-  '/api/chat': typeof ApiChatRoute
   '/api/concierge': typeof ApiConciergeRoute
   '/$locale/auth': typeof LocalePublicAuthRoute
   '/admin/catalog': typeof AdminAdminCatalogRoute
@@ -233,7 +225,6 @@ export interface FileRoutesById {
   '/_supplier': typeof SupplierRouteWithChildren
   '/$locale/_public': typeof LocalePublicRouteWithChildren
   '/$locale/_traveler': typeof LocaleTravelerRouteWithChildren
-  '/api/chat': typeof ApiChatRoute
   '/api/concierge': typeof ApiConciergeRoute
   '/$locale/_public/auth': typeof LocalePublicAuthRoute
   '/_admin/admin/catalog': typeof AdminAdminCatalogRoute
@@ -260,7 +251,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$locale'
-    | '/api/chat'
     | '/api/concierge'
     | '/$locale/auth'
     | '/admin/catalog'
@@ -285,7 +275,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$locale'
-    | '/api/chat'
     | '/api/concierge'
     | '/$locale/auth'
     | '/admin/catalog'
@@ -312,7 +301,6 @@ export interface FileRouteTypes {
     | '/_supplier'
     | '/$locale/_public'
     | '/$locale/_traveler'
-    | '/api/chat'
     | '/api/concierge'
     | '/$locale/_public/auth'
     | '/_admin/admin/catalog'
@@ -341,7 +329,6 @@ export interface RootRouteChildren {
   SupplierRoute: typeof SupplierRouteWithChildren
   LocalePublicRoute: typeof LocalePublicRouteWithChildren
   LocaleTravelerRoute: typeof LocaleTravelerRouteWithChildren
-  ApiChatRoute: typeof ApiChatRoute
   ApiConciergeRoute: typeof ApiConciergeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiWebhooksDokuRoute: typeof ApiWebhooksDokuRoute
@@ -382,13 +369,6 @@ declare module '@tanstack/react-router' {
       path: '/$locale'
       fullPath: '/$locale'
       preLoaderRoute: typeof LocaleTravelerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/chat': {
-      id: '/api/chat'
-      path: '/api/chat'
-      fullPath: '/api/chat'
-      preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/concierge': {
@@ -612,7 +592,6 @@ const rootRouteChildren: RootRouteChildren = {
   SupplierRoute: SupplierRouteWithChildren,
   LocalePublicRoute: LocalePublicRouteWithChildren,
   LocaleTravelerRoute: LocaleTravelerRouteWithChildren,
-  ApiChatRoute: ApiChatRoute,
   ApiConciergeRoute: ApiConciergeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiWebhooksDokuRoute: ApiWebhooksDokuRoute,
@@ -622,10 +601,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

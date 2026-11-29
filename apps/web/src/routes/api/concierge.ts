@@ -134,7 +134,7 @@ export const Route = createFileRoute('/api/concierge')({
         const sessionData = await auth.api.getSession({
           headers: request.headers,
         })
-        const authUserId = sessionData?.user?.id ?? null
+        const authUserId = sessionData?.user.id ?? null
 
         let visitorId = verifyVisitorToken(
           parseCookie(request.headers.get('cookie'), ANON_COOKIE_NAME) ?? '',
@@ -225,11 +225,12 @@ export const Route = createFileRoute('/api/concierge')({
           db,
           { actorRole: 'worker' },
           async (tx) => {
-            const [existingThread] = await tx
+            const existingThreads = await tx
               .select()
               .from(aiThreads)
               .where(eq(aiThreads.id, threadId))
               .limit(1)
+            const existingThread = existingThreads.at(0)
 
             if (!existingThread) {
               await tx.insert(aiThreads).values({
@@ -249,7 +250,7 @@ export const Route = createFileRoute('/api/concierge')({
                 .where(eq(aiThreads.id, threadId))
             }
 
-            const lastMsg = scrubbedMessages[scrubbedMessages.length - 1]
+            const lastMsg = scrubbedMessages.at(-1)
             const lastText =
               lastMsg && 'content' in lastMsg && typeof lastMsg.content === 'string'
                 ? lastMsg.content
@@ -268,11 +269,12 @@ export const Route = createFileRoute('/api/concierge')({
               })
             }
 
-            const [usage] = await tx
+            const usageRows = await tx
               .select()
               .from(aiDailyUsage)
               .where(eq(aiDailyUsage.usageDate, todayStr))
               .limit(1)
+            const usage = usageRows.at(0)
 
             return {
               cfNeuronsEstimatedToday: usage?.cfNeuronsEstimated ?? 0,
@@ -376,7 +378,7 @@ export const Route = createFileRoute('/api/concierge')({
           }),
 
           getProductDetailsDef.server(async ({ slug }) => {
-            const [exp] = await withTenantContext(
+            const expRows = await withTenantContext(
               db,
               { actorRole: 'anonymous' },
               async (tx) =>
@@ -386,6 +388,7 @@ export const Route = createFileRoute('/api/concierge')({
                   .where(eq(experiences.slug, slug))
                   .limit(1),
             )
+            const exp = expRows.at(0)
             if (!exp) {
               throw new Error(`Experience not found: ${slug}`)
             }
@@ -404,7 +407,7 @@ export const Route = createFileRoute('/api/concierge')({
 
           checkProductAvailabilityDef.server(
             async ({ experienceId }) => {
-              const [exp] = await withTenantContext(
+              const expRows = await withTenantContext(
                 db,
                 { actorRole: 'anonymous' },
                 async (tx) =>
@@ -416,6 +419,7 @@ export const Route = createFileRoute('/api/concierge')({
                     .where(eq(experiences.id, experienceId))
                     .limit(1),
               )
+              const exp = expRows.at(0)
               if (!exp || exp.isFrozenSafety) {
                 return {
                   available: false,
@@ -446,7 +450,7 @@ export const Route = createFileRoute('/api/concierge')({
 
           calculateRouteDef.server(
             async ({ originHubCode, destinationRegionSlug, travelProfile }) => {
-              const [hub] = await withTenantContext(
+              const hubRows = await withTenantContext(
                 db,
                 { actorRole: 'anonymous' },
                 async (tx) =>
@@ -456,6 +460,7 @@ export const Route = createFileRoute('/api/concierge')({
                     .where(eq(transitHubs.code, originHubCode))
                     .limit(1),
               )
+              const hub = hubRows.at(0)
               const requiresHMinus1 =
                 destinationRegionSlug.includes('mentawai') ||
                 Boolean(hub?.requiresHMinus1)
@@ -472,7 +477,7 @@ export const Route = createFileRoute('/api/concierge')({
           ),
 
           getSupplierInformationDef.server(async ({ supplierId }) => {
-            const [sup] = await withTenantContext(
+            const supRows = await withTenantContext(
               db,
               { actorRole: 'anonymous' },
               async (tx) =>
@@ -487,6 +492,7 @@ export const Route = createFileRoute('/api/concierge')({
                   .where(eq(suppliers.id, supplierId))
                   .limit(1),
             )
+            const sup = supRows.at(0)
             return {
               supplierId: sup?.id ?? supplierId,
               displayName: sup?.displayName ?? 'Verified Local Operator',
@@ -563,11 +569,12 @@ export const Route = createFileRoute('/api/concierge')({
                 db,
                 { actorRole: 'traveler', userId: authUserId },
                 async (tx) => {
-                  const [exp] = await tx
+                  const expRows = await tx
                     .select()
                     .from(experiences)
                     .where(eq(experiences.id, experienceId))
                     .limit(1)
+                  const exp = expRows.at(0)
 
                   if (!exp || exp.isFrozenSafety) {
                     return null
@@ -582,7 +589,7 @@ export const Route = createFileRoute('/api/concierge')({
                     durationDays: 1,
                   })
 
-                  const [row] = await tx
+                  const rows = await tx
                     .insert(bookings)
                     .values({
                       bookingCode: generateBookingCode(),
@@ -610,7 +617,7 @@ export const Route = createFileRoute('/api/concierge')({
                     })
                     .returning({ id: bookings.id })
 
-                  return row ?? null
+                  return rows.at(0) ?? null
                 },
               )
 
@@ -631,7 +638,7 @@ export const Route = createFileRoute('/api/concierge')({
 
           requestHumanAssistanceDef.server(async ({ category, summary }) => {
             const scrubbedSummary = scrubPiiText(summary).scrubbedText
-            const [escalation] = await withTenantContext(
+            const escalationRows = await withTenantContext(
               db,
               { actorRole: authUserId ? 'traveler' : 'anonymous', userId: authUserId },
               async (tx) => {
@@ -647,6 +654,7 @@ export const Route = createFileRoute('/api/concierge')({
                   .returning({ id: aiEscalations.id, status: aiEscalations.status })
               },
             )
+            const escalation = escalationRows.at(0)
 
             return {
               escalationId: escalation?.id ?? randomUUID(),

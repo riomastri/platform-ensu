@@ -80,17 +80,17 @@ export interface ExecuteRefundInput {
 }
 
 export interface PaymentGatewayPort {
-  createHostedCheckout(
+  createHostedCheckout: (
     input: CreateHostedCheckoutInput,
-  ): Promise<CreateHostedCheckoutResult>
-  verifyWebhook(input: VerifyWebhookInput): Promise<VerifiedWebhookEvent>
-  queryTransactionStatus(
+  ) => Promise<CreateHostedCheckoutResult>
+  verifyWebhook: (input: VerifyWebhookInput) => Promise<VerifiedWebhookEvent>
+  queryTransactionStatus: (
     gatewayRef: string,
-  ): Promise<TransactionStatusResult>
-  releaseHoldOrSettlement(
+  ) => Promise<TransactionStatusResult>
+  releaseHoldOrSettlement: (
     input: ReleaseSettlementInput,
-  ): Promise<{ released: boolean; gatewayReference: string }>
-  executeRefund(
+  ) => Promise<{ released: boolean; gatewayReference: string }>
+  executeRefund: (
     input: ExecuteRefundInput,
-  ): Promise<{ accepted: boolean; refundReference: string }>
+  ) => Promise<{ accepted: boolean; refundReference: string }>
 }

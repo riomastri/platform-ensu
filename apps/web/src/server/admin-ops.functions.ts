@@ -116,12 +116,13 @@ export const reconcileWiseManualFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'admin', userId: actor.userId },
       async (tx) => {
-        const [payment] = await tx
+        const paymentRows = await tx
           .select()
           .from(payments)
           .where(eq(payments.id, data.paymentId))
           .for('update')
           .limit(1)
+        const payment = paymentRows.at(0)
 
         if (!payment || !payment.wiseRefCode) {
           throw new Error('Wise payment record not found.')
@@ -146,12 +147,13 @@ export const reconcileWiseManualFn = createServerFn({ method: 'POST' })
         }
 
         if (payment.bookingId) {
-          const [booking] = await tx
+          const bookingRows = await tx
             .select()
             .from(bookings)
             .where(eq(bookings.id, payment.bookingId))
             .for('update')
             .limit(1)
+          const booking = bookingRows.at(0)
 
           if (booking && booking.bookingStatus === 'EXPIRED') {
             await tx
@@ -204,12 +206,13 @@ export const executeLateCancelT4SettlementFn = createServerFn({
       db,
       { actorRole: 'admin', userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(eq(bookings.id, data.bookingId))
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking) throw new Error('Booking not found.')
         if (booking.settlementStatus !== 'HELD') {
@@ -271,12 +274,13 @@ export const earlyEmergencyOverrideCompleteFn = createServerFn({
       db,
       { actorRole: actor.role, userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(eq(bookings.id, data.bookingId))
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking || booking.bookingStatus !== 'BOOKING_CONFIRMED') {
           throw new Error('Booking must be BOOKING_CONFIRMED.')
@@ -332,19 +336,21 @@ export const approveAndExecuteRefundFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'admin', userId: actor.userId },
       async (tx) => {
-        const [ref] = await tx
+        const refRows = await tx
           .select()
           .from(refunds)
           .where(eq(refunds.id, data.refundId))
           .for('update')
           .limit(1)
+        const ref = refRows.at(0)
         if (!ref) throw new Error('Refund not found.')
 
-        const [pay] = await tx
+        const payRows = await tx
           .select()
           .from(payments)
           .where(eq(payments.id, ref.paymentId))
           .limit(1)
+        const pay = payRows.at(0)
 
         return { refund: ref, payment: pay ?? null }
       },

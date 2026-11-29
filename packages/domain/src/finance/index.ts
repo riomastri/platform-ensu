@@ -1,4 +1,5 @@
-import { ledgerEntries, type DbClient } from '@encounter/db'
+import { ledgerEntries  } from '@encounter/db'
+import type {DbClient} from '@encounter/db';
 import type { OperatorTier, SettlementStatus } from '@encounter/shared'
 
 export type DrizzleTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]

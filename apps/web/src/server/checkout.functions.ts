@@ -22,9 +22,10 @@ import {
   isEligibleForWise1P,
 } from '@encounter/integrations/wise'
 import {
-  MIN_ITINERARY_CREDIT_THRESHOLD_IDR,
-  type DokuSettlementMode,
+  MIN_ITINERARY_CREDIT_THRESHOLD_IDR
+  
 } from '@encounter/shared'
+import type {DokuSettlementMode} from '@encounter/shared';
 import { createServerFn } from '@tanstack/react-start'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -47,13 +48,14 @@ export const getCheckoutSummaryFn = createServerFn({ method: 'GET' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
             and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
           )
           .limit(1)
+        const booking = bookingRows.at(0)
         if (!booking) return null
 
         const feeConfigs = await tx
@@ -133,7 +135,7 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
           throw new Error('Too many checkout attempts. Please wait a moment.')
         }
 
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
@@ -141,6 +143,7 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
           )
           .for('update')
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking || booking.bookingStatus !== 'AWAITING_PAYMENT') {
           throw new Error('Booking is not awaiting payment.')
@@ -190,11 +193,12 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
           }
         }
 
-        const [sup] = await tx
+        const supRows = await tx
           .select()
           .from(suppliers)
           .where(eq(suppliers.id, booking.supplierId))
           .limit(1)
+        const sup = supRows.at(0)
 
         const netPayable = Math.max(0, booking.grossTotalIdr - pdfCreditAppliedIdr)
         const idempotencyKey = `doku-chk:${booking.id}:${netPayable}`
@@ -232,7 +236,7 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
       customerEmail: actor.email,
     })
 
-    const [payment] = await withTenantContext(
+    const paymentRows = await withTenantContext(
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
@@ -257,6 +261,7 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
           .returning()
       },
     )
+    const payment = paymentRows.at(0)
 
     return {
       paymentId: payment?.id ?? '',
@@ -273,13 +278,14 @@ export const initiateWise1pTransferFn = createServerFn({ method: 'POST' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [booking] = await tx
+        const bookingRows = await tx
           .select()
           .from(bookings)
           .where(
             and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
           )
           .limit(1)
+        const booking = bookingRows.at(0)
 
         if (!booking || booking.bookingStatus !== 'AWAITING_PAYMENT') {
           throw new Error('Booking is not awaiting payment.')
@@ -297,7 +303,7 @@ export const initiateWise1pTransferFn = createServerFn({ method: 'POST' })
         const wiseRefCode = generateWiseReferenceCode(booking.bookingCode)
         const idempotencyKey = `wise-init:${booking.id}`
 
-        const [payment] = await tx
+        const paymentRows = await tx
           .insert(payments)
           .values({
             bookingId: booking.id,
@@ -318,7 +324,7 @@ export const initiateWise1pTransferFn = createServerFn({ method: 'POST' })
           })
           .returning()
 
-        return { payment }
+        return { payment: paymentRows.at(0) }
       },
     )
   })
@@ -331,11 +337,12 @@ export const getPaymentStatusFn = createServerFn({ method: 'GET' })
       db,
       { actorRole: 'traveler', userId: actor.userId },
       async (tx) => {
-        const [payment] = await tx
+        const paymentRows = await tx
           .select()
           .from(payments)
           .where(eq(payments.id, data.paymentId))
           .limit(1)
+        const payment = paymentRows.at(0)
         if (!payment) return null
 
         const booking = payment.bookingId

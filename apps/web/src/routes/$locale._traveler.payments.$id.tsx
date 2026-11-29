@@ -1,4 +1,5 @@
-import { formatIdr, type Locale } from '@encounter/shared'
+import { formatIdr  } from '@encounter/shared'
+import type {Locale} from '@encounter/shared';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@encounter/ui'
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 

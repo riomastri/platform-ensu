@@ -116,7 +116,8 @@ function SupplierBookingDetailScreen() {
           </p>
           <p className="text-xs text-muted-foreground">
             Traveler Contact:{' '}
-            {travelerContact
+            {travelerContact.email &&
+            travelerContact.email !== '[HIDDEN_UNTIL_CONFIRMED]'
               ? `${travelerContact.email} | ${travelerContact.whatsapp}`
               : 'Masked until BOOKING_CONFIRMED'}
           </p>
