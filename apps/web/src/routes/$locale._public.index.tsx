@@ -1,6 +1,13 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@encounter/ui'
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@encounter/ui'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { getMessages } from '#/lib/i18n'
@@ -67,7 +74,11 @@ function HomepageScreen() {
             <Card key={exp.id}>
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant={exp.operatorTier === '1P' ? 'default' : 'secondary'}>
+                  <Badge
+                    variant={
+                      exp.operatorTier === '1P' ? 'default' : 'secondary'
+                    }
+                  >
                     {exp.operatorTier === '1P' ? 'Signature 1P' : 'Verified 3P'}
                   </Badge>
                   <span className="text-xs text-muted-foreground">

@@ -1,6 +1,13 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@encounter/ui'
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@encounter/ui'
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 
 import { getPaymentStatusFn } from '#/server/checkout.functions'
@@ -47,8 +54,9 @@ function PaymentStatusScreen() {
                 Wise Reference Code: <code>{payment.wiseRefCode}</code>
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Transfer exact IDR amount ({formatIdr(payment.expectedIdr)}) with
-                this exact reference before the 6-hour booking timer expires.
+                Transfer exact IDR amount ({formatIdr(payment.expectedIdr)})
+                with this exact reference before the 6-hour booking timer
+                expires.
               </p>
             </div>
           ) : null}

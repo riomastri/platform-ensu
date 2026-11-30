@@ -130,7 +130,9 @@ export const updateExperiencePolicyFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const actor = await requireStaffRole(['admin'])
 
-    if (!validateExperienceCapacityBasis(data.inventoryMode, data.capacityBasis)) {
+    if (
+      !validateExperienceCapacityBasis(data.inventoryMode, data.capacityBasis)
+    ) {
       throw new Error('Invalid inventory_mode / capacity_basis combination.')
     }
 

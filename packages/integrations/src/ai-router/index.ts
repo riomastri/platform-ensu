@@ -19,7 +19,8 @@ export type AiProviderRoute =
 
 export interface AiRoutingDecision {
   provider: AiProviderRoute
-  reason: 'PRIMARY_CLOUDFLARE' | 'QUOTA_FAILOVER_80PCT' | 'EXPLICIT_COMPLEX_TIER'
+  reason:
+    'PRIMARY_CLOUDFLARE' | 'QUOTA_FAILOVER_80PCT' | 'EXPLICIT_COMPLEX_TIER'
 }
 
 export function decideAiProviderRoute(input: {

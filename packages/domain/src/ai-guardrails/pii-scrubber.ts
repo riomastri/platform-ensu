@@ -3,7 +3,8 @@ const PHONE_REGEX =
   /(?:\+?\d{1,3}[\s.-]?)?(?:\(0\)|0)?8\d{1,3}[\s.-]?\d{3,4}[\s.-]?\d{3,5}\b|\+\d{1,3}[\s.-]?\d{6,14}\b/g
 const NIK_REGEX = /\b\d{16}\b/g
 const CARD_OR_ACCOUNT_REGEX = /\b(?:\d[ -]*?){13,19}\b/g
-const PASSPORT_REGEX = /\b(?:passport|paspor)\s*(?:no\.?|nomor|#|:)?\s*[A-Z]{1,2}\d{6,8}\b/gi
+const PASSPORT_REGEX =
+  /\b(?:passport|paspor)\s*(?:no\.?|nomor|#|:)?\s*[A-Z]{1,2}\d{6,8}\b/gi
 const ADDRESS_REGEX =
   /\b(?:jl\.?|jalan|komplek|perum|perumahan|rt\s*\d+\s*\/?\s*rw\s*\d+)\s+[a-z0-9\s.,/-]{5,60}\b/gi
 
@@ -23,11 +24,7 @@ export function scrubPiiText(input: string): ScrubResult {
   let redactionCount = 0
   const detectedTypes = new Set<string>()
 
-  const replacePattern = (
-    regex: RegExp,
-    token: string,
-    typeLabel: string,
-  ) => {
+  const replacePattern = (regex: RegExp, token: string, typeLabel: string) => {
     text = text.replace(regex, () => {
       redactionCount += 1
       detectedTypes.add(typeLabel)
@@ -38,7 +35,11 @@ export function scrubPiiText(input: string): ScrubResult {
   replacePattern(EMAIL_REGEX, '[REDACTED_EMAIL]', 'email')
   replacePattern(PASSPORT_REGEX, '[REDACTED_PASSPORT]', 'passport')
   replacePattern(NIK_REGEX, '[REDACTED_NIK]', 'nik')
-  replacePattern(CARD_OR_ACCOUNT_REGEX, '[REDACTED_CARD_OR_ACCOUNT]', 'card_or_account')
+  replacePattern(
+    CARD_OR_ACCOUNT_REGEX,
+    '[REDACTED_CARD_OR_ACCOUNT]',
+    'card_or_account',
+  )
   replacePattern(PHONE_REGEX, '[REDACTED_PHONE]', 'phone')
   replacePattern(ADDRESS_REGEX, '[REDACTED_ADDRESS]', 'address')
 

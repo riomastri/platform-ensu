@@ -48,9 +48,7 @@ export interface VerifiedWebhookEvent {
   paymentStatus?: 'SUCCESS' | 'FAILED' | 'PENDING'
   paymentChannel?: string
   splitSettlementStatus?:
-    | 'NOT_APPLICABLE'
-    | 'APPLIED'
-    | 'FALLBACK_DEFAULT_ACCOUNT'
+    'NOT_APPLICABLE' | 'APPLIED' | 'FALLBACK_DEFAULT_ACCOUNT'
 }
 
 export interface TransactionStatusResult {
@@ -58,10 +56,7 @@ export interface TransactionStatusResult {
   paymentStatus: 'SUCCESS' | 'FAILED' | 'PENDING'
   amountIdr: bigint
   splitSettlementStatus:
-    | 'NOT_APPLICABLE'
-    | 'APPLIED'
-    | 'FALLBACK_DEFAULT_ACCOUNT'
-    | 'RECONCILED'
+    'NOT_APPLICABLE' | 'APPLIED' | 'FALLBACK_DEFAULT_ACCOUNT' | 'RECONCILED'
 }
 
 export interface ReleaseSettlementInput {

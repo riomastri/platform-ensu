@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
-import { getDokuConfigFromEnv, signDokuRequest  } from './checkout'
-import type {DokuConfig} from './checkout';
+import { getDokuConfigFromEnv, signDokuRequest } from './checkout'
+import type { DokuConfig } from './checkout'
 import type { VerifiedWebhookEvent, VerifyWebhookInput } from './port'
 
 const DEFAULT_CLOCK_SKEW_MS = 5 * 60_000 // 5 minutes tolerance until VQ-01 confirms exact window
@@ -60,7 +60,10 @@ export async function verifyDokuWebhook(
   }
 
   const parsedTs = Date.parse(requestTimestamp)
-  if (Number.isNaN(parsedTs) || Math.abs(now.getTime() - parsedTs) > maxSkewMs) {
+  if (
+    Number.isNaN(parsedTs) ||
+    Math.abs(now.getTime() - parsedTs) > maxSkewMs
+  ) {
     return {
       valid: false,
       reason: 'REQUEST_TIMESTAMP_OUT_OF_WINDOW',
@@ -115,9 +118,7 @@ export async function verifyDokuWebhook(
         : 'PENDING'
 
   let splitSettlementStatus:
-    | 'NOT_APPLICABLE'
-    | 'APPLIED'
-    | 'FALLBACK_DEFAULT_ACCOUNT' = 'NOT_APPLICABLE'
+    'NOT_APPLICABLE' | 'APPLIED' | 'FALLBACK_DEFAULT_ACCOUNT' = 'NOT_APPLICABLE'
 
   if (parsedBody.split_settlement?.fallback_to_default) {
     splitSettlementStatus = 'FALLBACK_DEFAULT_ACCOUNT'

@@ -22,7 +22,10 @@ function SupplierLayout() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/supplier" className="font-heading text-base font-bold text-primary">
+          <Link
+            to="/supplier"
+            className="font-heading text-base font-bold text-primary"
+          >
             Encounter Sumatra — Supplier Web Portal
           </Link>
           <Link

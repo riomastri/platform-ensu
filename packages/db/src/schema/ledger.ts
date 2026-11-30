@@ -1,14 +1,13 @@
 import { sql } from 'drizzle-orm'
 import {
-  
   bigint,
   check,
   pgTable,
   text,
   timestamp,
-  uuid
+  uuid,
 } from 'drizzle-orm/pg-core'
-import type {AnyPgColumn} from 'drizzle-orm/pg-core';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import { bookings } from './bookings'
 import {
   ledgerAccountCodeEnum,
@@ -53,7 +52,5 @@ export const ledgerEntries = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [
-    check('ledger_entries_amount_pos', sql`${table.amountIdr} > 0`),
-  ],
+  (table) => [check('ledger_entries_amount_pos', sql`${table.amountIdr} > 0`)],
 )

@@ -21,7 +21,8 @@ export function signDokuWebhookPayload(params: {
     params.clientId ?? process.env.DOKU_CLIENT_ID ?? 'test-doku-client'
   const requestId = params.requestId ?? randomUUID()
   const requestTimestamp =
-    params.requestTimestamp ?? new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+    params.requestTimestamp ??
+    new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
   const requestTarget = params.requestTarget ?? '/api/webhooks/doku'
   const secretKey =
     params.secretKey ?? process.env.DOKU_SECRET_KEY ?? 'test-doku-secret'

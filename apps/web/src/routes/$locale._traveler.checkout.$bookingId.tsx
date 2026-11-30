@@ -1,5 +1,5 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
 import {
   Alert,
   AlertDescription,
@@ -61,7 +61,9 @@ function CheckoutScreen() {
       })
       window.location.href = res.checkoutUrl
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'DOKU initiation failed.')
+      setErrorMsg(
+        err instanceof Error ? err.message : 'DOKU initiation failed.',
+      )
     } finally {
       setSubmitting(false)
     }
@@ -81,7 +83,9 @@ function CheckoutScreen() {
         })
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Wise initiation failed.')
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Wise initiation failed.',
+      )
     } finally {
       setSubmitting(false)
     }
@@ -111,10 +115,13 @@ function CheckoutScreen() {
             <span>Gross Total</span>
             <strong>{formatIdr(booking.grossTotalIdr)}</strong>
           </div>
-          {creditEligible && unredeemedCredits.length > 0 && creditCapIdr > 0 ? (
+          {creditEligible &&
+          unredeemedCredits.length > 0 &&
+          creditCapIdr > 0 ? (
             <div className="space-y-2 border-t pt-3">
               <label className="block text-xs font-medium">
-                Apply Ready-Made Itinerary Credit (Max {formatIdr(creditCapIdr)})
+                Apply Ready-Made Itinerary Credit (Max {formatIdr(creditCapIdr)}
+                )
               </label>
               <select
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm"

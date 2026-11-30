@@ -1,7 +1,7 @@
-import {  payments, withTenantContext } from '@encounter/db'
+import { payments, withTenantContext } from '@encounter/db'
 import { queryDokuTransactionStatus } from '@encounter/integrations/doku'
 import { and, eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export async function handleDokuReconcileJob(db: DbClient): Promise<void> {
   const pendingDokuPayments = await withTenantContext(
@@ -24,7 +24,9 @@ export async function handleDokuReconcileJob(db: DbClient): Promise<void> {
   for (const payment of pendingDokuPayments) {
     if (!payment.gatewayReference) continue
 
-    const statusResult = await queryDokuTransactionStatus(payment.gatewayReference)
+    const statusResult = await queryDokuTransactionStatus(
+      payment.gatewayReference,
+    )
     if (statusResult.paymentStatus === 'PENDING') continue
 
     await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
@@ -46,7 +48,8 @@ export async function handleDokuReconcileJob(db: DbClient): Promise<void> {
             paymentReconciliationStatus: 'MATCHED',
             paymentStatus: 'SUCCESS',
             splitSettlementStatus: statusResult.splitSettlementStatus,
-            actualReceivedIdr: Number(statusResult.amountIdr) || payment.expectedIdr,
+            actualReceivedIdr:
+              Number(statusResult.amountIdr) || payment.expectedIdr,
             paidAt: new Date(),
           })
           .where(eq(payments.id, payment.id))

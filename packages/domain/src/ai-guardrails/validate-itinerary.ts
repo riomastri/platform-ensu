@@ -45,7 +45,10 @@ export function validateItinerary(
     const slugLower = stop.destinationSlug.toLowerCase()
     const titleLower = stop.activityTitle.toLowerCase()
 
-    if (isDestinationBlocked(stop.destinationSlug) || titleLower.includes('marapi')) {
+    if (
+      isDestinationBlocked(stop.destinationSlug) ||
+      titleLower.includes('marapi')
+    ) {
       violations.push(
         `Blocked destination: Gunung Marapi (${stop.destinationSlug}) is permanently closed for safety.`,
       )

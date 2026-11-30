@@ -1,7 +1,7 @@
-import { useState  } from 'react'
-import type {FormEvent} from 'react';
-import { formatIdr  } from '@encounter/shared'
-import type {InventoryMode} from '@encounter/shared';
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { formatIdr } from '@encounter/shared'
+import type { InventoryMode } from '@encounter/shared'
 import { cn } from 'cn'
 import { Button } from './button'
 import { Input } from './input'
@@ -117,7 +117,9 @@ export function BookingForm({
             required
             value={paxCount}
             onChange={(e) =>
-              setPaxCount(Math.max(1, Number.parseInt(e.target.value || '1', 10)))
+              setPaxCount(
+                Math.max(1, Number.parseInt(e.target.value || '1', 10)),
+              )
             }
           />
         </div>

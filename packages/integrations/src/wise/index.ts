@@ -9,13 +9,15 @@ export function isEligibleForWise1P(input: {
   netPayableIdr: number
 }): boolean {
   return (
-    input.operatorTier === '1P' &&
-    input.netPayableIdr > WISE_1P_THRESHOLD_IDR
+    input.operatorTier === '1P' && input.netPayableIdr > WISE_1P_THRESHOLD_IDR
   )
 }
 
 export function generateWiseReferenceCode(bookingCode: string): string {
-  const suffix = bookingCode.replace(/[^A-Z0-9]/gi, '').slice(-6).toUpperCase()
+  const suffix = bookingCode
+    .replace(/[^A-Z0-9]/gi, '')
+    .slice(-6)
+    .toUpperCase()
   return `ES-WISE-${suffix || '000001'}`
 }
 

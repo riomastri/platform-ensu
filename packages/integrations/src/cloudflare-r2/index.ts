@@ -23,7 +23,9 @@ export function getR2ConfigFromEnv(): R2Config {
   }
 }
 
-export function createR2Client(config: R2Config = getR2ConfigFromEnv()): S3Client {
+export function createR2Client(
+  config: R2Config = getR2ConfigFromEnv(),
+): S3Client {
   return new S3Client({
     region: 'auto',
     endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,

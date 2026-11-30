@@ -1,6 +1,7 @@
 export interface RagCandidateChunk {
   id: string
-  sourceType: 'destination' | 'experience' | 'itinerary_product' | 'safety_policy'
+  sourceType:
+    'destination' | 'experience' | 'itinerary_product' | 'safety_policy'
   sourceId: string
   title: string
   contentText: string
@@ -25,8 +26,7 @@ export function rankHybridRagChunks(
 ): ScoredRagChunk[] {
   return candidates
     .map((c) => {
-      const rrfScore =
-        c.ftsRank && c.ftsRank > 0 ? 1 / (RRF_K + c.ftsRank) : 0
+      const rrfScore = c.ftsRank && c.ftsRank > 0 ? 1 / (RRF_K + c.ftsRank) : 0
       // Normalize RRF relative to max possible 1/(60+1)
       const normalizedRrf = rrfScore * (RRF_K + 1)
       const hybridScore =

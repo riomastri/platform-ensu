@@ -21,11 +21,8 @@ import {
   generateWiseReferenceCode,
   isEligibleForWise1P,
 } from '@encounter/integrations/wise'
-import {
-  MIN_ITINERARY_CREDIT_THRESHOLD_IDR
-  
-} from '@encounter/shared'
-import type {DokuSettlementMode} from '@encounter/shared';
+import { MIN_ITINERARY_CREDIT_THRESHOLD_IDR } from '@encounter/shared'
+import type { DokuSettlementMode } from '@encounter/shared'
 import { createServerFn } from '@tanstack/react-start'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -52,7 +49,10 @@ export const getCheckoutSummaryFn = createServerFn({ method: 'GET' })
           .select()
           .from(bookings)
           .where(
-            and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
+            and(
+              eq(bookings.id, data.bookingId),
+              eq(bookings.userId, actor.userId),
+            ),
           )
           .limit(1)
         const booking = bookingRows.at(0)
@@ -139,7 +139,10 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
           .select()
           .from(bookings)
           .where(
-            and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
+            and(
+              eq(bookings.id, data.bookingId),
+              eq(bookings.userId, actor.userId),
+            ),
           )
           .for('update')
           .limit(1)
@@ -187,7 +190,10 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
               .update(bookings)
               .set({
                 pdfCreditAppliedIdr,
-                netPayableIdr: Math.max(0, booking.grossTotalIdr - pdfCreditAppliedIdr),
+                netPayableIdr: Math.max(
+                  0,
+                  booking.grossTotalIdr - pdfCreditAppliedIdr,
+                ),
               })
               .where(eq(bookings.id, booking.id))
           }
@@ -200,7 +206,10 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
           .limit(1)
         const sup = supRows.at(0)
 
-        const netPayable = Math.max(0, booking.grossTotalIdr - pdfCreditAppliedIdr)
+        const netPayable = Math.max(
+          0,
+          booking.grossTotalIdr - pdfCreditAppliedIdr,
+        )
         const idempotencyKey = `doku-chk:${booking.id}:${netPayable}`
 
         return {
@@ -225,7 +234,8 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
           ? (prep.supplier?.dokuSubAccountProfileId ?? undefined)
           : undefined,
       splitFixTarget:
-        prep.booking.operatorTier === '3P' && prep.supplier?.bankAccountSettlementId
+        prep.booking.operatorTier === '3P' &&
+        prep.supplier?.bankAccountSettlementId
           ? {
               accountId: prep.supplier.bankAccountSettlementId,
               amountIdr: BigInt(prep.booking.supplierNetIdr),
@@ -249,7 +259,9 @@ export const initiateDokuCheckoutFn = createServerFn({ method: 'POST' })
             gatewayReference: checkout.gatewayReference,
             idempotencyKey: prep.idempotencyKey,
             splitSettlementStatus:
-              prep.booking.operatorTier === '3P' ? 'PENDING_CONFIG' : 'NOT_APPLICABLE',
+              prep.booking.operatorTier === '3P'
+                ? 'PENDING_CONFIG'
+                : 'NOT_APPLICABLE',
             expectedIdr: prep.netPayable,
             paymentReconciliationStatus: 'PENDING',
             paymentStatus: 'INITIATED',
@@ -282,7 +294,10 @@ export const initiateWise1pTransferFn = createServerFn({ method: 'POST' })
           .select()
           .from(bookings)
           .where(
-            and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
+            and(
+              eq(bookings.id, data.bookingId),
+              eq(bookings.userId, actor.userId),
+            ),
           )
           .limit(1)
         const booking = bookingRows.at(0)
@@ -297,7 +312,9 @@ export const initiateWise1pTransferFn = createServerFn({ method: 'POST' })
             netPayableIdr: booking.netPayableIdr,
           })
         ) {
-          throw new Error('Wise transfer is only available for 1P bookings > IDR 15,000,000.')
+          throw new Error(
+            'Wise transfer is only available for 1P bookings > IDR 15,000,000.',
+          )
         }
 
         const wiseRefCode = generateWiseReferenceCode(booking.bookingCode)
@@ -346,7 +363,7 @@ export const getPaymentStatusFn = createServerFn({ method: 'GET' })
         if (!payment) return null
 
         const booking = payment.bookingId
-          ? (
+          ? ((
               await tx
                 .select()
                 .from(bookings)
@@ -357,7 +374,7 @@ export const getPaymentStatusFn = createServerFn({ method: 'GET' })
                   ),
                 )
                 .limit(1)
-            )[0] ?? null
+            )[0] ?? null)
           : null
 
         return { payment, booking }

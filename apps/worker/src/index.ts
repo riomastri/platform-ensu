@@ -4,34 +4,22 @@ import {
   createWorkerDb,
   createWorkerPool,
 } from './boss'
-import {
-  
-  handleComplaintWindowElapsedJob
-} from './jobs/complaint-window'
+import { handleComplaintWindowElapsedJob } from './jobs/complaint-window'
 import { handleDokuReconcileJob } from './jobs/doku-reconcile'
-import {
-  
-  handleItineraryPdfJob
-} from './jobs/itinerary-pdf'
-import {  handleNotifyDispatchJob } from './jobs/notify'
-import {
-  
-  handlePaymentTimeoutJob
-} from './jobs/payment-timeout'
-import {  handleRagSyncJob } from './jobs/rag-sync'
-import {
-  
-  handleReviewTimeoutJob
-} from './jobs/review-timeout'
-import {  handleVoucherPdfJob } from './jobs/voucher-pdf'
+import { handleItineraryPdfJob } from './jobs/itinerary-pdf'
+import { handleNotifyDispatchJob } from './jobs/notify'
+import { handlePaymentTimeoutJob } from './jobs/payment-timeout'
+import { handleRagSyncJob } from './jobs/rag-sync'
+import { handleReviewTimeoutJob } from './jobs/review-timeout'
+import { handleVoucherPdfJob } from './jobs/voucher-pdf'
 import { handleWisePollMutationsJob } from './jobs/wise-reconcile'
-import type {VoucherPdfPayload} from './jobs/voucher-pdf';
-import type {ReviewTimeoutPayload} from './jobs/review-timeout';
-import type {RagSyncPayload} from './jobs/rag-sync';
-import type {PaymentTimeoutPayload} from './jobs/payment-timeout';
-import type {NotifyDispatchPayload} from './jobs/notify';
-import type {ItineraryPdfPayload} from './jobs/itinerary-pdf';
-import type {ComplaintWindowElapsedPayload} from './jobs/complaint-window';
+import type { VoucherPdfPayload } from './jobs/voucher-pdf'
+import type { ReviewTimeoutPayload } from './jobs/review-timeout'
+import type { RagSyncPayload } from './jobs/rag-sync'
+import type { PaymentTimeoutPayload } from './jobs/payment-timeout'
+import type { NotifyDispatchPayload } from './jobs/notify'
+import type { ItineraryPdfPayload } from './jobs/itinerary-pdf'
+import type { ComplaintWindowElapsedPayload } from './jobs/complaint-window'
 
 async function startWorker() {
   const pool = createWorkerPool()

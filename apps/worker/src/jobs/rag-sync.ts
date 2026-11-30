@@ -1,16 +1,16 @@
 import {
-  
   aiKnowledgeChunks,
   experiences,
   itineraryProducts,
   regions,
-  withTenantContext
+  withTenantContext,
 } from '@encounter/db'
 import { eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export interface RagSyncPayload {
-  sourceType?: 'destination' | 'experience' | 'itinerary_product' | 'safety_policy'
+  sourceType?:
+    'destination' | 'experience' | 'itinerary_product' | 'safety_policy'
   sourceId?: string
 }
 
@@ -65,7 +65,10 @@ export async function handleRagSyncJob(
 
     if (!payload.sourceType || payload.sourceType === 'destination') {
       const regRows = payload.sourceId
-        ? await tx.select().from(regions).where(eq(regions.id, payload.sourceId))
+        ? await tx
+            .select()
+            .from(regions)
+            .where(eq(regions.id, payload.sourceId))
         : await tx.select().from(regions).limit(100)
 
       for (const reg of regRows) {

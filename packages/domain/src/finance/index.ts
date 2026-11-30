@@ -1,5 +1,5 @@
-import { ledgerEntries  } from '@encounter/db'
-import type {DbClient} from '@encounter/db';
+import { ledgerEntries } from '@encounter/db'
+import type { DbClient } from '@encounter/db'
 import type { OperatorTier, SettlementStatus } from '@encounter/shared'
 
 export type DrizzleTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]
@@ -27,10 +27,7 @@ export interface LedgerPostingInput {
   amountIdr: number
   idempotencyKey: string
   taxWithholdingType?:
-    | 'PPH21_NON_EMP'
-    | 'PPH23_CORP'
-    | 'PPH26_FOREIGN'
-    | 'EXEMPT'
+    'PPH21_NON_EMP' | 'PPH23_CORP' | 'PPH26_FOREIGN' | 'EXEMPT'
   taxWithholdingIdr?: number
 }
 
@@ -41,9 +38,10 @@ export class UnbalancedJournalError extends Error {
   }
 }
 
-export function assertBalancedJournal(
-  entries: readonly LedgerPostingInput[],
-): { totalDebit: number; totalCredit: number } {
+export function assertBalancedJournal(entries: readonly LedgerPostingInput[]): {
+  totalDebit: number
+  totalCredit: number
+} {
   if (entries.length < 2) {
     throw new UnbalancedJournalError(
       'Double-entry journal requires at least 2 entries.',

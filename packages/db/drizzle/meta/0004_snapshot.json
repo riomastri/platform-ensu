@@ -110,13 +110,9 @@
         "account_user_id_user_id_fk": {
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -218,26 +214,18 @@
         "invitation_organization_id_organization_id_fk": {
           "name": "invitation_organization_id_organization_id_fk",
           "tableFrom": "invitation",
-          "columnsFrom": [
-            "organization_id"
-          ],
+          "columnsFrom": ["organization_id"],
           "tableTo": "organization",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "invitation_inviter_id_user_id_fk": {
           "name": "invitation_inviter_id_user_id_fk",
           "tableFrom": "invitation",
-          "columnsFrom": [
-            "inviter_id"
-          ],
+          "columnsFrom": ["inviter_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -321,26 +309,18 @@
         "member_organization_id_organization_id_fk": {
           "name": "member_organization_id_organization_id_fk",
           "tableFrom": "member",
-          "columnsFrom": [
-            "organization_id"
-          ],
+          "columnsFrom": ["organization_id"],
           "tableTo": "organization",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "member_user_id_user_id_fk": {
           "name": "member_user_id_user_id_fk",
           "tableFrom": "member",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -415,9 +395,7 @@
       "uniqueConstraints": {
         "organization_slug_unique": {
           "name": "organization_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -507,13 +485,9 @@
         "session_user_id_user_id_fk": {
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -522,9 +496,7 @@
       "uniqueConstraints": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "nullsNotDistinct": false
         }
       },
@@ -595,9 +567,7 @@
       "uniqueConstraints": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "nullsNotDistinct": false
         }
       },
@@ -735,9 +705,7 @@
       "uniqueConstraints": {
         "provinces_slug_unique": {
           "name": "provinces_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -811,13 +779,9 @@
         "regions_province_id_provinces_id_fk": {
           "name": "regions_province_id_provinces_id_fk",
           "tableFrom": "regions",
-          "columnsFrom": [
-            "province_id"
-          ],
+          "columnsFrom": ["province_id"],
           "tableTo": "provinces",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -826,9 +790,7 @@
       "uniqueConstraints": {
         "regions_slug_unique": {
           "name": "regions_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -897,13 +859,9 @@
         "transit_hubs_province_id_provinces_id_fk": {
           "name": "transit_hubs_province_id_provinces_id_fk",
           "tableFrom": "transit_hubs",
-          "columnsFrom": [
-            "province_id"
-          ],
+          "columnsFrom": ["province_id"],
           "tableTo": "provinces",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -912,9 +870,7 @@
       "uniqueConstraints": {
         "transit_hubs_code_unique": {
           "name": "transit_hubs_code_unique",
-          "columns": [
-            "code"
-          ],
+          "columns": ["code"],
           "nullsNotDistinct": false
         }
       },
@@ -982,26 +938,18 @@
         "supplier_kyb_docs_supplier_id_suppliers_id_fk": {
           "name": "supplier_kyb_docs_supplier_id_suppliers_id_fk",
           "tableFrom": "supplier_kyb_docs",
-          "columnsFrom": [
-            "supplier_id"
-          ],
+          "columnsFrom": ["supplier_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "supplier_kyb_docs_verified_by_admin_id_user_id_fk": {
           "name": "supplier_kyb_docs_verified_by_admin_id_user_id_fk",
           "tableFrom": "supplier_kyb_docs",
-          "columnsFrom": [
-            "verified_by_admin_id"
-          ],
+          "columnsFrom": ["verified_by_admin_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -1088,13 +1036,9 @@
         "suppliers_organization_id_organization_id_fk": {
           "name": "suppliers_organization_id_organization_id_fk",
           "tableFrom": "suppliers",
-          "columnsFrom": [
-            "organization_id"
-          ],
+          "columnsFrom": ["organization_id"],
           "tableTo": "organization",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -1103,9 +1047,7 @@
       "uniqueConstraints": {
         "suppliers_organization_id_unique": {
           "name": "suppliers_organization_id_unique",
-          "columns": [
-            "organization_id"
-          ],
+          "columns": ["organization_id"],
           "nullsNotDistinct": false
         }
       },
@@ -1298,39 +1240,27 @@
         "experiences_supplier_id_suppliers_id_fk": {
           "name": "experiences_supplier_id_suppliers_id_fk",
           "tableFrom": "experiences",
-          "columnsFrom": [
-            "supplier_id"
-          ],
+          "columnsFrom": ["supplier_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "experiences_region_id_regions_id_fk": {
           "name": "experiences_region_id_regions_id_fk",
           "tableFrom": "experiences",
-          "columnsFrom": [
-            "region_id"
-          ],
+          "columnsFrom": ["region_id"],
           "tableTo": "regions",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "experiences_transit_hub_id_transit_hubs_id_fk": {
           "name": "experiences_transit_hub_id_transit_hubs_id_fk",
           "tableFrom": "experiences",
-          "columnsFrom": [
-            "transit_hub_id"
-          ],
+          "columnsFrom": ["transit_hub_id"],
           "tableTo": "transit_hubs",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -1339,9 +1269,7 @@
       "uniqueConstraints": {
         "experiences_slug_unique": {
           "name": "experiences_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -1433,13 +1361,9 @@
         "availability_schedules_experience_id_experiences_id_fk": {
           "name": "availability_schedules_experience_id_experiences_id_fk",
           "tableFrom": "availability_schedules",
-          "columnsFrom": [
-            "experience_id"
-          ],
+          "columnsFrom": ["experience_id"],
           "tableTo": "experiences",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1448,11 +1372,7 @@
       "uniqueConstraints": {
         "availability_schedules_exp_date_slot_uidx": {
           "name": "availability_schedules_exp_date_slot_uidx",
-          "columns": [
-            "experience_id",
-            "service_date",
-            "slot_label"
-          ],
+          "columns": ["experience_id", "service_date", "slot_label"],
           "nullsNotDistinct": false
         }
       },
@@ -1504,26 +1424,18 @@
         "inventory_hold_schedules_hold_id_inventory_holds_id_fk": {
           "name": "inventory_hold_schedules_hold_id_inventory_holds_id_fk",
           "tableFrom": "inventory_hold_schedules",
-          "columnsFrom": [
-            "hold_id"
-          ],
+          "columnsFrom": ["hold_id"],
           "tableTo": "inventory_holds",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "inventory_hold_schedules_schedule_id_availability_schedules_id_fk": {
           "name": "inventory_hold_schedules_schedule_id_availability_schedules_id_fk",
           "tableFrom": "inventory_hold_schedules",
-          "columnsFrom": [
-            "schedule_id"
-          ],
+          "columnsFrom": ["schedule_id"],
           "tableTo": "availability_schedules",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1532,10 +1444,7 @@
       "uniqueConstraints": {
         "inventory_hold_schedules_hold_schedule_uidx": {
           "name": "inventory_hold_schedules_hold_schedule_uidx",
-          "columns": [
-            "hold_id",
-            "schedule_id"
-          ],
+          "columns": ["hold_id", "schedule_id"],
           "nullsNotDistinct": false
         }
       },
@@ -1591,13 +1500,9 @@
         "inventory_holds_booking_id_bookings_id_fk": {
           "name": "inventory_holds_booking_id_bookings_id_fk",
           "tableFrom": "inventory_holds",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1606,9 +1511,7 @@
       "uniqueConstraints": {
         "inventory_holds_booking_id_unique": {
           "name": "inventory_holds_booking_id_unique",
-          "columns": [
-            "booking_id"
-          ],
+          "columns": ["booking_id"],
           "nullsNotDistinct": false
         }
       },
@@ -1696,26 +1599,18 @@
         "booking_status_audit_logs_booking_id_bookings_id_fk": {
           "name": "booking_status_audit_logs_booking_id_bookings_id_fk",
           "tableFrom": "booking_status_audit_logs",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "booking_status_audit_logs_actor_user_id_user_id_fk": {
           "name": "booking_status_audit_logs_actor_user_id_user_id_fk",
           "tableFrom": "booking_status_audit_logs",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
+          "columnsFrom": ["actor_user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -1953,39 +1848,27 @@
         "bookings_user_id_user_id_fk": {
           "name": "bookings_user_id_user_id_fk",
           "tableFrom": "bookings",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "bookings_experience_id_experiences_id_fk": {
           "name": "bookings_experience_id_experiences_id_fk",
           "tableFrom": "bookings",
-          "columnsFrom": [
-            "experience_id"
-          ],
+          "columnsFrom": ["experience_id"],
           "tableTo": "experiences",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "bookings_supplier_id_suppliers_id_fk": {
           "name": "bookings_supplier_id_suppliers_id_fk",
           "tableFrom": "bookings",
-          "columnsFrom": [
-            "supplier_id"
-          ],
+          "columnsFrom": ["supplier_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -1994,23 +1877,17 @@
       "uniqueConstraints": {
         "bookings_booking_code_unique": {
           "name": "bookings_booking_code_unique",
-          "columns": [
-            "booking_code"
-          ],
+          "columns": ["booking_code"],
           "nullsNotDistinct": false
         },
         "bookings_web_voucher_code_unique": {
           "name": "bookings_web_voucher_code_unique",
-          "columns": [
-            "web_voucher_code"
-          ],
+          "columns": ["web_voucher_code"],
           "nullsNotDistinct": false
         },
         "bookings_web_voucher_token_unique": {
           "name": "bookings_web_voucher_token_unique",
-          "columns": [
-            "web_voucher_token"
-          ],
+          "columns": ["web_voucher_token"],
           "nullsNotDistinct": false
         }
       },
@@ -2072,39 +1949,27 @@
         "reviews_booking_id_bookings_id_fk": {
           "name": "reviews_booking_id_bookings_id_fk",
           "tableFrom": "reviews",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "reviews_user_id_user_id_fk": {
           "name": "reviews_user_id_user_id_fk",
           "tableFrom": "reviews",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "reviews_experience_id_experiences_id_fk": {
           "name": "reviews_experience_id_experiences_id_fk",
           "tableFrom": "reviews",
-          "columnsFrom": [
-            "experience_id"
-          ],
+          "columnsFrom": ["experience_id"],
           "tableTo": "experiences",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -2113,9 +1978,7 @@
       "uniqueConstraints": {
         "reviews_booking_id_unique": {
           "name": "reviews_booking_id_unique",
-          "columns": [
-            "booking_id"
-          ],
+          "columns": ["booking_id"],
           "nullsNotDistinct": false
         }
       },
@@ -2198,9 +2061,7 @@
       "uniqueConstraints": {
         "payment_fee_configs_method_code_unique": {
           "name": "payment_fee_configs_method_code_unique",
-          "columns": [
-            "method_code"
-          ],
+          "columns": ["method_code"],
           "nullsNotDistinct": false
         }
       },
@@ -2327,26 +2188,18 @@
         "payments_booking_id_bookings_id_fk": {
           "name": "payments_booking_id_bookings_id_fk",
           "tableFrom": "payments",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "payments_itinerary_order_id_itinerary_orders_id_fk": {
           "name": "payments_itinerary_order_id_itinerary_orders_id_fk",
           "tableFrom": "payments",
-          "columnsFrom": [
-            "itinerary_order_id"
-          ],
+          "columnsFrom": ["itinerary_order_id"],
           "tableTo": "itinerary_orders",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -2355,23 +2208,17 @@
       "uniqueConstraints": {
         "payments_idempotency_key_unique": {
           "name": "payments_idempotency_key_unique",
-          "columns": [
-            "idempotency_key"
-          ],
+          "columns": ["idempotency_key"],
           "nullsNotDistinct": false
         },
         "payments_doku_request_id_unique": {
           "name": "payments_doku_request_id_unique",
-          "columns": [
-            "doku_request_id"
-          ],
+          "columns": ["doku_request_id"],
           "nullsNotDistinct": false
         },
         "payments_wise_ref_code_unique": {
           "name": "payments_wise_ref_code_unique",
-          "columns": [
-            "wise_ref_code"
-          ],
+          "columns": ["wise_ref_code"],
           "nullsNotDistinct": false
         }
       },
@@ -2479,52 +2326,36 @@
         "ledger_entries_booking_id_bookings_id_fk": {
           "name": "ledger_entries_booking_id_bookings_id_fk",
           "tableFrom": "ledger_entries",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "ledger_entries_itinerary_order_id_itinerary_orders_id_fk": {
           "name": "ledger_entries_itinerary_order_id_itinerary_orders_id_fk",
           "tableFrom": "ledger_entries",
-          "columnsFrom": [
-            "itinerary_order_id"
-          ],
+          "columnsFrom": ["itinerary_order_id"],
           "tableTo": "itinerary_orders",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "ledger_entries_supplier_id_suppliers_id_fk": {
           "name": "ledger_entries_supplier_id_suppliers_id_fk",
           "tableFrom": "ledger_entries",
-          "columnsFrom": [
-            "supplier_id"
-          ],
+          "columnsFrom": ["supplier_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "ledger_entries_reversal_of_entry_id_ledger_entries_id_fk": {
           "name": "ledger_entries_reversal_of_entry_id_ledger_entries_id_fk",
           "tableFrom": "ledger_entries",
-          "columnsFrom": [
-            "reversal_of_entry_id"
-          ],
+          "columnsFrom": ["reversal_of_entry_id"],
           "tableTo": "ledger_entries",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -2533,9 +2364,7 @@
       "uniqueConstraints": {
         "ledger_entries_idempotency_key_unique": {
           "name": "ledger_entries_idempotency_key_unique",
-          "columns": [
-            "idempotency_key"
-          ],
+          "columns": ["idempotency_key"],
           "nullsNotDistinct": false
         }
       },
@@ -2617,26 +2446,18 @@
         "disputes_booking_id_bookings_id_fk": {
           "name": "disputes_booking_id_bookings_id_fk",
           "tableFrom": "disputes",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "disputes_opened_by_user_id_user_id_fk": {
           "name": "disputes_opened_by_user_id_user_id_fk",
           "tableFrom": "disputes",
-          "columnsFrom": [
-            "opened_by_user_id"
-          ],
+          "columnsFrom": ["opened_by_user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -2756,65 +2577,45 @@
         "refunds_booking_id_bookings_id_fk": {
           "name": "refunds_booking_id_bookings_id_fk",
           "tableFrom": "refunds",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "refunds_itinerary_order_id_itinerary_orders_id_fk": {
           "name": "refunds_itinerary_order_id_itinerary_orders_id_fk",
           "tableFrom": "refunds",
-          "columnsFrom": [
-            "itinerary_order_id"
-          ],
+          "columnsFrom": ["itinerary_order_id"],
           "tableTo": "itinerary_orders",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "refunds_payment_id_payments_id_fk": {
           "name": "refunds_payment_id_payments_id_fk",
           "tableFrom": "refunds",
-          "columnsFrom": [
-            "payment_id"
-          ],
+          "columnsFrom": ["payment_id"],
           "tableTo": "payments",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "refunds_verified_by_cs_id_user_id_fk": {
           "name": "refunds_verified_by_cs_id_user_id_fk",
           "tableFrom": "refunds",
-          "columnsFrom": [
-            "verified_by_cs_id"
-          ],
+          "columnsFrom": ["verified_by_cs_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         },
         "refunds_approved_by_admin_id_user_id_fk": {
           "name": "refunds_approved_by_admin_id_user_id_fk",
           "tableFrom": "refunds",
-          "columnsFrom": [
-            "approved_by_admin_id"
-          ],
+          "columnsFrom": ["approved_by_admin_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -2896,39 +2697,27 @@
         "itinerary_orders_user_id_user_id_fk": {
           "name": "itinerary_orders_user_id_user_id_fk",
           "tableFrom": "itinerary_orders",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "itinerary_orders_itinerary_product_id_itinerary_products_id_fk": {
           "name": "itinerary_orders_itinerary_product_id_itinerary_products_id_fk",
           "tableFrom": "itinerary_orders",
-          "columnsFrom": [
-            "itinerary_product_id"
-          ],
+          "columnsFrom": ["itinerary_product_id"],
           "tableTo": "itinerary_products",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "itinerary_orders_credited_to_booking_id_bookings_id_fk": {
           "name": "itinerary_orders_credited_to_booking_id_bookings_id_fk",
           "tableFrom": "itinerary_orders",
-          "columnsFrom": [
-            "credited_to_booking_id"
-          ],
+          "columnsFrom": ["credited_to_booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -2937,9 +2726,7 @@
       "uniqueConstraints": {
         "itinerary_orders_credited_to_booking_id_unique": {
           "name": "itinerary_orders_credited_to_booking_id_unique",
-          "columns": [
-            "credited_to_booking_id"
-          ],
+          "columns": ["credited_to_booking_id"],
           "nullsNotDistinct": false
         }
       },
@@ -3029,9 +2816,7 @@
       "uniqueConstraints": {
         "itinerary_products_slug_unique": {
           "name": "itinerary_products_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -3121,26 +2906,18 @@
         "notifications_outbox_booking_id_bookings_id_fk": {
           "name": "notifications_outbox_booking_id_bookings_id_fk",
           "tableFrom": "notifications_outbox",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         },
         "notifications_outbox_recipient_user_id_user_id_fk": {
           "name": "notifications_outbox_recipient_user_id_user_id_fk",
           "tableFrom": "notifications_outbox",
-          "columnsFrom": [
-            "recipient_user_id"
-          ],
+          "columnsFrom": ["recipient_user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -3281,39 +3058,27 @@
         "affiliate_commissions_affiliate_id_affiliates_id_fk": {
           "name": "affiliate_commissions_affiliate_id_affiliates_id_fk",
           "tableFrom": "affiliate_commissions",
-          "columnsFrom": [
-            "affiliate_id"
-          ],
+          "columnsFrom": ["affiliate_id"],
           "tableTo": "affiliates",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "affiliate_commissions_booking_id_bookings_id_fk": {
           "name": "affiliate_commissions_booking_id_bookings_id_fk",
           "tableFrom": "affiliate_commissions",
-          "columnsFrom": [
-            "booking_id"
-          ],
+          "columnsFrom": ["booking_id"],
           "tableTo": "bookings",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "affiliate_commissions_itinerary_order_id_itinerary_orders_id_fk": {
           "name": "affiliate_commissions_itinerary_order_id_itinerary_orders_id_fk",
           "tableFrom": "affiliate_commissions",
-          "columnsFrom": [
-            "itinerary_order_id"
-          ],
+          "columnsFrom": ["itinerary_order_id"],
           "tableTo": "itinerary_orders",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -3322,9 +3087,7 @@
       "uniqueConstraints": {
         "affiliate_commissions_booking_id_unique": {
           "name": "affiliate_commissions_booking_id_unique",
-          "columns": [
-            "booking_id"
-          ],
+          "columns": ["booking_id"],
           "nullsNotDistinct": false
         }
       },
@@ -3422,13 +3185,9 @@
         "affiliates_user_id_user_id_fk": {
           "name": "affiliates_user_id_user_id_fk",
           "tableFrom": "affiliates",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -3437,16 +3196,12 @@
       "uniqueConstraints": {
         "affiliates_user_id_unique": {
           "name": "affiliates_user_id_unique",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "nullsNotDistinct": false
         },
         "affiliates_affiliate_code_unique": {
           "name": "affiliates_affiliate_code_unique",
-          "columns": [
-            "affiliate_code"
-          ],
+          "columns": ["affiliate_code"],
           "nullsNotDistinct": false
         }
       },
@@ -3563,39 +3318,27 @@
         "ai_escalations_thread_id_ai_threads_id_fk": {
           "name": "ai_escalations_thread_id_ai_threads_id_fk",
           "tableFrom": "ai_escalations",
-          "columnsFrom": [
-            "thread_id"
-          ],
+          "columnsFrom": ["thread_id"],
           "tableTo": "ai_threads",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "ai_escalations_user_id_user_id_fk": {
           "name": "ai_escalations_user_id_user_id_fk",
           "tableFrom": "ai_escalations",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         },
         "ai_escalations_assigned_cs_id_user_id_fk": {
           "name": "ai_escalations_assigned_cs_id_user_id_fk",
           "tableFrom": "ai_escalations",
-          "columnsFrom": [
-            "assigned_cs_id"
-          ],
+          "columnsFrom": ["assigned_cs_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -3730,13 +3473,9 @@
         "ai_messages_thread_id_ai_threads_id_fk": {
           "name": "ai_messages_thread_id_ai_threads_id_fk",
           "tableFrom": "ai_messages",
-          "columnsFrom": [
-            "thread_id"
-          ],
+          "columnsFrom": ["thread_id"],
           "tableTo": "ai_threads",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -3791,13 +3530,9 @@
         "ai_threads_user_id_user_id_fk": {
           "name": "ai_threads_user_id_user_id_fk",
           "tableFrom": "ai_threads",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -3869,26 +3604,18 @@
         "ai_tool_audit_logs_thread_id_ai_threads_id_fk": {
           "name": "ai_tool_audit_logs_thread_id_ai_threads_id_fk",
           "tableFrom": "ai_tool_audit_logs",
-          "columnsFrom": [
-            "thread_id"
-          ],
+          "columnsFrom": ["thread_id"],
           "tableTo": "ai_threads",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "ai_tool_audit_logs_approval_resolved_by_user_id_user_id_fk": {
           "name": "ai_tool_audit_logs_approval_resolved_by_user_id_user_id_fk",
           "tableFrom": "ai_tool_audit_logs",
-          "columnsFrom": [
-            "approval_resolved_by_user_id"
-          ],
+          "columnsFrom": ["approval_resolved_by_user_id"],
           "tableTo": "user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -3904,19 +3631,12 @@
     "public.admin_type": {
       "name": "admin_type",
       "schema": "public",
-      "values": [
-        "kabupaten",
-        "kota"
-      ]
+      "values": ["kabupaten", "kota"]
     },
     "public.affiliate_entity_type": {
       "name": "affiliate_entity_type",
       "schema": "public",
-      "values": [
-        "individual_id",
-        "corporate_id",
-        "foreign_partner"
-      ]
+      "values": ["individual_id", "corporate_id", "foreign_partner"]
     },
     "public.affiliate_segment": {
       "name": "affiliate_segment",
@@ -3931,47 +3651,27 @@
     "public.affiliate_status": {
       "name": "affiliate_status",
       "schema": "public",
-      "values": [
-        "pending_kyc",
-        "active",
-        "suspended"
-      ]
+      "values": ["pending_kyc", "active", "suspended"]
     },
     "public.ai_escalation_category": {
       "name": "ai_escalation_category",
       "schema": "public",
-      "values": [
-        "CUSTOM_COMPLEX",
-        "SAFETY",
-        "DISPUTE",
-        "PAYMENT_HELP"
-      ]
+      "values": ["CUSTOM_COMPLEX", "SAFETY", "DISPUTE", "PAYMENT_HELP"]
     },
     "public.ai_escalation_status": {
       "name": "ai_escalation_status",
       "schema": "public",
-      "values": [
-        "OPEN",
-        "IN_PROGRESS",
-        "RESOLVED"
-      ]
+      "values": ["OPEN", "IN_PROGRESS", "RESOLVED"]
     },
     "public.ai_locale": {
       "name": "ai_locale",
       "schema": "public",
-      "values": [
-        "id",
-        "en"
-      ]
+      "values": ["id", "en"]
     },
     "public.ai_message_role": {
       "name": "ai_message_role",
       "schema": "public",
-      "values": [
-        "user",
-        "assistant",
-        "tool"
-      ]
+      "values": ["user", "assistant", "tool"]
     },
     "public.ai_source_type": {
       "name": "ai_source_type",
@@ -4006,28 +3706,17 @@
     "public.capacity_basis": {
       "name": "capacity_basis",
       "schema": "public",
-      "values": [
-        "PAX",
-        "UNIT",
-        "SESSION"
-      ]
+      "values": ["PAX", "UNIT", "SESSION"]
     },
     "public.completion_source": {
       "name": "completion_source",
       "schema": "public",
-      "values": [
-        "supplier_portal",
-        "admin_cs_fallback"
-      ]
+      "values": ["supplier_portal", "admin_cs_fallback"]
     },
     "public.credit_restoration_action": {
       "name": "credit_restoration_action",
       "schema": "public",
-      "values": [
-        "NONE",
-        "RESTORE_UNREDEEMED",
-        "FORFEITED"
-      ]
+      "values": ["NONE", "RESTORE_UNREDEEMED", "FORFEITED"]
     },
     "public.dispute_status": {
       "name": "dispute_status",
@@ -4043,12 +3732,7 @@
     "public.dispute_type": {
       "name": "dispute_type",
       "schema": "public",
-      "values": [
-        "24H_COMPLAINT",
-        "SAFETY",
-        "FRAUD",
-        "CHARGEBACK"
-      ]
+      "values": ["24H_COMPLAINT", "SAFETY", "FRAUD", "CHARGEBACK"]
     },
     "public.experience_category": {
       "name": "experience_category",
@@ -4064,48 +3748,27 @@
     "public.experience_status": {
       "name": "experience_status",
       "schema": "public",
-      "values": [
-        "pending_review",
-        "active",
-        "paused"
-      ]
+      "values": ["pending_review", "active", "paused"]
     },
     "public.hold_status": {
       "name": "hold_status",
       "schema": "public",
-      "values": [
-        "ACTIVE",
-        "COMMITTED",
-        "RELEASED"
-      ]
+      "values": ["ACTIVE", "COMMITTED", "RELEASED"]
     },
     "public.hub_type": {
       "name": "hub_type",
       "schema": "public",
-      "values": [
-        "airport",
-        "ferry_port",
-        "harbor",
-        "land_hub"
-      ]
+      "values": ["airport", "ferry_port", "harbor", "land_hub"]
     },
     "public.inventory_mode": {
       "name": "inventory_mode",
       "schema": "public",
-      "values": [
-        "PER_PAX",
-        "PER_UNIT",
-        "PER_SLOT"
-      ]
+      "values": ["PER_PAX", "PER_UNIT", "PER_SLOT"]
     },
     "public.itinerary_credit_status": {
       "name": "itinerary_credit_status",
       "schema": "public",
-      "values": [
-        "UNREDEEMED",
-        "RESERVED",
-        "REDEEMED"
-      ]
+      "values": ["UNREDEEMED", "RESERVED", "REDEEMED"]
     },
     "public.itinerary_order_status": {
       "name": "itinerary_order_status",
@@ -4121,11 +3784,7 @@
     "public.kyb_status": {
       "name": "kyb_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "APPROVED",
-        "SUSPENDED"
-      ]
+      "values": ["PENDING", "APPROVED", "SUSPENDED"]
     },
     "public.ledger_account_code": {
       "name": "ledger_account_code",
@@ -4148,55 +3807,32 @@
     "public.ledger_direction": {
       "name": "ledger_direction",
       "schema": "public",
-      "values": [
-        "DEBIT",
-        "CREDIT"
-      ]
+      "values": ["DEBIT", "CREDIT"]
     },
     "public.notification_channel": {
       "name": "notification_channel",
       "schema": "public",
-      "values": [
-        "email",
-        "whatsapp"
-      ]
+      "values": ["email", "whatsapp"]
     },
     "public.notification_status": {
       "name": "notification_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "SENT",
-        "FALLBACK_EMAIL",
-        "FAILED"
-      ]
+      "values": ["PENDING", "SENT", "FALLBACK_EMAIL", "FAILED"]
     },
     "public.operator_tier": {
       "name": "operator_tier",
       "schema": "public",
-      "values": [
-        "1P",
-        "3P"
-      ]
+      "values": ["1P", "3P"]
     },
     "public.payment_provider": {
       "name": "payment_provider",
       "schema": "public",
-      "values": [
-        "doku",
-        "wise",
-        "midtrans_port"
-      ]
+      "values": ["doku", "wise", "midtrans_port"]
     },
     "public.payment_reconciliation_status": {
       "name": "payment_reconciliation_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "MATCHED",
-        "MANUAL_REVIEW",
-        "REJECTED"
-      ]
+      "values": ["PENDING", "MATCHED", "MANUAL_REVIEW", "REJECTED"]
     },
     "public.refund_reason_type": {
       "name": "refund_reason_type",
@@ -4212,21 +3848,12 @@
     "public.refund_status": {
       "name": "refund_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "APPROVED",
-        "EXECUTED",
-        "FAILED"
-      ]
+      "values": ["PENDING", "APPROVED", "EXECUTED", "FAILED"]
     },
     "public.review_status": {
       "name": "review_status",
       "schema": "public",
-      "values": [
-        "NOT_ELIGIBLE",
-        "REVIEW_ELIGIBLE",
-        "REVIEW_SUBMITTED"
-      ]
+      "values": ["NOT_ELIGIBLE", "REVIEW_ELIGIBLE", "REVIEW_SUBMITTED"]
     },
     "public.settlement_status": {
       "name": "settlement_status",
@@ -4256,12 +3883,7 @@
     "public.tax_withholding_type": {
       "name": "tax_withholding_type",
       "schema": "public",
-      "values": [
-        "PPH21_NON_EMP",
-        "PPH23_CORP",
-        "PPH26_FOREIGN",
-        "EXEMPT"
-      ]
+      "values": ["PPH21_NON_EMP", "PPH23_CORP", "PPH26_FOREIGN", "EXEMPT"]
     },
     "public.verification_method": {
       "name": "verification_method",

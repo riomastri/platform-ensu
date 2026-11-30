@@ -1,5 +1,10 @@
 export { cn } from './lib/utils'
-export { Alert, AlertTitle, AlertDescription, AlertAction } from './components/alert'
+export {
+  Alert,
+  AlertTitle,
+  AlertDescription,
+  AlertAction,
+} from './components/alert'
 export { Badge, badgeVariants } from './components/badge'
 export { Button, buttonVariants } from './components/button'
 export {

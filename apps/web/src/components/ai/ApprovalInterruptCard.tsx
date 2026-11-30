@@ -1,4 +1,12 @@
-import { Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle } from '@encounter/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@encounter/ui'
 import { ShieldCheck, XCircle } from 'lucide-react'
 
 export interface ApprovalInterruptCardProps {
@@ -31,8 +39,8 @@ export function ApprovalInterruptCard({
       </CardHeader>
       <CardContent className="space-y-2 text-xs text-muted-foreground">
         <p>
-          AI Concierge meminta persetujuan Anda sebelum membuat permintaan pemesanan
-          resmi (<code>{toolName}</code>).
+          AI Concierge meminta persetujuan Anda sebelum membuat permintaan
+          pemesanan resmi (<code>{toolName}</code>).
         </p>
         <pre className="overflow-x-auto rounded-md bg-background p-2 text-[11px] text-foreground">
           {JSON.stringify(input, null, 2)}

@@ -32,7 +32,8 @@ export const Route = createFileRoute('/api/webhooks/doku')({
         const headers: Record<string, string | undefined> = {
           'client-id': request.headers.get('client-id') ?? undefined,
           'request-id': request.headers.get('request-id') ?? undefined,
-          'request-timestamp': request.headers.get('request-timestamp') ?? undefined,
+          'request-timestamp':
+            request.headers.get('request-timestamp') ?? undefined,
           signature: request.headers.get('signature') ?? undefined,
         }
 
@@ -40,7 +41,10 @@ export const Route = createFileRoute('/api/webhooks/doku')({
         const verified = await verifyDokuWebhook({ rawBody, headers })
         if (!verified.valid || !verified.requestId || !verified.orderId) {
           return Response.json(
-            { error: verified.reason ?? 'Invalid DOKU webhook signature or headers.' },
+            {
+              error:
+                verified.reason ?? 'Invalid DOKU webhook signature or headers.',
+            },
             { status: 401 },
           )
         }
@@ -51,7 +55,10 @@ export const Route = createFileRoute('/api/webhooks/doku')({
           verified.clientId &&
           verified.clientId !== expectedClientId
         ) {
-          return Response.json({ error: 'Client-Id mismatch.' }, { status: 401 })
+          return Response.json(
+            { error: 'Client-Id mismatch.' },
+            { status: 401 },
+          )
         }
 
         const result = await withTenantContext(
@@ -67,7 +74,10 @@ export const Route = createFileRoute('/api/webhooks/doku')({
             const existingReplay = existingReplayRows.at(0)
 
             if (existingReplay) {
-              return { status: 200 as const, body: { ok: true, idempotent: true } }
+              return {
+                status: 200 as const,
+                body: { ok: true, idempotent: true },
+              }
             }
 
             const paymentRows = await tx
@@ -79,11 +89,17 @@ export const Route = createFileRoute('/api/webhooks/doku')({
             const payment = paymentRows.at(0)
 
             if (!payment) {
-              return { status: 404 as const, body: { error: 'Payment record not found.' } }
+              return {
+                status: 404 as const,
+                body: { error: 'Payment record not found.' },
+              }
             }
 
             if (payment.paymentReconciliationStatus === 'MATCHED') {
-              return { status: 200 as const, body: { ok: true, idempotent: true } }
+              return {
+                status: 200 as const,
+                body: { ok: true, idempotent: true },
+              }
             }
 
             if (
@@ -103,10 +119,15 @@ export const Route = createFileRoute('/api/webhooks/doku')({
                   dokuRequestId: verified.requestId!,
                   paymentStatus: verified.paymentStatus ?? 'FAILED',
                   paymentReconciliationStatus:
-                    verified.paymentStatus === 'FAILED' ? 'REJECTED' : 'PENDING',
+                    verified.paymentStatus === 'FAILED'
+                      ? 'REJECTED'
+                      : 'PENDING',
                 })
                 .where(eq(payments.id, payment.id))
-              return { status: 200 as const, body: { ok: true, paymentStatus: verified.paymentStatus } }
+              return {
+                status: 200 as const,
+                body: { ok: true, paymentStatus: verified.paymentStatus },
+              }
             }
 
             // Booking payment vs Ready-Made Itinerary PDF order
@@ -120,7 +141,10 @@ export const Route = createFileRoute('/api/webhooks/doku')({
               const booking = bookingRows.at(0)
 
               if (!booking) {
-                return { status: 404 as const, body: { error: 'Booking not found.' } }
+                return {
+                  status: 404 as const,
+                  body: { error: 'Booking not found.' },
+                }
               }
 
               // Dilarang auto-reactivate jika sudah EXPIRED!
@@ -136,7 +160,10 @@ export const Route = createFileRoute('/api/webhooks/doku')({
                   .where(eq(payments.id, payment.id))
                 return {
                   status: 409 as const,
-                  body: { error: 'Booking already expired; routed to Admin MANUAL_REVIEW.' },
+                  body: {
+                    error:
+                      'Booking already expired; routed to Admin MANUAL_REVIEW.',
+                  },
                 }
               }
 
@@ -152,9 +179,11 @@ export const Route = createFileRoute('/api/webhooks/doku')({
                   dokuRequestId: verified.requestId!,
                   paymentReconciliationStatus: 'MATCHED',
                   paymentStatus: 'SUCCESS',
-                  paymentChannel: verified.paymentChannel ?? payment.paymentChannel,
+                  paymentChannel:
+                    verified.paymentChannel ?? payment.paymentChannel,
                   splitSettlementStatus:
-                    verified.splitSettlementStatus ?? payment.splitSettlementStatus,
+                    verified.splitSettlementStatus ??
+                    payment.splitSettlementStatus,
                   actualReceivedIdr: Number(verified.amountIdr),
                   paidAt: new Date(),
                 })
@@ -221,18 +250,29 @@ export const Route = createFileRoute('/api/webhooks/doku')({
                 tx,
                 'voucher.generate-pdf',
                 { bookingId: booking.id },
-                { singletonKey: `voucher-pdf:${booking.id}`, retryLimit: 5, retryBackoff: true },
+                {
+                  singletonKey: `voucher-pdf:${booking.id}`,
+                  retryLimit: 5,
+                  retryBackoff: true,
+                },
               )
               if (outbox) {
                 await enqueueJobInTx(
                   tx,
                   'notify.dispatch',
                   { outboxId: outbox.id },
-                  { singletonKey: `notify:${outbox.id}`, retryLimit: 5, retryBackoff: true },
+                  {
+                    singletonKey: `notify:${outbox.id}`,
+                    retryLimit: 5,
+                    retryBackoff: true,
+                  },
                 )
               }
 
-              return { status: 200 as const, body: { ok: true, bookingConfirmed: true } }
+              return {
+                status: 200 as const,
+                body: { ok: true, bookingConfirmed: true },
+              }
             }
 
             if (payment.itineraryOrderId) {
@@ -245,7 +285,10 @@ export const Route = createFileRoute('/api/webhooks/doku')({
               const order = orderRows.at(0)
 
               if (!order) {
-                return { status: 404 as const, body: { error: 'Itinerary order not found.' } }
+                return {
+                  status: 404 as const,
+                  body: { error: 'Itinerary order not found.' },
+                }
               }
 
               await tx
@@ -277,13 +320,23 @@ export const Route = createFileRoute('/api/webhooks/doku')({
                 tx,
                 'itinerary.generate-pdf',
                 { orderId: order.id },
-                { singletonKey: `itinerary-pdf:${order.id}`, retryLimit: 5, retryBackoff: true },
+                {
+                  singletonKey: `itinerary-pdf:${order.id}`,
+                  retryLimit: 5,
+                  retryBackoff: true,
+                },
               )
 
-              return { status: 200 as const, body: { ok: true, itineraryPaid: true } }
+              return {
+                status: 200 as const,
+                body: { ok: true, itineraryPaid: true },
+              }
             }
 
-            return { status: 400 as const, body: { error: 'Orphan payment record.' } }
+            return {
+              status: 400 as const,
+              body: { error: 'Orphan payment record.' },
+            }
           },
         )
 

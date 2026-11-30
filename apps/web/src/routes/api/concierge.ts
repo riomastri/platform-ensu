@@ -151,7 +151,10 @@ export const Route = createFileRoute('/api/concierge')({
         // Enforce Day-1 PG Rate Limiting (per-minute + daily)
         const rateLimitResult = await withTenantContext(
           db,
-          { actorRole: authUserId ? 'traveler' : 'anonymous', userId: authUserId },
+          {
+            actorRole: authUserId ? 'traveler' : 'anonymous',
+            userId: authUserId,
+          },
           async (tx) => {
             const minuteClass = authUserId
               ? 'ai_concierge_auth_minute'
@@ -252,11 +255,16 @@ export const Route = createFileRoute('/api/concierge')({
 
             const lastMsg = scrubbedMessages.at(-1)
             const lastText =
-              lastMsg && 'content' in lastMsg && typeof lastMsg.content === 'string'
+              lastMsg &&
+              'content' in lastMsg &&
+              typeof lastMsg.content === 'string'
                 ? lastMsg.content
                 : lastMsg && 'parts' in lastMsg && Array.isArray(lastMsg.parts)
                   ? lastMsg.parts
-                      .filter((p): p is { type: 'text'; content: string } => p.type === 'text')
+                      .filter(
+                        (p): p is { type: 'text'; content: string } =>
+                          p.type === 'text',
+                      )
                       .map((p) => p.content)
                       .join('\n')
                   : null
@@ -287,43 +295,45 @@ export const Route = createFileRoute('/api/concierge')({
         })
 
         const serverTools = [
-          searchDestinationsDef.server(async ({ query, wave, locale: toolLocale }) => {
-            const rows = await withTenantContext(
-              db,
-              { actorRole: 'anonymous' },
-              async (tx) => {
-                return tx
-                  .select({
-                    id: regions.id,
-                    slug: regions.slug,
-                    nameId: regions.nameId,
-                    nameEn: regions.nameEn,
-                    expansionWave: regions.expansionWave,
-                  })
-                  .from(regions)
-                  .where(
-                    and(
-                      wave ? eq(regions.expansionWave, wave) : undefined,
-                      query
-                        ? or(
-                            ilike(regions.nameId, `%${query}%`),
-                            ilike(regions.nameEn, `%${query}%`),
-                            ilike(regions.slug, `%${query}%`),
-                          )
-                        : undefined,
-                    ),
-                  )
-                  .limit(12)
-              },
-            )
-            return rows.map((r) => ({
-              id: r.id,
-              slug: r.slug,
-              name: toolLocale === 'id' ? r.nameId : r.nameEn,
-              wave: r.expansionWave,
-              isBookable: r.expansionWave === 1,
-            }))
-          }),
+          searchDestinationsDef.server(
+            async ({ query, wave, locale: toolLocale }) => {
+              const rows = await withTenantContext(
+                db,
+                { actorRole: 'anonymous' },
+                async (tx) => {
+                  return tx
+                    .select({
+                      id: regions.id,
+                      slug: regions.slug,
+                      nameId: regions.nameId,
+                      nameEn: regions.nameEn,
+                      expansionWave: regions.expansionWave,
+                    })
+                    .from(regions)
+                    .where(
+                      and(
+                        wave ? eq(regions.expansionWave, wave) : undefined,
+                        query
+                          ? or(
+                              ilike(regions.nameId, `%${query}%`),
+                              ilike(regions.nameEn, `%${query}%`),
+                              ilike(regions.slug, `%${query}%`),
+                            )
+                          : undefined,
+                      ),
+                    )
+                    .limit(12)
+                },
+              )
+              return rows.map((r) => ({
+                id: r.id,
+                slug: r.slug,
+                name: toolLocale === 'id' ? r.nameId : r.nameEn,
+                wave: r.expansionWave,
+                isBookable: r.expansionWave === 1,
+              }))
+            },
+          ),
 
           searchExperiencesDef.server(
             async ({ category, maxPriceIdr, locale: toolLocale }) => {
@@ -337,7 +347,9 @@ export const Route = createFileRoute('/api/concierge')({
                     .where(
                       and(
                         eq(experiences.status, 'active'),
-                        category ? eq(experiences.category, category) : undefined,
+                        category
+                          ? eq(experiences.category, category)
+                          : undefined,
                       ),
                     )
                     .limit(12)
@@ -405,34 +417,34 @@ export const Route = createFileRoute('/api/concierge')({
             }
           }),
 
-          checkProductAvailabilityDef.server(
-            async ({ experienceId }) => {
-              const expRows = await withTenantContext(
-                db,
-                { actorRole: 'anonymous' },
-                async (tx) =>
-                  tx
-                    .select({
-                      isFrozenSafety: experiences.isFrozenSafety,
-                    })
-                    .from(experiences)
-                    .where(eq(experiences.id, experienceId))
-                    .limit(1),
-              )
-              const exp = expRows.at(0)
-              if (!exp || exp.isFrozenSafety) {
-                return {
-                  available: false,
-                  remainingCapacity: 0,
-                  reason: exp ? 'EMERGENCY_FREEZE_ACTIVE' : 'EXPERIENCE_NOT_FOUND',
-                }
-              }
+          checkProductAvailabilityDef.server(async ({ experienceId }) => {
+            const expRows = await withTenantContext(
+              db,
+              { actorRole: 'anonymous' },
+              async (tx) =>
+                tx
+                  .select({
+                    isFrozenSafety: experiences.isFrozenSafety,
+                  })
+                  .from(experiences)
+                  .where(eq(experiences.id, experienceId))
+                  .limit(1),
+            )
+            const exp = expRows.at(0)
+            if (!exp || exp.isFrozenSafety) {
               return {
-                available: true,
-                remainingCapacity: 8,
+                available: false,
+                remainingCapacity: 0,
+                reason: exp
+                  ? 'EMERGENCY_FREEZE_ACTIVE'
+                  : 'EXPERIENCE_NOT_FOUND',
               }
-            },
-          ),
+            }
+            return {
+              available: true,
+              remainingCapacity: 8,
+            }
+          }),
 
           calculateTripBudgetDef.server(async ({ items, applyPdfCreditId }) => {
             const grossTotalIdr = items.reduce(
@@ -534,10 +546,19 @@ export const Route = createFileRoute('/api/concierge')({
           }),
 
           createBookingRequestDef.server(
-            async ({ experienceId, startDate, endDate, paxCount, unitCount }) => {
+            async ({
+              experienceId,
+              startDate,
+              endDate,
+              paxCount,
+              unitCount,
+            }) => {
               await withTenantContext(
                 db,
-                { actorRole: authUserId ? 'traveler' : 'anonymous', userId: authUserId },
+                {
+                  actorRole: authUserId ? 'traveler' : 'anonymous',
+                  userId: authUserId,
+                },
                 async (tx) => {
                   await tx.insert(aiToolAuditLogs).values({
                     threadId,
@@ -611,7 +632,8 @@ export const Route = createFileRoute('/api/concierge')({
                       supplierNetIdr: snapshot.supplierNetIdr,
                       communitySharePct: exp.communitySharePct,
                       communityShareIdr: snapshot.communityShareIdr,
-                      cancelPolicySnapshotJson: exp.customCancelPolicyJson ?? {},
+                      cancelPolicySnapshotJson:
+                        exp.customCancelPolicyJson ?? {},
                       productPolicyVersion: exp.policyVersion,
                       bookingStatus: 'SUPPLIER_REVIEW',
                     })
@@ -640,7 +662,10 @@ export const Route = createFileRoute('/api/concierge')({
             const scrubbedSummary = scrubPiiText(summary).scrubbedText
             const escalationRows = await withTenantContext(
               db,
-              { actorRole: authUserId ? 'traveler' : 'anonymous', userId: authUserId },
+              {
+                actorRole: authUserId ? 'traveler' : 'anonymous',
+                userId: authUserId,
+              },
               async (tx) => {
                 return tx
                   .insert(aiEscalations)
@@ -651,7 +676,10 @@ export const Route = createFileRoute('/api/concierge')({
                     summaryScrubbed: scrubbedSummary,
                     status: 'OPEN',
                   })
-                  .returning({ id: aiEscalations.id, status: aiEscalations.status })
+                  .returning({
+                    id: aiEscalations.id,
+                    status: aiEscalations.status,
+                  })
               },
             )
             const escalation = escalationRows.at(0)

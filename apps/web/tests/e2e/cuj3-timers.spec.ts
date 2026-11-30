@@ -13,8 +13,7 @@ test.describe('CUJ-3: Timers (4h/30m Supplier SLA, 6h Payment Window, 24h Auto-C
   }) => {
     const travelerEmail =
       process.env.E2E_TRAVELER_EMAIL ?? 'traveler@encountersumatra.test'
-    const travelerPassword =
-      process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
+    const travelerPassword = process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
 
     await signInViaUi(page, {
       email: travelerEmail,

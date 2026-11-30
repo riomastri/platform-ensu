@@ -15,10 +15,7 @@ export const getCurrentSessionFn = createServerFn({ method: 'GET' }).handler(
         email: sessionData.user.email,
         name: sessionData.user.name,
         role: ((sessionData.user as { role?: string }).role ?? 'traveler') as
-          | 'traveler'
-          | 'cs'
-          | 'travel_ops'
-          | 'admin',
+          'traveler' | 'cs' | 'travel_ops' | 'admin',
       },
       activeOrganizationId:
         (sessionData.session as { activeOrganizationId?: string | null })

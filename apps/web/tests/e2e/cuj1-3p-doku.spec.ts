@@ -14,12 +14,10 @@ test.describe('CUJ-1: 3P Experience Request -> Supplier Approve -> DOKU Checkout
   }) => {
     const travelerEmail =
       process.env.E2E_TRAVELER_EMAIL ?? 'traveler@encountersumatra.test'
-    const travelerPassword =
-      process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
+    const travelerPassword = process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
     const supplierEmail =
       process.env.E2E_SUPPLIER_EMAIL ?? 'supplier@encountersumatra.test'
-    const supplierPassword =
-      process.env.E2E_SUPPLIER_PASSWORD ?? 'Password123!'
+    const supplierPassword = process.env.E2E_SUPPLIER_PASSWORD ?? 'Password123!'
 
     await signInViaUi(page, {
       email: travelerEmail,

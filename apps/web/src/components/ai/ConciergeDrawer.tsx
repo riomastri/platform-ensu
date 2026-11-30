@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useChat, fetchServerSentEvents } from '@tanstack/ai-react'
-import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@encounter/ui'
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Input,
+} from '@encounter/ui'
 import type { Locale } from '@encounter/shared'
 import { Bot, Send, Sparkles, X } from 'lucide-react'
 
@@ -23,17 +30,12 @@ export function ConciergeDrawer({
     [],
   )
 
-  const {
-    messages,
-    sendMessage,
-    isLoading,
-    resolveInterrupts,
-    error,
-  } = useChat({
-    connection: fetchServerSentEvents('/api/concierge'),
-    threadId,
-    forwardedProps: { locale, contextHint },
-  })
+  const { messages, sendMessage, isLoading, resolveInterrupts, error } =
+    useChat({
+      connection: fetchServerSentEvents('/api/concierge'),
+      threadId,
+      forwardedProps: { locale, contextHint },
+    })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -58,7 +60,7 @@ export function ConciergeDrawer({
 
       {open ? (
         <aside className="fixed right-4 bottom-20 z-50 w-[min(92vw,420px)]">
-          <Card className="flex h-[540px] flex-col shadow-2xl">
+          <Card className="flex h-135 flex-col shadow-2xl">
             <CardHeader className="flex flex-row items-center justify-between border-b py-3">
               <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                 <Bot className="size-4 text-primary" />
@@ -95,31 +97,36 @@ export function ConciergeDrawer({
                   {msg.parts.map((part, idx) => {
                     if (part.type === 'text') {
                       return (
-                        <p key={idx} className="whitespace-pre-wrap text-xs leading-relaxed">
+                        <p
+                          key={idx}
+                          className="whitespace-pre-wrap text-xs leading-relaxed"
+                        >
                           {part.content}
                         </p>
                       )
                     }
                     if (part.type === 'tool-call') {
-                      if (part.state === 'approval-requested' && part.approval) {
+                      if (
+                        part.state === 'approval-requested' &&
+                        part.approval
+                      ) {
                         return (
                           <ApprovalInterruptCard
                             key={part.id}
                             toolCallId={part.approval.id}
                             toolName={part.name}
                             input={
-                              (typeof part.arguments === 'string'
+                              typeof part.arguments === 'string'
                                 ? (() => {
                                     try {
-                                      return JSON.parse(part.arguments) as Record<
-                                        string,
-                                        unknown
-                                      >
+                                      return JSON.parse(
+                                        part.arguments,
+                                      ) as Record<string, unknown>
                                     } catch {
                                       return { raw: part.arguments }
                                     }
                                   })()
-                                : part.arguments)
+                                : part.arguments
                             }
                             onApprove={() => resolveInterrupts(true)}
                             onDeny={() => resolveInterrupts(false)}
@@ -159,7 +166,11 @@ export function ConciergeDrawer({
                 }
                 disabled={isLoading}
               />
-              <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
+              <Button
+                type="submit"
+                size="icon"
+                disabled={isLoading || !input.trim()}
+              >
                 <Send className="size-4" />
               </Button>
             </form>

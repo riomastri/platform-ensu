@@ -1,14 +1,13 @@
 import {
-  
   bookingStatusAuditLogs,
   bookings,
   notificationsOutbox,
-  withTenantContext
+  withTenantContext,
 } from '@encounter/db'
 import { releaseHoldTx } from '@encounter/domain/inventory'
 import { releaseItineraryCreditTx } from '@encounter/domain/itineraries'
 import { and, eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export interface PaymentTimeoutPayload {
   bookingId: string
@@ -51,7 +50,8 @@ export async function handlePaymentTimeoutJob(
       actorRole: 'worker',
       fromState: 'AWAITING_PAYMENT',
       toState: 'EXPIRED',
-      notes: '6-hour AWAITING_PAYMENT window elapsed; hold and PDF credit released.',
+      notes:
+        '6-hour AWAITING_PAYMENT window elapsed; hold and PDF credit released.',
     })
 
     await tx.insert(notificationsOutbox).values({

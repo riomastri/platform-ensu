@@ -1,6 +1,14 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input } from '@encounter/ui'
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Input,
+} from '@encounter/ui'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
@@ -48,7 +56,9 @@ function SearchResultsScreen() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-heading text-3xl font-bold">
-            {safeLocale === 'id' ? 'Cari Pengalaman Sumatra' : 'Search Sumatra Experiences'}
+            {safeLocale === 'id'
+              ? 'Cari Pengalaman Sumatra'
+              : 'Search Sumatra Experiences'}
           </h1>
           <p className="text-sm text-muted-foreground">
             Request-to-Book • IDR-only • Verified Operators
@@ -78,7 +88,11 @@ function SearchResultsScreen() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <Badge variant="outline">{exp.category}</Badge>
-                  <Badge variant={exp.operatorTier === '1P' ? 'default' : 'secondary'}>
+                  <Badge
+                    variant={
+                      exp.operatorTier === '1P' ? 'default' : 'secondary'
+                    }
+                  >
                     {exp.operatorTier}
                   </Badge>
                 </div>

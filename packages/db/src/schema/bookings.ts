@@ -39,7 +39,9 @@ export const bookings = pgTable('bookings', {
     .references(() => suppliers.id, { onDelete: 'restrict' }),
   serviceStartDate: date('service_start_date').notNull(),
   serviceEndDate: date('service_end_date').notNull(),
-  scheduledEndAt: timestamp('scheduled_end_at', { withTimezone: true }).notNull(),
+  scheduledEndAt: timestamp('scheduled_end_at', {
+    withTimezone: true,
+  }).notNull(),
 
   // Immutable financial & policy snapshots
   operatorTier: operatorTierEnum('operator_tier').notNull(),
@@ -75,9 +77,7 @@ export const bookings = pgTable('bookings', {
   productPolicyVersion: integer('product_policy_version').notNull(),
 
   // Operational state & opaque QR verification token
-  bookingStatus: bookingStatusEnum('booking_status')
-    .default('DRAFT')
-    .notNull(),
+  bookingStatus: bookingStatusEnum('booking_status').default('DRAFT').notNull(),
   settlementStatus: settlementStatusEnum('settlement_status')
     .default('UNPAID')
     .notNull(),

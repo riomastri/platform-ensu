@@ -83,7 +83,9 @@ function SupplierBookingDetailScreen() {
           evidenceReference: evidenceRef,
         },
       })
-      setMessage('Marked as EXPERIENCE_COMPLETED (24h complaint window started).')
+      setMessage(
+        'Marked as EXPERIENCE_COMPLETED (24h complaint window started).',
+      )
       await router.invalidate()
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Completion blocked.')
@@ -93,7 +95,9 @@ function SupplierBookingDetailScreen() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-bold">{booking.bookingCode}</h1>
+        <h1 className="font-heading text-2xl font-bold">
+          {booking.bookingCode}
+        </h1>
         <Badge>{booking.bookingStatus}</Badge>
       </div>
 

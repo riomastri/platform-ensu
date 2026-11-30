@@ -1,5 +1,5 @@
-import { getDokuConfigFromEnv, signDokuRequest  } from './checkout'
-import type {DokuConfig} from './checkout';
+import { getDokuConfigFromEnv, signDokuRequest } from './checkout'
+import type { DokuConfig } from './checkout'
 import type { ReleaseSettlementInput, TransactionStatusResult } from './port'
 
 export async function queryDokuTransactionStatus(

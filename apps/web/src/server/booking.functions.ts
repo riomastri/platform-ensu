@@ -21,6 +21,7 @@ import {
   RATE_LIMIT_POLICIES,
   consumePgRateLimitTx,
 } from '@encounter/domain/rate-limit'
+import { isDestinationBlocked } from '@encounter/domain/safety'
 import { maskContactDetailsBeforeConfirmed } from '@encounter/domain/supplier'
 import { createServerFn } from '@tanstack/react-start'
 import { and, desc, eq } from 'drizzle-orm'
@@ -64,6 +65,14 @@ export const createBookingRequestFn = createServerFn({ method: 'POST' })
         if (!exp) {
           throw new Error('Experience not found.')
         }
+        if (
+          isDestinationBlocked(exp.slug) ||
+          exp.titleEn.toLowerCase().includes('marapi')
+        ) {
+          throw new Error(
+            'Booking rejected by safety rule: destination permanently blocked.',
+          )
+        }
 
         const supRows = await tx
           .select()
@@ -75,7 +84,9 @@ export const createBookingRequestFn = createServerFn({ method: 'POST' })
           throw new Error('Supplier not found.')
         }
 
-        const startMs = new Date(`${data.serviceStartDate}T08:00:00+07:00`).getTime()
+        const startMs = new Date(
+          `${data.serviceStartDate}T08:00:00+07:00`,
+        ).getTime()
         const hoursUntilStart = (startMs - Date.now()) / (1000 * 60 * 60)
 
         const sla = evaluateSupplierReviewSla({
@@ -90,14 +101,18 @@ export const createBookingRequestFn = createServerFn({ method: 'POST' })
         })
 
         if (!sla.allowed) {
-          throw new Error(`Booking rejected by safety/advance rule: ${sla.reason}`)
+          throw new Error(
+            `Booking rejected by safety/advance rule: ${sla.reason}`,
+          )
         }
 
         const startD = new Date(data.serviceStartDate)
         const endD = new Date(data.serviceEndDate)
         const durationDays = Math.max(
           1,
-          Math.round((endD.getTime() - startD.getTime()) / (1000 * 60 * 60 * 24)) + 1,
+          Math.round(
+            (endD.getTime() - startD.getTime()) / (1000 * 60 * 60 * 24),
+          ) + 1,
         )
 
         const snapshot = computeBookingFinancialSnapshot({
@@ -190,7 +205,10 @@ export const getBookingDetailForTravelerFn = createServerFn({ method: 'GET' })
           .select()
           .from(bookings)
           .where(
-            and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
+            and(
+              eq(bookings.id, data.bookingId),
+              eq(bookings.userId, actor.userId),
+            ),
           )
           .limit(1)
         const booking = bookingRows.at(0)
@@ -219,11 +237,14 @@ export const getBookingDetailForTravelerFn = createServerFn({ method: 'GET' })
           booking,
           experience: exp ?? null,
           supplierName: sup?.displayName ?? 'Verified Supplier',
-          supplierContact: maskContactDetailsBeforeConfirmed(booking.bookingStatus, {
-            email: 'ops@encountersumatra.com',
-            phone: '+62-811-ENCOUNTER',
-            whatsapp: '+62-811-ENCOUNTER',
-          }),
+          supplierContact: maskContactDetailsBeforeConfirmed(
+            booking.bookingStatus,
+            {
+              email: 'ops@encountersumatra.com',
+              phone: '+62-811-ENCOUNTER',
+              whatsapp: '+62-811-ENCOUNTER',
+            },
+          ),
           disputes: bookingDisputes,
         }
       },
@@ -269,7 +290,9 @@ export const getMyBookingsHubFn = createServerFn({ method: 'GET' }).handler(
 )
 
 export const cancelBookingByTravelerFn = createServerFn({ method: 'POST' })
-  .validator(z.object({ bookingId: z.string().uuid(), reason: z.string().min(3) }))
+  .validator(
+    z.object({ bookingId: z.string().uuid(), reason: z.string().min(3) }),
+  )
   .handler(async ({ data }) => {
     const actor = await requireAuthenticatedUser()
     return withTenantContext(
@@ -280,7 +303,10 @@ export const cancelBookingByTravelerFn = createServerFn({ method: 'POST' })
           .select()
           .from(bookings)
           .where(
-            and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
+            and(
+              eq(bookings.id, data.bookingId),
+              eq(bookings.userId, actor.userId),
+            ),
           )
           .for('update')
           .limit(1)
@@ -291,8 +317,12 @@ export const cancelBookingByTravelerFn = createServerFn({ method: 'POST' })
           throw new Error('Only BOOKING_CONFIRMED bookings can be cancelled.')
         }
 
-        const startMs = new Date(`${booking.serviceStartDate}T08:00:00+07:00`).getTime()
-        const endMs = new Date(`${booking.serviceEndDate}T08:00:00+07:00`).getTime()
+        const startMs = new Date(
+          `${booking.serviceStartDate}T08:00:00+07:00`,
+        ).getTime()
+        const endMs = new Date(
+          `${booking.serviceEndDate}T08:00:00+07:00`,
+        ).getTime()
         const durationDays = Math.max(
           1,
           Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)) + 1,
@@ -316,7 +346,9 @@ export const cancelBookingByTravelerFn = createServerFn({ method: 'POST' })
           .set({
             bookingStatus: 'CANCELLED_BY_TRAVELER',
             settlementStatus:
-              refundCalc.refundPct > 0 ? 'REFUND_PENDING' : booking.settlementStatus,
+              refundCalc.refundPct > 0
+                ? 'REFUND_PENDING'
+                : booking.settlementStatus,
           })
           .where(eq(bookings.id, booking.id))
 
@@ -351,14 +383,19 @@ export const submitComplaint24hFn = createServerFn({ method: 'POST' })
           .select()
           .from(bookings)
           .where(
-            and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
+            and(
+              eq(bookings.id, data.bookingId),
+              eq(bookings.userId, actor.userId),
+            ),
           )
           .for('update')
           .limit(1)
         const booking = bookingRows.at(0)
 
         if (!booking || booking.bookingStatus !== 'EXPERIENCE_COMPLETED') {
-          throw new Error('Complaints can only be opened for completed experiences.')
+          throw new Error(
+            'Complaints can only be opened for completed experiences.',
+          )
         }
 
         if (

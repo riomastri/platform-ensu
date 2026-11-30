@@ -7,11 +7,7 @@ export interface ContactDetails {
 }
 
 const POST_CONFIRMATION_PII_VISIBLE_STATUSES: ReadonlySet<BookingStatus> =
-  new Set([
-    'BOOKING_CONFIRMED',
-    'EXPERIENCE_COMPLETED',
-    'CLOSED',
-  ])
+  new Set(['BOOKING_CONFIRMED', 'EXPERIENCE_COMPLETED', 'CLOSED'])
 
 export function isPiiContactVisible(bookingStatus: BookingStatus): boolean {
   return POST_CONFIRMATION_PII_VISIBLE_STATUSES.has(bookingStatus)

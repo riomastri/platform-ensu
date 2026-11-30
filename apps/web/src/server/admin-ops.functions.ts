@@ -56,18 +56,16 @@ export const getAdminOperationsFn = createServerFn({ method: 'GET' }).handler(
           tx
             .select()
             .from(payments)
-            .where(eq(payments.splitSettlementStatus, 'FALLBACK_DEFAULT_ACCOUNT'))
+            .where(
+              eq(payments.splitSettlementStatus, 'FALLBACK_DEFAULT_ACCOUNT'),
+            )
             .limit(30),
           tx
             .select()
             .from(disputes)
             .orderBy(desc(disputes.createdAt))
             .limit(30),
-          tx
-            .select()
-            .from(refunds)
-            .orderBy(desc(refunds.createdAt))
-            .limit(30),
+          tx.select().from(refunds).orderBy(desc(refunds.createdAt)).limit(30),
           tx
             .select()
             .from(aiEscalations)
@@ -252,7 +250,10 @@ export const executeLateCancelT4SettlementFn = createServerFn({
           notes: 'T4 late-cancellation 0% refund settlement executed.',
         })
 
-        return { settlementStatus: 'SETTLEMENT_RELEASED', bookingStatus: 'CLOSED' }
+        return {
+          settlementStatus: 'SETTLEMENT_RELEASED',
+          bookingStatus: 'CLOSED',
+        }
       },
     )
   })
@@ -287,7 +288,9 @@ export const earlyEmergencyOverrideCompleteFn = createServerFn({
         }
 
         const completedAt = new Date()
-        const windowEndsAt = new Date(completedAt.getTime() + 24 * 60 * 60 * 1000)
+        const windowEndsAt = new Date(
+          completedAt.getTime() + 24 * 60 * 60 * 1000,
+        )
 
         await tx
           .update(bookings)
@@ -356,7 +359,10 @@ export const approveAndExecuteRefundFn = createServerFn({ method: 'POST' })
       },
     )
 
-    if (refundRow.payment?.provider === 'doku' && refundRow.payment.gatewayReference) {
+    if (
+      refundRow.payment?.provider === 'doku' &&
+      refundRow.payment.gatewayReference
+    ) {
       await dokuPaymentGateway.executeRefund({
         gatewayReference: refundRow.payment.gatewayReference,
         orderId: refundRow.refund.bookingId ?? refundRow.refund.id,

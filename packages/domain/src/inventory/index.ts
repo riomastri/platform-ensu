@@ -2,10 +2,9 @@ import { and, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm'
 import {
   availabilitySchedules,
   inventoryHolds,
-  inventoryHoldSchedules
-  
+  inventoryHoldSchedules,
 } from '@encounter/db'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 import type { CapacityBasis, InventoryMode } from '@encounter/shared'
 
 export class InventoryConflictError extends Error {

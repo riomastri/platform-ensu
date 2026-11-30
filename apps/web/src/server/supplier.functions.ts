@@ -120,7 +120,9 @@ export const updateSupplierScheduleQuotaFn = createServerFn({ method: 'POST' })
           .where(
             and(
               eq(bookings.experienceId, schedule.experienceId),
-              inArray(bookings.bookingStatus, [...ACTIVE_CAPACITY_BOOKING_STATUSES]),
+              inArray(bookings.bookingStatus, [
+                ...ACTIVE_CAPACITY_BOOKING_STATUSES,
+              ]),
             ),
           )
           .limit(1)
@@ -168,11 +170,14 @@ export const getSupplierBookingDetailFn = createServerFn({ method: 'GET' })
 
         return {
           booking,
-          travelerContact: maskContactDetailsBeforeConfirmed(booking.bookingStatus, {
-            email: 'traveler@encountersumatra.com',
-            phone: '+62811000000',
-            whatsapp: '+62811000000',
-          }),
+          travelerContact: maskContactDetailsBeforeConfirmed(
+            booking.bookingStatus,
+            {
+              email: 'traveler@encountersumatra.com',
+              phone: '+62811000000',
+              whatsapp: '+62811000000',
+            },
+          ),
         }
       },
     )
@@ -227,7 +232,9 @@ export const confirmSupplierBookingFn = createServerFn({ method: 'POST' })
           .orderBy(asc(availabilitySchedules.id))
 
         if (scheduleRows.length === 0) {
-          throw new Error('No availability schedules configured for requested dates.')
+          throw new Error(
+            'No availability schedules configured for requested dates.',
+          )
         }
 
         const paymentExpiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000)
@@ -291,7 +298,11 @@ export const confirmSupplierBookingFn = createServerFn({ method: 'POST' })
             tx,
             'notify.dispatch',
             { outboxId: outbox.id },
-            { singletonKey: `notify:${outbox.id}`, retryLimit: 5, retryBackoff: true },
+            {
+              singletonKey: `notify:${outbox.id}`,
+              retryLimit: 5,
+              retryBackoff: true,
+            },
           )
         }
 
@@ -367,7 +378,9 @@ export const verifyOpaqueVoucherTokenFn = createServerFn({ method: 'POST' })
           RATE_LIMIT_POLICIES.voucher_verify_fail,
         )
         if (!rate.allowed) {
-          throw new Error('Too many voucher verification attempts. Locked 15 minutes.')
+          throw new Error(
+            'Too many voucher verification attempts. Locked 15 minutes.',
+          )
         }
 
         const bookingRows = await tx
@@ -446,7 +459,9 @@ export const markExperienceCompletedBySupplierFn = createServerFn({
         }
 
         const completedAt = new Date()
-        const windowEndsAt = new Date(completedAt.getTime() + 24 * 60 * 60 * 1000)
+        const windowEndsAt = new Date(
+          completedAt.getTime() + 24 * 60 * 60 * 1000,
+        )
 
         await tx
           .update(bookings)

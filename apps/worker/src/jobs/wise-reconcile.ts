@@ -1,12 +1,10 @@
+import { bookings, payments, withTenantContext } from '@encounter/db'
 import {
-  
-  bookings,
-  payments,
-  withTenantContext
-} from '@encounter/db'
-import { evaluateWiseMatch, wiseAnchorIngestor } from '@encounter/integrations/wise'
+  evaluateWiseMatch,
+  wiseAnchorIngestor,
+} from '@encounter/integrations/wise'
 import { and, eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export async function handleWisePollMutationsJob(db: DbClient): Promise<void> {
   // No-op aman bila feed VQ-01b (API/webhook mutasi bank IDR) belum diaktifkan.

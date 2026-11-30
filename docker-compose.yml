@@ -14,10 +14,10 @@ services:
 
     environment:
       POSTGRES_DB: platform_ensu_dev
-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=icu --icu-locale=und"
+      POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale-provider=icu --icu-locale=und'
 
     ports:
-      - "127.0.0.1:5432:5432"
+      - '127.0.0.1:5432:5432'
 
     volumes:
       - platform_ensu_pg_data:/var/lib/postgresql
@@ -25,7 +25,7 @@ services:
       - ./docker/postgres/init/30-extensions.sql:/docker-entrypoint-initdb.d/30-extensions.sql:ro
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d platform_ensu_dev"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d platform_ensu_dev']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -37,13 +37,13 @@ services:
     restart: unless-stopped
 
     ports:
-      - "127.0.0.1:6379:6379"
+      - '127.0.0.1:6379:6379'
 
     volumes:
       - platform_ensu_valkey_data:/data
 
     healthcheck:
-      test: ["CMD", "valkey-cli", "ping"]
+      test: ['CMD', 'valkey-cli', 'ping']
       interval: 5s
       timeout: 5s
       retries: 10

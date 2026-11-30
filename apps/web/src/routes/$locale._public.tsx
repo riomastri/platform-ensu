@@ -1,11 +1,6 @@
 import type { Locale } from '@encounter/shared'
 import { Button } from '@encounter/ui'
-import {
-  Link,
-  Outlet,
-  createFileRoute,
-  notFound,
-} from '@tanstack/react-router'
+import { Link, Outlet, createFileRoute, notFound } from '@tanstack/react-router'
 
 import { ConciergeDrawer } from '#/components/ai/ConciergeDrawer'
 import { getMessages } from '#/lib/i18n'
