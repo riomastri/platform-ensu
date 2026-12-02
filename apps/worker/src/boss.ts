@@ -1,4 +1,5 @@
-import { createDbPool } from '@encounter/db'
+import { asPgBossDb, createDbPool } from '@encounter/db'
+import type { EnqueueJobInTxFn } from '@encounter/domain/payments'
 import * as schema from '@encounter/db/schema'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { PgBoss } from 'pg-boss'
@@ -41,5 +42,38 @@ export function createBossInstance(): PgBoss {
   return new PgBoss({
     connectionString,
     max: 5,
+  })
+}
+
+type PgBossTx = Parameters<typeof asPgBossDb>[0]
+
+let cachedWorkerBoss: PgBoss | null = null
+
+export function createBossEnqueueJob(boss: PgBoss): EnqueueJobInTxFn {
+  return async (tx, queueName, data, options) => {
+    return boss.send(queueName, data, {
+      ...options,
+      db: asPgBossDb(tx as PgBossTx),
+    })
+  }
+}
+
+export async function enqueueJobInTx(
+  tx: unknown,
+  queueName: string,
+  data: object,
+  options?: {
+    singletonKey?: string
+    startAfter?: Date | number | string
+    retryLimit?: number
+    retryBackoff?: boolean
+  },
+): Promise<string | null> {
+  if (!cachedWorkerBoss) {
+    cachedWorkerBoss = createBossInstance()
+  }
+  return cachedWorkerBoss.send(queueName, data, {
+    ...options,
+    db: asPgBossDb(tx as PgBossTx),
   })
 }

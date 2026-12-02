@@ -86,30 +86,68 @@ export async function verifyDokuWebhook(
     }
   }
 
-  let parsedBody: {
-    order?: { invoice_number?: string; amount?: number; currency?: string }
-    transaction?: { status?: string }
-    channel?: { id?: string }
-    split_settlement?: { status?: string; fallback_to_default?: boolean }
-  }
-
+  let parsedRaw: unknown
   try {
-    parsedBody = JSON.parse(input.rawBody) as typeof parsedBody
+    parsedRaw = JSON.parse(input.rawBody)
   } catch {
     return { valid: false, reason: 'INVALID_JSON_BODY' }
   }
 
-  const currency = parsedBody.order?.currency ?? 'IDR'
-  if (currency !== 'IDR') {
-    return { valid: false, reason: 'NON_IDR_CURRENCY_REJECTED' }
+  if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) {
+    return { valid: false, reason: 'INVALID_PROVIDER_PAYLOAD' }
   }
 
-  const amount = parsedBody.order?.amount
-  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0) {
+  const parsedBody = parsedRaw as {
+    order?: { invoice_number?: unknown; amount?: unknown; currency?: unknown }
+    transaction?: { status?: unknown }
+    channel?: { id?: unknown }
+    split_settlement?: { status?: unknown; fallback_to_default?: unknown }
+  }
+
+  if (
+    !parsedBody.order ||
+    typeof parsedBody.order !== 'object' ||
+    Array.isArray(parsedBody.order) ||
+    typeof parsedBody.order.invoice_number !== 'string' ||
+    parsedBody.order.invoice_number.trim().length === 0 ||
+    !parsedBody.transaction ||
+    typeof parsedBody.transaction !== 'object' ||
+    Array.isArray(parsedBody.transaction) ||
+    typeof parsedBody.transaction.status !== 'string' ||
+    parsedBody.transaction.status.trim().length === 0
+  ) {
+    return { valid: false, reason: 'INVALID_PROVIDER_PAYLOAD' }
+  }
+
+  if (
+    parsedBody.order.currency !== undefined &&
+    (typeof parsedBody.order.currency !== 'string' ||
+      parsedBody.order.currency.trim().length === 0)
+  ) {
+    return { valid: false, reason: 'INVALID_PROVIDER_PAYLOAD' }
+  }
+
+  const currency =
+    typeof parsedBody.order.currency === 'string'
+      ? parsedBody.order.currency.trim().toUpperCase()
+      : 'IDR'
+
+  const amount = parsedBody.order.amount
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+    return {
+      valid: false,
+      reason: currency === 'IDR' ? 'INVALID_IDR_AMOUNT' : 'INVALID_PROVIDER_AMOUNT',
+    }
+  }
+
+  if (
+    currency === 'IDR' &&
+    (!Number.isInteger(amount) || !Number.isSafeInteger(amount))
+  ) {
     return { valid: false, reason: 'INVALID_IDR_AMOUNT' }
   }
 
-  const rawStatus = parsedBody.transaction?.status?.toUpperCase()
+  const rawStatus = parsedBody.transaction.status.trim().toUpperCase()
   const paymentStatus: 'SUCCESS' | 'FAILED' | 'PENDING' =
     rawStatus === 'SUCCESS'
       ? 'SUCCESS'
@@ -126,16 +164,22 @@ export async function verifyDokuWebhook(
     splitSettlementStatus = 'APPLIED'
   }
 
+  const paymentChannel =
+    typeof parsedBody.channel?.id === 'string' && parsedBody.channel.id.trim()
+      ? parsedBody.channel.id.trim()
+      : 'UNKNOWN'
+
   return {
     valid: true,
     clientId,
     requestId,
     requestTimestamp,
-    orderId: parsedBody.order?.invoice_number,
-    amountIdr: BigInt(amount),
+    orderId: parsedBody.order.invoice_number.trim(),
+    ...(currency === 'IDR' ? { amountIdr: BigInt(amount) } : {}),
+    providerAmount: amount,
     currency,
     paymentStatus,
-    paymentChannel: parsedBody.channel?.id ?? 'UNKNOWN',
+    paymentChannel,
     splitSettlementStatus,
   }
 }

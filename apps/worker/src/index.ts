@@ -1,5 +1,6 @@
 import {
   WORKER_QUEUES,
+  createBossEnqueueJob,
   createBossInstance,
   createWorkerDb,
   createWorkerPool,
@@ -81,12 +82,14 @@ async function startWorker() {
     },
   )
 
+  const enqueueJob = createBossEnqueueJob(boss)
+
   await boss.work(WORKER_QUEUES.DOKU_RECONCILE, async () => {
-    await handleDokuReconcileJob(db)
+    await handleDokuReconcileJob(db, { enqueueJob })
   })
 
   await boss.work(WORKER_QUEUES.WISE_POLL_MUTATIONS, async () => {
-    await handleWisePollMutationsJob(db)
+    await handleWisePollMutationsJob(db, { enqueueJob })
   })
 
   await boss.work<ComplaintWindowElapsedPayload>(

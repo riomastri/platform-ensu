@@ -5,6 +5,7 @@ import {
   rankHybridRagChunks,
   scrubJsonValue,
   scrubPiiText,
+  searchDestinationsDef,
   validateItinerary,
 } from './index'
 
@@ -83,6 +84,32 @@ describe('ai-guardrails domain (PII Scrubber, validate_itinerary, 13 Tools, Hybr
   it('registers exact 13 Controlled Tools with needsApproval on create_booking_request', () => {
     expect(CONTROLLED_TOOL_DEFINITIONS).toHaveLength(13)
     expect(createBookingRequestDef.needsApproval).toBe(true)
+  })
+
+  it('exposes only geographic metadata in search_destinations outputSchema without isBookable', () => {
+    const itemShape = searchDestinationsDef.outputSchema.element.shape
+    expect(Object.keys(itemShape).sort()).toEqual(['id', 'name', 'slug', 'wave'])
+    expect('isBookable' in itemShape).toBe(false)
+
+    const parsed = searchDestinationsDef.outputSchema.parse([
+      {
+        id: 'reg-mentawai',
+        slug: 'mentawai',
+        name: 'Kepulauan Mentawai',
+        wave: 1,
+        isBookable: true,
+      },
+    ])
+
+    expect(parsed).toEqual([
+      {
+        id: 'reg-mentawai',
+        slug: 'mentawai',
+        name: 'Kepulauan Mentawai',
+        wave: 1,
+      },
+    ])
+    expect('isBookable' in (parsed[0] ?? {})).toBe(false)
   })
 
   it('ranks Hybrid RAG candidates with 0.65 cosine + 0.35 RRF', () => {

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "payments_one_active_per_booking_idx" ON "payments" USING btree ("booking_id") WHERE "payments"."booking_id" IS NOT NULL AND NOT ("payments"."payment_reconciliation_status" = 'REJECTED' AND "payments"."payment_status" = 'FAILED');

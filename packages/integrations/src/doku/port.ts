@@ -28,6 +28,8 @@ export interface CreateHostedCheckoutInput {
 export interface CreateHostedCheckoutResult {
   checkoutUrl: string
   gatewayReference: string
+  checkoutToken?: string
+  checkoutExpiresAt?: Date
   splitModeApplied: 'FIX' | 'SUB_ACCOUNT_V2' | 'NONE'
 }
 
@@ -44,6 +46,7 @@ export interface VerifiedWebhookEvent {
   requestTimestamp?: string
   orderId?: string
   amountIdr?: bigint
+  providerAmount?: number
   currency?: string
   paymentStatus?: 'SUCCESS' | 'FAILED' | 'PENDING'
   paymentChannel?: string
@@ -53,9 +56,11 @@ export interface VerifiedWebhookEvent {
 
 export interface TransactionStatusResult {
   gatewayReference: string
-  paymentStatus: 'SUCCESS' | 'FAILED' | 'PENDING'
+  paymentStatus: 'SUCCESS' | 'FAILED' | 'EXPIRED' | 'PENDING'
   amountIdr: bigint
-  splitSettlementStatus:
+  currency?: string
+  paymentChannel?: string
+  splitSettlementStatus?:
     'NOT_APPLICABLE' | 'APPLIED' | 'FALLBACK_DEFAULT_ACCOUNT' | 'RECONCILED'
 }
 

@@ -1,91 +1,175 @@
-import { bookings, payments, withTenantContext } from '@encounter/db'
+import { payments, withTenantContext } from '@encounter/db'
+import type { DbClient } from '@encounter/db'
+import {
+  finalizeBookingPaymentTx,
+  type EnqueueJobInTxFn,
+} from '@encounter/domain/payments'
 import {
   evaluateWiseMatch,
   wiseAnchorIngestor,
 } from '@encounter/integrations/wise'
+import type { MutationIngestor, WiseBankMutation } from '@encounter/integrations/wise'
 import { and, eq } from 'drizzle-orm'
-import type { DbClient } from '@encounter/db'
 
-export async function handleWisePollMutationsJob(db: DbClient): Promise<void> {
+import { enqueueJobInTx } from '../boss'
+
+export interface WiseReconcileDeps {
+  ingestor?: Pick<MutationIngestor, 'pollIncomingIdrMutations'>
+  enqueueJob?: EnqueueJobInTxFn
+  now?: Date
+}
+
+function deduplicateMutationsById(
+  mutations: readonly WiseBankMutation[],
+): WiseBankMutation[] {
+  const byId = new Map<string, WiseBankMutation>()
+  for (const mutation of mutations) {
+    if (!byId.has(mutation.mutationId)) {
+      byId.set(mutation.mutationId, mutation)
+    }
+  }
+  return Array.from(byId.values())
+}
+
+export async function handleWisePollMutationsJob(
+  db: DbClient,
+  deps?: WiseReconcileDeps,
+): Promise<void> {
   // No-op aman bila feed VQ-01b (API/webhook mutasi bank IDR) belum diaktifkan.
-  const since = new Date(Date.now() - 15 * 60 * 1000)
-  const mutations = await wiseAnchorIngestor.pollIncomingIdrMutations(since)
+  const referenceNow = deps?.now ?? new Date()
+  const since = new Date(referenceNow.getTime() - 15 * 60 * 1000)
+  const ingestor = deps?.ingestor ?? wiseAnchorIngestor
+  const enqueueJob = deps?.enqueueJob ?? enqueueJobInTx
+
+  const mutations = await ingestor.pollIncomingIdrMutations(since)
   if (mutations.length === 0) {
     return
   }
 
-  await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
-    const pendingWisePayments = await tx
-      .select()
-      .from(payments)
-      .where(
-        and(
-          eq(payments.provider, 'wise'),
-          eq(payments.paymentReconciliationStatus, 'PENDING'),
-        ),
-      )
-      .limit(50)
-
-    for (const payment of pendingWisePayments) {
-      if (!payment.wiseRefCode || !payment.bookingId) continue
-      const matchedMutation = mutations.find(
-        (m) =>
-          m.referenceCode.trim().toUpperCase() ===
-          payment.wiseRefCode?.trim().toUpperCase(),
-      )
-      if (!matchedMutation) continue
-
-      const bookingRows = await tx
+  const pendingWisePayments = await withTenantContext(
+    db,
+    { actorRole: 'worker' },
+    async (tx) => {
+      return tx
         .select()
-        .from(bookings)
-        .where(eq(bookings.id, payment.bookingId))
+        .from(payments)
+        .where(
+          and(
+            eq(payments.provider, 'wise'),
+            eq(payments.paymentReconciliationStatus, 'PENDING'),
+          ),
+        )
+        .limit(50)
+    },
+  )
+
+  for (const payment of pendingWisePayments) {
+    if (!payment.wiseRefCode || !payment.bookingId) continue
+
+    const normalizedRef = payment.wiseRefCode.trim().toUpperCase()
+    const matchedMutations = deduplicateMutationsById(
+      mutations.filter(
+        (m) => m.referenceCode.trim().toUpperCase() === normalizedRef,
+      ),
+    )
+    if (matchedMutations.length === 0) continue
+
+    await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
+      const lockedRows = await tx
+        .select()
+        .from(payments)
+        .where(eq(payments.id, payment.id))
         .for('update')
         .limit(1)
-      const booking = bookingRows.at(0)
+      const lockedPayment = lockedRows.at(0)
 
-      if (!booking) continue
+      if (
+        !lockedPayment ||
+        lockedPayment.paymentReconciliationStatus !== 'PENDING'
+      ) {
+        return
+      }
 
-      // Dilarang auto-reactivate jika booking sudah EXPIRED -> pindahkan ke MANUAL_REVIEW.
-      if (booking.bookingStatus === 'EXPIRED') {
+      if (
+        lockedPayment.provider !== 'wise' ||
+        !lockedPayment.wiseRefCode ||
+        lockedPayment.wiseRefCode.trim().toUpperCase() !== normalizedRef ||
+        !lockedPayment.bookingId
+      ) {
+        return
+      }
+
+      if (matchedMutations.length > 1) {
         await tx
           .update(payments)
           .set({
             paymentReconciliationStatus: 'MANUAL_REVIEW',
-            actualReceivedIdr: matchedMutation.amountIdr,
-            paymentStatus: 'LATE_TRANSFER_POST_EXPIRED',
+            paymentStatus: 'MANUAL_REVIEW_AMBIGUOUS_MUTATION',
           })
-          .where(eq(payments.id, payment.id))
-        continue
+          .where(eq(payments.id, lockedPayment.id))
+        return
+      }
+
+      const matchedMutation = matchedMutations[0]!
+      const isValidCurrency =
+        matchedMutation.currency.trim().toUpperCase() === 'IDR'
+      const isValidAmount =
+        Number.isInteger(matchedMutation.amountIdr) &&
+        matchedMutation.amountIdr > 0
+
+      if (!isValidCurrency || !isValidAmount) {
+        await tx
+          .update(payments)
+          .set({
+            paymentReconciliationStatus: 'MANUAL_REVIEW',
+            actualReceivedIdr: isValidAmount ? matchedMutation.amountIdr : null,
+            paymentStatus: !isValidCurrency
+              ? 'MANUAL_REVIEW_CURRENCY_MISMATCH'
+              : 'MANUAL_REVIEW_INVALID_AMOUNT',
+          })
+          .where(eq(payments.id, lockedPayment.id))
+        return
       }
 
       const evaluation = evaluateWiseMatch({
-        expectedRefCode: payment.wiseRefCode,
+        expectedRefCode: lockedPayment.wiseRefCode,
         receivedRefCode: matchedMutation.referenceCode,
-        expectedIdr: payment.expectedIdr,
+        expectedIdr: lockedPayment.expectedIdr,
         actualReceivedIdr: matchedMutation.amountIdr,
       })
 
-      if (evaluation === 'MATCHED') {
-        await tx
-          .update(payments)
-          .set({
-            paymentReconciliationStatus: 'MATCHED',
-            actualReceivedIdr: matchedMutation.amountIdr,
-            paymentStatus: 'PAID',
-            paidAt: matchedMutation.receivedAt,
-          })
-          .where(eq(payments.id, payment.id))
-      } else {
-        // Selisih nominal atau ref tidak persis -> MANUAL_REVIEW, booking_status tetap AWAITING_PAYMENT.
+      if (evaluation !== 'MATCHED') {
         await tx
           .update(payments)
           .set({
             paymentReconciliationStatus: 'MANUAL_REVIEW',
             actualReceivedIdr: matchedMutation.amountIdr,
-            paymentStatus: 'AMOUNT_MISMATCH',
+            paymentStatus:
+              matchedMutation.amountIdr !== lockedPayment.expectedIdr
+                ? 'AMOUNT_MISMATCH'
+                : 'REF_CODE_MISMATCH',
           })
-          .where(eq(payments.id, payment.id))
+          .where(eq(payments.id, lockedPayment.id))
+        return
       }
-    }
-  })
+
+      await finalizeBookingPaymentTx(
+        tx,
+        {
+          paymentId: lockedPayment.id,
+          expectedBookingId: lockedPayment.bookingId,
+          expectedProvider: 'wise',
+          verifiedAmountIdr: matchedMutation.amountIdr,
+          currency: 'IDR',
+          providerReference: matchedMutation.referenceCode,
+          actorUserId: null,
+          actorRole: 'worker',
+          paidAt: matchedMutation.receivedAt,
+          now: deps?.now,
+          auditNote: `Wise worker reconciliation confirmed (${matchedMutation.referenceCode}, mutation ${matchedMutation.mutationId}).`,
+        },
+        { enqueueJob },
+      )
+    })
+  }
 }

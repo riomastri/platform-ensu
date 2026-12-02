@@ -17,13 +17,13 @@ import {
   postDoubleEntryJournalTx,
 } from '@encounter/domain/finance'
 import { dokuPaymentGateway } from '@encounter/integrations/doku'
-import { evaluateWiseMatch } from '@encounter/integrations/wise'
 import { createServerFn } from '@tanstack/react-start'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { enqueueJobInTx } from '#/lib/boss.server'
 import { requireStaffRole } from './session.server'
+import { reconcileWiseManualCore } from './wise-reconciliation.server'
 
 export const getAdminOperationsFn = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -109,88 +109,7 @@ export const reconcileWiseManualFn = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const actor = await requireStaffRole(['admin'])
-
-    return withTenantContext(
-      db,
-      { actorRole: 'admin', userId: actor.userId },
-      async (tx) => {
-        const paymentRows = await tx
-          .select()
-          .from(payments)
-          .where(eq(payments.id, data.paymentId))
-          .for('update')
-          .limit(1)
-        const payment = paymentRows.at(0)
-
-        if (!payment || !payment.wiseRefCode) {
-          throw new Error('Wise payment record not found.')
-        }
-
-        const evaluation = evaluateWiseMatch({
-          expectedRefCode: payment.wiseRefCode,
-          receivedRefCode: data.receivedRefCode,
-          expectedIdr: payment.expectedIdr,
-          actualReceivedIdr: data.actualReceivedIdr,
-        })
-
-        if (evaluation === 'MANUAL_REVIEW') {
-          await tx
-            .update(payments)
-            .set({
-              paymentReconciliationStatus: 'MANUAL_REVIEW',
-              actualReceivedIdr: data.actualReceivedIdr,
-            })
-            .where(eq(payments.id, payment.id))
-          return { status: 'MANUAL_REVIEW' }
-        }
-
-        if (payment.bookingId) {
-          const bookingRows = await tx
-            .select()
-            .from(bookings)
-            .where(eq(bookings.id, payment.bookingId))
-            .for('update')
-            .limit(1)
-          const booking = bookingRows.at(0)
-
-          if (booking && booking.bookingStatus === 'EXPIRED') {
-            await tx
-              .update(payments)
-              .set({
-                paymentReconciliationStatus: 'MANUAL_REVIEW',
-                actualReceivedIdr: data.actualReceivedIdr,
-                paymentStatus: 'LATE_TRANSFER_POST_EXPIRED',
-              })
-              .where(eq(payments.id, payment.id))
-            throw new Error(
-              'Booking is EXPIRED. Auto-reactivation is prohibited; use manual supplier reconfirmation.',
-            )
-          }
-
-          if (booking) {
-            await tx
-              .update(bookings)
-              .set({
-                bookingStatus: 'BOOKING_CONFIRMED',
-                settlementStatus: 'HELD',
-              })
-              .where(eq(bookings.id, booking.id))
-          }
-        }
-
-        await tx
-          .update(payments)
-          .set({
-            paymentReconciliationStatus: 'MATCHED',
-            actualReceivedIdr: data.actualReceivedIdr,
-            paymentStatus: 'PAID',
-            paidAt: new Date(),
-          })
-          .where(eq(payments.id, payment.id))
-
-        return { status: 'MATCHED' }
-      },
-    )
+    return reconcileWiseManualCore(data, actor)
   })
 
 export const executeLateCancelT4SettlementFn = createServerFn({

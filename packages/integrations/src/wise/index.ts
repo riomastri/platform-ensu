@@ -13,12 +13,26 @@ export function isEligibleForWise1P(input: {
   )
 }
 
-export function generateWiseReferenceCode(bookingCode: string): string {
-  const suffix = bookingCode
+export function generateWiseReferenceCode(
+  bookingCode: string,
+  attemptId?: string,
+): string {
+  const bookingSuffix =
+    bookingCode
+      .replace(/[^A-Z0-9]/gi, '')
+      .slice(-6)
+      .toUpperCase() || '000001'
+
+  if (!attemptId) {
+    return `ES-WISE-${bookingSuffix}`
+  }
+
+  const attemptSuffix = attemptId
     .replace(/[^A-Z0-9]/gi, '')
-    .slice(-6)
+    .slice(-8)
     .toUpperCase()
-  return `ES-WISE-${suffix || '000001'}`
+
+  return `ES-WISE-${bookingSuffix}${attemptSuffix}`
 }
 
 /**

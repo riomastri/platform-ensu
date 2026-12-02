@@ -269,6 +269,7 @@ export function build1pBookingLedgerPostings(input: {
 export function build3pBookingLedgerPostings(input: {
   bookingId: string
   supplierId: string
+  cashAccount?: 'CASH_DOKU_CLEARING' | 'CASH_WISE_BANK'
   netPayableIdr: number
   pdfCreditAppliedIdr: number
   supplierNetIdr: number
@@ -276,13 +277,14 @@ export function build3pBookingLedgerPostings(input: {
   idempotencyPrefix?: string
 }): LedgerPostingInput[] {
   const prefix = input.idempotencyPrefix ?? `3p-pay:${input.bookingId}`
+  const cashAccount = input.cashAccount ?? 'CASH_DOKU_CLEARING'
   const entries: LedgerPostingInput[] = []
 
   if (input.netPayableIdr > 0) {
     entries.push({
       bookingId: input.bookingId,
       supplierId: input.supplierId,
-      accountCode: 'CASH_DOKU_CLEARING',
+      accountCode: cashAccount,
       direction: 'DEBIT',
       amountIdr: input.netPayableIdr,
       idempotencyKey: `${prefix}:cash`,
