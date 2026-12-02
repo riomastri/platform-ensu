@@ -92,7 +92,8 @@ export function createAlibabaSgFailoverAdapter(
 }
 
 export function createOpenRouterByokAdapter(
-  model: string = 'qwen/qwen-2.5-72b-instruct',
+  model: string = process.env.OPENROUTER_MODEL?.trim() ||
+    'qwen/qwen-2.5-72b-instruct',
 ) {
   const apiKey = process.env.OPENROUTER_API_KEY ?? ''
   const baseURL =
@@ -109,21 +110,71 @@ export function resolveAiTextAdapter(input: {
   complexityTier?: 'standard' | 'complex'
 }) {
   const decision = decideAiProviderRoute(input)
+  const hasCloudflare = Boolean(
+    process.env.CLOUDFLARE_ACCOUNT_ID?.trim() &&
+    process.env.CLOUDFLARE_API_TOKEN?.trim(),
+  )
+  const hasAlibaba = Boolean(process.env.ALIBABA_MODEL_STUDIO_API_KEY?.trim())
+  const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim())
 
   if (decision.provider === 'cloudflare_glm_4_7_flash') {
-    return {
-      decision,
-      adapter: createCloudflarePrimaryAdapter(),
+    if (hasCloudflare) {
+      return {
+        decision,
+        adapter: createCloudflarePrimaryAdapter(),
+      }
+    }
+    if (hasAlibaba) {
+      return {
+        decision: {
+          provider: 'alibaba_sg_qwen3_7_flash' as const,
+          reason: 'QUOTA_FAILOVER_80PCT' as const,
+        },
+        adapter: createAlibabaSgFailoverAdapter('qwen3.7-flash'),
+      }
+    }
+    if (hasOpenRouter) {
+      return {
+        decision: {
+          provider: 'openrouter_byok_zdr' as const,
+          reason: 'QUOTA_FAILOVER_80PCT' as const,
+        },
+        adapter: createOpenRouterByokAdapter(),
+      }
+    }
+  } else {
+    const alibabaModel =
+      decision.provider === 'alibaba_sg_qwen3_7_plus'
+        ? 'qwen3.7-plus'
+        : 'qwen3.7-flash'
+
+    if (hasAlibaba) {
+      return {
+        decision,
+        adapter: createAlibabaSgFailoverAdapter(alibabaModel),
+      }
+    }
+    if (hasOpenRouter) {
+      return {
+        decision: {
+          provider: 'openrouter_byok_zdr' as const,
+          reason: decision.reason,
+        },
+        adapter: createOpenRouterByokAdapter(),
+      }
+    }
+    if (hasCloudflare) {
+      return {
+        decision: {
+          provider: 'cloudflare_glm_4_7_flash' as const,
+          reason: 'PRIMARY_CLOUDFLARE' as const,
+        },
+        adapter: createCloudflarePrimaryAdapter(),
+      }
     }
   }
 
-  const alibabaModel =
-    decision.provider === 'alibaba_sg_qwen3_7_plus'
-      ? 'qwen3.7-plus'
-      : 'qwen3.7-flash'
-
-  return {
-    decision,
-    adapter: createAlibabaSgFailoverAdapter(alibabaModel),
-  }
+  throw new Error(
+    'No AI provider credentials configured. Set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN, ALIBABA_MODEL_STUDIO_API_KEY, or OPENROUTER_API_KEY.',
+  )
 }
