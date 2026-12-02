@@ -1,6 +1,9 @@
 import { Link, Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 
-import { getCurrentSessionFn } from '#/server/auth.functions'
+import {
+  getCurrentSessionFn,
+  getSupplierMembershipFn,
+} from '#/server/auth.functions'
 
 export const Route = createFileRoute('/_supplier')({
   ssr: false,
@@ -12,7 +15,14 @@ export const Route = createFileRoute('/_supplier')({
         params: { locale: 'id' },
       })
     }
-    return { session }
+    const supplier = await getSupplierMembershipFn()
+    if (!supplier) {
+      throw redirect({
+        to: '/$locale',
+        params: { locale: 'id' },
+      })
+    }
+    return { session, supplier }
   },
   component: SupplierLayout,
 })

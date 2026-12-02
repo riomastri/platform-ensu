@@ -66,3 +66,132 @@ export function scrubJsonValue<T>(value: T): T {
   }
   return value
 }
+
+const STREAM_TAIL_HOLDBACK = 96
+
+export interface StreamingPiiScrubber {
+  push: (delta: string) => string
+  flush: () => string
+}
+
+/**
+ * Streaming PII scrubber dengan lookbehind window untuk menangkap pola PII
+ * (email, telepon/WA, NIK, paspor, kartu/rekening, alamat) yang terpotong antar-chunk.
+ */
+export function createStreamingPiiScrubber(
+  tailHoldback = STREAM_TAIL_HOLDBACK,
+): StreamingPiiScrubber {
+  let buffer = ''
+
+  return {
+    push(delta: string): string {
+      if (!delta) return ''
+      buffer += delta
+      const { scrubbedText } = scrubPiiText(buffer)
+      if (scrubbedText.length <= tailHoldback) {
+        buffer = scrubbedText
+        return ''
+      }
+      const safeCut = scrubbedText.length - tailHoldback
+      const emit = scrubbedText.slice(0, safeCut)
+      buffer = scrubbedText.slice(safeCut)
+      return emit
+    },
+    flush(): string {
+      if (!buffer) return ''
+      const { scrubbedText } = scrubPiiText(buffer)
+      buffer = ''
+      return scrubbedText
+    },
+  }
+}
+
+export async function* scrubAiStream<T extends { type: string }>(
+  stream: AsyncIterable<T>,
+): AsyncGenerator<T> {
+  const scrubbers = new Map<string, StreamingPiiScrubber>()
+
+  const getScrubber = (messageId: string): StreamingPiiScrubber => {
+    let scrubber = scrubbers.get(messageId)
+    if (!scrubber) {
+      scrubber = createStreamingPiiScrubber()
+      scrubbers.set(messageId, scrubber)
+    }
+    return scrubber
+  }
+
+  for await (const rawChunk of stream) {
+    const chunk = rawChunk as Record<string, unknown> & { type: string }
+
+    if (
+      (chunk.type === 'TEXT_MESSAGE_CONTENT' ||
+        chunk.type === 'TEXT_MESSAGE_CHUNK') &&
+      typeof chunk.delta === 'string'
+    ) {
+      const messageId =
+        typeof chunk.messageId === 'string' ? chunk.messageId : '__default__'
+      const safeDelta = getScrubber(messageId).push(chunk.delta)
+      if (safeDelta.length > 0) {
+        yield { ...chunk, delta: safeDelta } as unknown as T
+      }
+      continue
+    }
+
+    if (chunk.type === 'TEXT_MESSAGE_END') {
+      const messageId =
+        typeof chunk.messageId === 'string' ? chunk.messageId : '__default__'
+      const scrubber = scrubbers.get(messageId)
+      if (scrubber) {
+        const flushed = scrubber.flush()
+        scrubbers.delete(messageId)
+        if (flushed.length > 0) {
+          yield {
+            type: 'TEXT_MESSAGE_CONTENT',
+            messageId,
+            timestamp:
+              typeof chunk.timestamp === 'number'
+                ? chunk.timestamp
+                : Date.now(),
+            ...(typeof chunk.model === 'string' ? { model: chunk.model } : {}),
+            delta: flushed,
+          } as unknown as T
+        }
+      }
+      yield rawChunk
+      continue
+    }
+
+    if (
+      chunk.type === 'TOOL_CALL_RESULT' &&
+      typeof chunk.content === 'string'
+    ) {
+      yield {
+        ...chunk,
+        content: scrubPiiText(chunk.content).scrubbedText,
+      } as unknown as T
+      continue
+    }
+
+    if (chunk.type === 'RUN_ERROR' && typeof chunk.message === 'string') {
+      yield {
+        ...chunk,
+        message: scrubPiiText(chunk.message).scrubbedText,
+      } as unknown as T
+      continue
+    }
+
+    yield rawChunk
+  }
+
+  for (const [messageId, scrubber] of scrubbers.entries()) {
+    const flushed = scrubber.flush()
+    if (flushed.length > 0) {
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId,
+        timestamp: Date.now(),
+        delta: flushed,
+      } as unknown as T
+    }
+  }
+}

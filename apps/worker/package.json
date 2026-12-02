@@ -7,8 +7,9 @@
     "node": ">=26.0.0"
   },
   "scripts": {
+    "build": "bun build src/index.ts --outfile=dist/index.mjs --target=node --format=esm",
     "worker": "node --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env --experimental-strip-types src/index.ts",
-    "dev": "bun --env-file=../../.env.local --env-file=../../.env --watch src/index.ts",
+    "dev": "cd ../.. && bun --env-file=.env.local --env-file=.env --watch apps/worker/src/index.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
     "lint:fix": "eslint --fix"

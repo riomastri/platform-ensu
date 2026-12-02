@@ -37,7 +37,7 @@ export function ConciergeDrawer({
       forwardedProps: { locale, contextHint },
     })
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault()
     const trimmed = input.trim()
     if (!trimmed || isLoading) return

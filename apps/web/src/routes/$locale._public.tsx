@@ -1,6 +1,12 @@
 import type { Locale } from '@encounter/shared'
 import { Button } from '@encounter/ui'
-import { Link, Outlet, createFileRoute, notFound } from '@tanstack/react-router'
+import {
+  Link,
+  Outlet,
+  createFileRoute,
+  notFound,
+  useMatchRoute,
+} from '@tanstack/react-router'
 
 import { ConciergeDrawer } from '#/components/ai/ConciergeDrawer'
 import { getMessages } from '#/lib/i18n'
@@ -20,6 +26,10 @@ function PublicLayout() {
   const safeLocale: Locale = locale === 'id' ? 'id' : 'en'
   const t = getMessages(safeLocale)
   const otherLocale: Locale = safeLocale === 'id' ? 'en' : 'id'
+  const matchRoute = useMatchRoute()
+  const isAuthRoute = Boolean(
+    matchRoute({ to: '/$locale/auth', params: { locale: safeLocale } }),
+  )
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -93,7 +103,7 @@ function PublicLayout() {
         </div>
       </footer>
 
-      <ConciergeDrawer locale={safeLocale} />
+      {!isAuthRoute && <ConciergeDrawer locale={safeLocale} />}
     </div>
   )
 }

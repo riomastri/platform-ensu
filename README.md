@@ -2,7 +2,7 @@
 
 Monorepo resmi **Platform Encounter Sumatra** yang dibangun dengan **Bun** (dev/tooling), **Node.js 26 LTS** (runtime produksi), **Turborepo**, **TanStack Start 1.0** (React 19 + TanStack Router + Nitro), **TanStack AI 1.0**, **Better Auth**, **Drizzle ORM + PostgreSQL 18 (PostGIS 3.7 + pgvector + pg_trgm + FORCE RLS)**, dan **`pg-boss v12`**.
 
-> **Status Proyek Saat Ini:** **Fase 1, Fase 2A, dan Fase 2B telah terimplementasi** (_As-Built Baseline_ di repo; lihat [encounter-sumatra-mvp-marketplace.md](docs/designs/encounter-sumatra-mvp-marketplace.md)). Aktivasi transaksi produksi penuh menunggu penyelesaian gerbang validasi eksternal (`VQ-01`–`VQ-06`), sementara **Fase 3–4** (AI Concierge Advanced, aplikasi mobile React Native/Expo, dan Offline QR Scanner) merupakan tahap pengembangan berikutnya.
+> **Status Proyek Saat Ini:** **Fase 1, Fase 2A, Fase 2B, serta Fase 3–4** (ekspansi AI Concierge, pengalaman mobile web, dan stabilisasi platform) **telah terimplementasi** di repo (lihat [encounter-sumatra-mvp-marketplace.md](docs/designs/encounter-sumatra-mvp-marketplace.md)). Aktivasi transaksi produksi penuh masih menunggu penyelesaian gerbang validasi eksternal (`VQ-01`–`VQ-06`).
 
 ---
 
@@ -68,12 +68,19 @@ cp .env.example .env.local
 
 Lalu lengkapi variabel lingkungan berikut (lihat [Platform_EncounterSumatra_Technical_Handover_2026-11-29.md](docs/Platform_EncounterSumatra_Technical_Handover_2026-11-29.md) Bagian 3–4 untuk detail role & keamanan):
 
-- **PostgreSQL 18 Docker (`platform_ensu_dev` di `127.0.0.1:5432`) & Valkey (`127.0.0.1:6379`):**
-  - `DATABASE_URL` di `.env.local`: Menggunakan role non-superuser `app_runtime` untuk query runtime web/aplikasi.
-  - `DIRECT_DATABASE_URL` di `.env.local`: Menggunakan role `app_boss` untuk koneksi `pg-boss` worker.
-  - `DRIZZLE_MIGRATION_DATABASE_URL` di `.env.migration.local`: Menggunakan role `app_migrator` (dibaca eksklusif oleh `packages/db/drizzle.config.ts`).
-  - `VALKEY_URL` di `.env.local`: `redis://127.0.0.1:6379` (cache fail-open opsional).
-  - `TEST_DATABASE_URL` di `.env.local`: Database pengujian integrasi PG 18 dengan role `app_runtime`.
+- **`.env.docker` (kredensial bootstrap PostgreSQL Docker, dibaca oleh `docker-compose.yml` & `docker/postgres/init/20-roles.sh`):**
+  - `POSTGRES_PASSWORD`: Password superuser `postgres`
+  - `AKAW_PASSWORD`: Password role pemilik database `akaw`
+  - `APP_MIGRATOR_PASSWORD`: Password role migrasi `app_migrator`
+  - `APP_RUNTIME_PASSWORD`: Password role runtime `app_runtime`
+  - `APP_BOSS_PASSWORD`: Password role worker `app_boss`
+- **`.env.migration.local` (dibaca eksklusif oleh `packages/db/drizzle.config.ts`):**
+  - `DRIZZLE_MIGRATION_DATABASE_URL`: String koneksi PostgreSQL memakai role `app_migrator` ke database `platform_ensu_dev` (`postgresql://app_migrator:<APP_MIGRATOR_PASSWORD>@127.0.0.1:5432/platform_ensu_dev`).
+- **`.env.local` — PostgreSQL 18 Docker (`platform_ensu_dev` di `127.0.0.1:5432`) & Valkey (`127.0.0.1:6379`):**
+  - `DATABASE_URL`: Menggunakan role non-superuser `app_runtime` untuk query runtime web/aplikasi.
+  - `DIRECT_DATABASE_URL`: Menggunakan role `app_boss` untuk koneksi `pg-boss` (worker & enqueue job dari web).
+  - `VALKEY_URL`: `redis://127.0.0.1:6379` (cache fail-open opsional).
+  - `TEST_DATABASE_URL`: Database pengujian integrasi PG 18 dengan role `app_runtime`.
 - **Secrets Aplikasi & Kriptografi (`BETTER_AUTH_SECRET`, `ANON_AI_COOKIE_SECRET`, `ENCRYPTION_KEY`, `AFFILIATE_HASH_SALT`):**
   Wajib diisi masing-masing dengan **secret acak unik minimal 32 byte (64 karakter hex)**. Generate 4 nilai berbeda lewat terminal:
 
@@ -94,6 +101,12 @@ bun run db:up
 bun run db:migrate
 ```
 
+_(Opsional)_ Jika ingin menyalakan cache Valkey 9.2.1 secara lokal:
+
+```bash
+docker compose --profile optional-cache up -d
+```
+
 _(Untuk menghentikan container tanpa menghapus volume data, gunakan `docker compose stop`. **Jangan** jalankan `docker compose down -v` kecuali memang sengaja mereset seluruh data lokal. Jika baru mengubah skema di `packages/db/src/schema/`, jalankan `bun run db:generate` terlebih dahulu untuk membuat file migrasi SQL baru di `packages/db/drizzle/`, periksa SQL-nya, lalu jalankan `bun run db:migrate`)._
 
 ### 4. Jalankan Server Development & Worker
@@ -102,15 +115,17 @@ _(Untuk menghentikan container tanpa menghapus volume data, gunakan `docker comp
 bun run dev
 ```
 
-Untuk menjalankan worker latar belakang `pg-boss v12` (9 queue) di terminal terpisah:
+Perintah `bun run dev` (via Turborepo) otomatis menjalankan **`@encounter/web`** (`http://localhost:3000`) dan **`@encounter/worker`** (mode watch via `bun --watch`) secara bersamaan.
+
+_(Catatan: watcher `bun --watch` di `apps/worker` mungkin tidak memantau perubahan di `packages/*`; restart `bun run dev` jika perubahan pada package bersama belum ter-reload)._
+
+Jika ingin menjalankan worker `pg-boss v12` (9 queue) secara terpisah menggunakan runtime Node.js (`--experimental-strip-types`, tanpa watch, setara runtime produksi):
 
 ```bash
 bun run worker
 ```
 
-_(Catatan: watcher `bun --watch` di `apps/worker` mungkin tidak memantau perubahan di `packages/*`; restart worker jika perubahan pada package bersama belum ter-reload)._
-
-Aplikasi web berjalan di `http://localhost:3000`. Vite pada `apps/web/vite.config.ts` otomatis membaca `.env.local` dari root monorepo (`envDir: '../..'`). Jika menggunakan pgAdmin lokal (container terpisah dari Compose), jalankan `docker start pgadmin` dan akses `http://localhost:5050`.
+Vite pada `apps/web/vite.config.ts` otomatis membaca `.env.local` dari root monorepo (`envDir: '../..'`). Jika menggunakan pgAdmin lokal (container terpisah dari Compose), jalankan `docker start pgadmin` dan akses `http://localhost:5050`.
 
 ---
 
@@ -118,15 +133,15 @@ Aplikasi web berjalan di `http://localhost:3000`. Vite pada `apps/web/vite.confi
 
 ### Pengembangan, Pengujian, & Build
 
-| Perintah                            | Fungsi                                                                       |
-| :---------------------------------- | :--------------------------------------------------------------------------- |
-| `bun run dev`                       | Menjalankan seluruh task `dev` via Turborepo (`@encounter/web` di port 3000) |
-| `bun run worker`                    | Menjalankan worker latar belakang `pg-boss v12` (`@encounter/worker`)        |
-| `bun run test`                      | Menjalankan seluruh unit & integration tests via Turborepo                   |
-| `bun run test:e2e`                  | Menjalankan Playwright E2E suite (`@encounter/web`, 7 CUJ + security/RLS)    |
-| `bun run ai:eval`                   | Menjalankan evaluasi deterministik Golden Dataset AI Concierge               |
-| `bun run build`                     | Membangun bundle produksi Nitro ke `apps/web/.output/`                       |
-| `bun --filter @encounter/web start` | Menjalankan hasil build produksi via Node.js dengan `--env-file-if-exists`   |
+| Perintah                            | Fungsi                                                                                                        |
+| :---------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| `bun run dev`                       | Menjalankan seluruh task `dev` via Turborepo (`@encounter/web` di port 3000 & `@encounter/worker` mode watch) |
+| `bun run worker`                    | Menjalankan worker `pg-boss v12` standalone via Node.js (`--experimental-strip-types`, tanpa watch)           |
+| `bun run test`                      | Menjalankan seluruh unit & integration tests via Turborepo                                                    |
+| `bun run test:e2e`                  | Menjalankan Playwright E2E suite (`@encounter/web`, 7 CUJ + security/RLS)                                     |
+| `bun run ai:eval`                   | Menjalankan evaluasi deterministik Golden Dataset AI Concierge                                                |
+| `bun run build`                     | Membangun bundle produksi Nitro ke `apps/web/.output/`                                                        |
+| `bun --filter @encounter/web start` | Menjalankan hasil build produksi via Node.js dengan `--env-file-if-exists`                                    |
 
 ### Quality Gate (Wajib Lolos Sebelum Commit / PR)
 
@@ -139,14 +154,14 @@ Aplikasi web berjalan di `http://localhost:3000`. Vite pada `apps/web/vite.confi
 
 ### Database (`@encounter/db` + Drizzle Kit)
 
-| Perintah              | Fungsi                                                                                                                   |
-| :-------------------- | :----------------------------------------------------------------------------------------------------------------------- |
-| `bun run db:up`       | Menyalakan container PostgreSQL 18 + Valkey 9.2.1 dari `docker-compose.yml`                                              |
-| `bun run db:generate` | Membuat file migrasi SQL dari perubahan `packages/db/src/schema/`                                                        |
-| `bun run db:migrate`  | Menjalankan migrasi SQL yang tertunda via `DRIZZLE_MIGRATION_DATABASE_URL` (`.env.migration.local`, role `app_migrator`) |
-| `bun run db:push`     | Mendorong skema Drizzle langsung ke DB (hanya untuk prototipe lokal, hindari di prod)                                    |
-| `bun run db:pull`     | Menarik skema database yang ada ke kode                                                                                  |
-| `bun run db:studio`   | Membuka antarmuka web Drizzle Studio untuk melihat isi tabel                                                             |
+| Perintah              | Fungsi                                                                                                                                                   |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run db:up`       | Menyalakan container PostgreSQL 18 dari `docker-compose.yml` (tambahkan `--profile optional-cache` pada `docker compose` untuk menyertakan Valkey 9.2.1) |
+| `bun run db:generate` | Membuat file migrasi SQL dari perubahan `packages/db/src/schema/`                                                                                        |
+| `bun run db:migrate`  | Menjalankan migrasi SQL yang tertunda via `DRIZZLE_MIGRATION_DATABASE_URL` (`.env.migration.local`, role `app_migrator`)                                 |
+| `bun run db:push`     | Mendorong skema Drizzle langsung ke DB (hanya untuk prototipe lokal, hindari di prod)                                                                    |
+| `bun run db:pull`     | Menarik skema database yang ada ke kode                                                                                                                  |
+| `bun run db:studio`   | Membuka antarmuka web Drizzle Studio untuk melihat isi tabel                                                                                             |
 
 ---
 

@@ -25,6 +25,7 @@ import {
   getProductDetailsDef,
   getSupplierInformationDef,
   requestHumanAssistanceDef,
+  scrubAiStream,
   scrubJsonValue,
   scrubPiiText,
   searchDestinationsDef,
@@ -735,7 +736,8 @@ Never expose PII. Before creating a booking, always invoke create_booking_reques
             })
         })
 
-        const sseResponse = toServerSentEventsResponse(stream)
+        const scrubbedStream = scrubAiStream(stream)
+        const sseResponse = toServerSentEventsResponse(scrubbedStream)
         if (setCookieHeader) {
           sseResponse.headers.append('Set-Cookie', setCookieHeader)
         }
