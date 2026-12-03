@@ -27,3 +27,6 @@ skills-lock.json
 # Playwright test artifacts
 playwright-report/
 test-results/
+
+# Local untracked handover notes
+docs/local-handovers/
