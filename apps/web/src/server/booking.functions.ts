@@ -12,7 +12,7 @@ import {
 import { computeTieredRefund } from '@encounter/domain/finance'
 import { releaseHoldTx } from '@encounter/domain/inventory'
 import { maskContactDetailsBeforeConfirmed } from '@encounter/domain/supplier'
-import { createServerFn } from '@tanstack/react-start'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { and, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 
@@ -27,23 +27,23 @@ const createBookingRequestSchema = z.object({
   unitCount: z.number().int().min(1).max(20).default(1),
 })
 
-export async function handleCreateBookingRequest(
-  data: z.infer<typeof createBookingRequestSchema>,
-) {
-  const actor = await requireAuthenticatedUser()
-  const res = await createBookingRequestCore(data, { userId: actor.userId })
+export const handleCreateBookingRequest = createServerOnlyFn(
+  async (data: z.infer<typeof createBookingRequestSchema>) => {
+    const actor = await requireAuthenticatedUser()
+    const res = await createBookingRequestCore(data, { userId: actor.userId })
 
-  if (!res.ok) {
-    throw new Error(res.message)
-  }
+    if (!res.ok) {
+      throw new Error(res.message)
+    }
 
-  return {
-    bookingId: res.bookingId,
-    bookingCode: res.bookingCode,
-    sla: res.sla,
-    capacityPreflight: res.capacityPreflight,
-  }
-}
+    return {
+      bookingId: res.bookingId,
+      bookingCode: res.bookingCode,
+      sla: res.sla,
+      capacityPreflight: res.capacityPreflight,
+    }
+  },
+)
 
 export const createBookingRequestFn = createServerFn({ method: 'POST' })
   .validator(createBookingRequestSchema)

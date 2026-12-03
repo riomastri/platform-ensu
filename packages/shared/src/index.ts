@@ -7,6 +7,35 @@ import { z } from 'zod'
 export const LOCALES = ['id', 'en'] as const
 export type Locale = (typeof LOCALES)[number]
 
+export const i18nConfig = {
+  defaultLocale: 'en',
+  activeLocales: ['en', 'id'] as const,
+  prefixDefaultLocale: false,
+  prefixNonDefaultLocales: true,
+  cookieName: 'ensu_locale',
+} as const
+
+export type ActiveLocale = (typeof i18nConfig.activeLocales)[number]
+
+export function isActiveLocale(value: unknown): value is ActiveLocale {
+  return (
+    typeof value === 'string' &&
+    (i18nConfig.activeLocales as readonly string[]).includes(value)
+  )
+}
+
+export function normalizeLocale(value: unknown): ActiveLocale {
+  if (typeof value !== 'string') {
+    return i18nConfig.defaultLocale
+  }
+  const trimmed = value.trim().toLowerCase()
+  if (isActiveLocale(trimmed)) {
+    return trimmed
+  }
+  const base = trimmed.split(/[-_]/)[0]
+  return isActiveLocale(base) ? base : i18nConfig.defaultLocale
+}
+
 export const USER_ROLES = ['traveler', 'cs', 'travel_ops', 'admin'] as const
 export type UserRole = (typeof USER_ROLES)[number]
 
