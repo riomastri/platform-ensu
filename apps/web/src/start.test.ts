@@ -216,6 +216,20 @@ describe('HTTP method guard', () => {
     expect(res.response.status).toBe(200)
     expect(res.reachedTerminal).toBe(true)
     expect(res.capturedBody).toBe('payload=1')
+    expect(res.response.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+
+  it('passes POST /en through without redirect and sets Cache-Control: private, no-store', async () => {
+    const req = new Request('http://localhost:3000/en', {
+      method: 'POST',
+      body: 'payload=en',
+    })
+    const res = await runStartPipeline(req)
+    expect(res.response.status).toBe(200)
+    expect(res.reachedTerminal).toBe(true)
+    expect(res.capturedMethod).toBe('POST')
+    expect(res.capturedBody).toBe('payload=en')
+    expect(res.response.headers.get('Cache-Control')).toBe('private, no-store')
   })
 })
 
@@ -257,8 +271,8 @@ describe('exact root / cookie preference', () => {
 })
 
 describe('/en canonical redirects', () => {
-  it('redirects /en and /en/ 301 to / with ensu_locale=en cookie and private, no-store', async () => {
-    for (const path of ['/en', '/en/']) {
+  it('redirects /en, /en/, and /en// 301 to / with ensu_locale=en cookie and private, no-store', async () => {
+    for (const path of ['/en', '/en/', '/en//']) {
       const res = await runStartPipeline(
         new Request(`http://localhost:3000${path}?tag=surf&tag=culture`, {
           headers: { Cookie: 'ensu_locale=id' },
@@ -276,6 +290,24 @@ describe('/en canonical redirects', () => {
       )
     }
   })
+
+  it.each([
+    '/en//evil.com',
+    '/en///evil.com',
+    '/en/\\evil.com',
+    '//evil.com/',
+  ])(
+    'prevents protocol-relative open redirect on %s and redirects same-origin to /evil.com',
+    async (maliciousPath) => {
+      const res = await runStartPipeline(
+        new Request(`http://localhost:3000${maliciousPath}`),
+      )
+      expect(res.response.status).toBe(301)
+      const location = res.response.headers.get('Location')
+      expect(location).toBe('/evil.com')
+      expect(location?.startsWith('//')).toBe(false)
+    },
+  )
 
   it('adds Secure flag on HTTPS /en redirect', async () => {
     const res = await runStartPipeline(new Request('https://ensu.id/en'))
@@ -342,11 +374,24 @@ describe('legacy 301 redirects and trailing slashes', () => {
       )
     }
   })
+  it('strips repeated non-root trailing slashes in a single 301 hop', async () => {
+    const res = await runStartPipeline(
+      new Request(
+        'http://localhost:3000/experiences///?tag=surf&tag=culture',
+      ),
+    )
+    expect(res.response.status).toBe(301)
+    expect(res.response.headers.get('Location')).toBe(
+      '/experiences?tag=surf&tag=culture',
+    )
+  })
 })
 
 describe('Indonesian segment collision guard', () => {
   it.each([
     ['/id/experiences', '/id/pengalaman'],
+    ['/id/experiences/', '/id/pengalaman'],
+    ['/id/experiences///', '/id/pengalaman'],
     ['/id/experiences/mentawai/', '/id/pengalaman/mentawai'],
     ['/id/destinations/west-sumatra/', '/id/destinasi/west-sumatra'],
     ['/id/itineraries/sumatra-loop', '/id/itinerari/sumatra-loop'],

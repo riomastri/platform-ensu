@@ -20,11 +20,35 @@ function isReadOnlyMethod(method: string): boolean {
   return method === 'GET' || method === 'HEAD'
 }
 
-function stripNonRootTrailingSlash(pathname: string): string {
-  if (pathname.length > 1 && pathname.endsWith('/')) {
-    return pathname.slice(0, -1)
+function normalizeRedirectPathname(pathname: string): string {
+  if (!pathname) {
+    return '/'
   }
-  return pathname
+  let normalized = pathname.replace(/^[/\\]+/, '/')
+  if (normalized.length > 1) {
+    normalized = normalized.replace(/\/+$/, '')
+  }
+  return normalized || '/'
+}
+
+function sanitizeRedirectLocation(location: string): string {
+  if (location.startsWith('//') || location.startsWith('/\\')) {
+    return location.replace(/^[/\\]+/, '/')
+  }
+  return location
+}
+
+function redirect301(
+  location: string,
+  extraHeaders?: Record<string, string>,
+): Response {
+  return new Response(null, {
+    status: 301,
+    headers: {
+      Location: sanitizeRedirectLocation(location),
+      ...extraHeaders,
+    },
+  })
 }
 
 function buildEnLocaleCookie(url: URL): string {
@@ -67,73 +91,53 @@ export const canonicalAndLegacyRedirectMiddleware = createMiddleware().server(
     // Exact /en and /en/ redirect 301 to / and set ensu_locale=en so a stale
     // ensu_locale=id cookie does not bounce the next root request back to /id.
     if (url.pathname === '/en' || url.pathname === '/en/') {
-      return new Response(null, {
-        status: 301,
-        headers: {
-          Location: `/${url.search}`,
-          'Set-Cookie': buildEnLocaleCookie(url),
-          'Cache-Control': 'private, no-store',
-        },
+      return redirect301(`/${url.search}`, {
+        'Set-Cookie': buildEnLocaleCookie(url),
+        'Cache-Control': 'private, no-store',
       })
     }
 
-    // /en/* strips /en, strips any trailing slash, and resolves legacy targets
+    // /en/* strips /en, normalizes slashes, and resolves legacy targets
     // in a single 301 hop without setting the ensu_locale cookie.
     if (url.pathname.startsWith('/en/')) {
-      const strippedEn = stripNonRootTrailingSlash(url.pathname.slice(3))
-      const legacyFromEn = resolveLegacyRedirect(strippedEn, url.search)
-      if (legacyFromEn) {
-        return new Response(null, {
-          status: 301,
-          headers: {
-            Location: legacyFromEn,
-          },
+      const strippedEn = normalizeRedirectPathname(url.pathname.slice(3))
+
+      if (strippedEn === '/') {
+        return redirect301(`/${url.search}`, {
+          'Set-Cookie': buildEnLocaleCookie(url),
+          'Cache-Control': 'private, no-store',
         })
       }
 
-      const normalizedEnTarget = strippedEn.startsWith('/id/')
-        ? toPublicPathname(strippedEn)
-        : strippedEn
+      const legacyFromEn = resolveLegacyRedirect(strippedEn, url.search)
+      if (legacyFromEn) {
+        return redirect301(legacyFromEn)
+      }
 
-      return new Response(null, {
-        status: 301,
-        headers: {
-          Location: `${normalizedEnTarget}${url.search}`,
-        },
-      })
+      const normalizedEnTarget =
+        strippedEn === '/id' || strippedEn.startsWith('/id/')
+          ? toPublicPathname(strippedEn)
+          : strippedEn
+
+      return redirect301(`${normalizedEnTarget}${url.search}`)
     }
 
-    const strippedPath = stripNonRootTrailingSlash(url.pathname)
+    const strippedPath = normalizeRedirectPathname(url.pathname)
 
     const legacyTarget = resolveLegacyRedirect(strippedPath, url.search)
     if (legacyTarget) {
-      return new Response(null, {
-        status: 301,
-        headers: {
-          Location: legacyTarget,
-        },
-      })
+      return redirect301(legacyTarget)
     }
 
-    if (url.pathname === '/id/' || url.pathname.startsWith('/id/')) {
-      const canonicalIdPath = toPublicPathname(url.pathname)
+    if (strippedPath === '/id' || strippedPath.startsWith('/id/')) {
+      const canonicalIdPath = toPublicPathname(strippedPath)
       if (canonicalIdPath !== url.pathname) {
-        return new Response(null, {
-          status: 301,
-          headers: {
-            Location: `${canonicalIdPath}${url.search}`,
-          },
-        })
+        return redirect301(`${canonicalIdPath}${url.search}`)
       }
     }
 
     if (strippedPath !== url.pathname) {
-      return new Response(null, {
-        status: 301,
-        headers: {
-          Location: `${strippedPath}${url.search}`,
-        },
-      })
+      return redirect301(`${strippedPath}${url.search}`)
     }
 
     return next()
@@ -204,7 +208,7 @@ export const localeHeaderMiddleware = createMiddleware().server(
     })
 
     const publicPathname = toPublicPathname(url.pathname)
-    if (url.pathname === '/' || isNoIndexPath(publicPathname)) {
+    if (publicPathname === '/' || isNoIndexPath(publicPathname)) {
       return {
         ...result,
         response: withCacheControlHeader(result.response, 'private, no-store'),
