@@ -9,6 +9,9 @@ describe('sanitizeSameOriginRedirect', () => {
     expect(
       sanitizeSameOriginRedirect('/id/bookings/123?tab=details&tag=a&tag=b#top'),
     ).toBe('/id/bookings/123?tab=details&tag=a&tag=b#top')
+    expect(sanitizeSameOriginRedirect('/auth?next=%2Fbookings')).toBe(
+      '/auth?next=%2Fbookings',
+    )
   })
 
   it('rejects undefined, empty, and whitespace-only values', () => {
@@ -26,11 +29,26 @@ describe('sanitizeSameOriginRedirect', () => {
     expect(sanitizeSameOriginRedirect('/bookings\\..\\evil')).toBe('/')
   })
 
+  it('rejects encoded slashes, encoded backslashes, dot-segment normalization to //, and malformed encodings', () => {
+    expect(sanitizeSameOriginRedirect('/%5c%5cevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%5C%5Cevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%2f%2fevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%2F%2Fevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%2e%2e//evil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/.%2f/evil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%252f%252fevil.com')).not.toBe(
+      '//evil.com',
+    )
+    expect(sanitizeSameOriginRedirect('/%ZZ')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%E0%A4%A')).toBe('/')
+  })
+
   it('rejects ASCII control characters', () => {
     expect(sanitizeSameOriginRedirect('/bookings\u0000evil')).toBe('/')
     expect(sanitizeSameOriginRedirect('/bookings\r\nLocation: evil')).toBe('/')
     expect(sanitizeSameOriginRedirect('/\u0009/evil.com')).toBe('/')
     expect(sanitizeSameOriginRedirect('/bookings\u007f')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/bookings%00evil')).toBe('/')
   })
 
   it('rejects external URLs and non-relative inputs', () => {
@@ -44,5 +62,6 @@ describe('sanitizeSameOriginRedirect', () => {
 
   it('uses custom fallback when provided', () => {
     expect(sanitizeSameOriginRedirect('https://evil.com', '/id')).toBe('/id')
+    expect(sanitizeSameOriginRedirect('/%2F%2Fevil.com', '/auth')).toBe('/auth')
   })
 })
