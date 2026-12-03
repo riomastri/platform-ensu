@@ -9,9 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as SupplierRouteImport } from './routes/_supplier'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LocalePublicRouteImport } from './routes/$locale._public'
 import { Route as LocaleTravelerRouteImport } from './routes/$locale._traveler'
 import { Route as ApiConciergeRouteImport } from './routes/api/concierge'
@@ -35,17 +35,17 @@ import { Route as LocaleTravelerBookingsIdReviewRouteImport } from './routes/$lo
 import { Route as LocaleTravelerBookingsIdStatusRouteImport } from './routes/$locale._traveler.bookings.$id.status'
 import { Route as LocaleTravelerBookingsIdVoucherRouteImport } from './routes/$locale._traveler.bookings.$id.voucher'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupplierRoute = SupplierRouteImport.update({
   id: '/_supplier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocalePublicRoute = LocalePublicRouteImport.update({
@@ -172,7 +172,8 @@ const LocaleTravelerBookingsIdVoucherRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof SupplierRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$locale': typeof LocaleTravelerRouteWithChildren
   '/api/concierge': typeof ApiConciergeRoute
   '/$locale/auth': typeof LocalePublicAuthRoute
@@ -196,7 +197,8 @@ export interface FileRoutesByFullPath {
   '/$locale/bookings/$id/': typeof LocaleTravelerBookingsIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof SupplierRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$locale': typeof LocalePublicIndexRoute
   '/api/concierge': typeof ApiConciergeRoute
   '/$locale/auth': typeof LocalePublicAuthRoute
@@ -220,9 +222,9 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
   '/_supplier': typeof SupplierRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$locale/_public': typeof LocalePublicRouteWithChildren
   '/$locale/_traveler': typeof LocaleTravelerRouteWithChildren
   '/api/concierge': typeof ApiConciergeRoute
@@ -250,6 +252,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/sitemap.xml'
     | '/$locale'
     | '/api/concierge'
     | '/$locale/auth'
@@ -274,6 +277,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/sitemap.xml'
     | '/$locale'
     | '/api/concierge'
     | '/$locale/auth'
@@ -296,9 +300,9 @@ export interface FileRouteTypes {
     | '/$locale/bookings/$id'
   id:
     | '__root__'
-    | '/'
     | '/_admin'
     | '/_supplier'
+    | '/sitemap.xml'
     | '/$locale/_public'
     | '/$locale/_traveler'
     | '/api/concierge'
@@ -324,9 +328,9 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   SupplierRoute: typeof SupplierRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   LocalePublicRoute: typeof LocalePublicRouteWithChildren
   LocaleTravelerRoute: typeof LocaleTravelerRouteWithChildren
   ApiConciergeRoute: typeof ApiConciergeRoute
@@ -336,13 +340,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_admin': {
       id: '/_admin'
       path: ''
@@ -355,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof SupplierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/_public': {
@@ -587,9 +591,9 @@ const LocaleTravelerRouteWithChildren = LocaleTravelerRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   SupplierRoute: SupplierRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   LocalePublicRoute: LocalePublicRouteWithChildren,
   LocaleTravelerRoute: LocaleTravelerRouteWithChildren,
   ApiConciergeRoute: ApiConciergeRoute,

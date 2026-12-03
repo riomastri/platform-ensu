@@ -1,4 +1,5 @@
-import { formatIdr } from '@encounter/shared'
+import { formatIdr, normalizeLocale } from '@encounter/shared'
+import type { ActiveLocale } from '@encounter/shared'
 import {
   Badge,
   Button,
@@ -9,6 +10,7 @@ import {
 } from '@encounter/ui'
 import { createFileRoute } from '@tanstack/react-router'
 
+import { resolveLocalizedBookingExperienceTitle } from '#/routes/$locale._traveler.bookings.$id.status'
 import { getBookingDetailForTravelerFn } from '#/server/booking.functions'
 
 export const Route = createFileRoute('/$locale/_traveler/bookings/$id/voucher')(
@@ -21,6 +23,8 @@ export const Route = createFileRoute('/$locale/_traveler/bookings/$id/voucher')(
 )
 
 function WebVoucherScreen() {
+  const { locale } = Route.useParams()
+  const safeLocale: ActiveLocale = normalizeLocale(locale)
   const data = Route.useLoaderData()
 
   if (!data || !data.booking.webVoucherCode) {
@@ -51,7 +55,11 @@ function WebVoucherScreen() {
             </span>
           </div>
           <CardTitle className="mt-2 text-xl">
-            {experience?.titleEn ?? 'Encounter Sumatra Experience'}
+            {resolveLocalizedBookingExperienceTitle(
+              experience,
+              safeLocale,
+              'Encounter Sumatra Experience',
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">

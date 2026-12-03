@@ -1,28 +1,51 @@
-import type { Locale } from '@encounter/shared'
+import { normalizeLocale } from '@encounter/shared'
+import type { ActiveLocale } from '@encounter/shared'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { AuthPanel } from '#/components/AuthPanel'
+import { isNoIndexPath, toPublicPathname } from '#/lib/routing-i18n'
+import { sanitizeSameOriginRedirect } from '#/lib/safe-redirect'
 
 const authSearchSchema = z.object({
   redirect: z.string().optional(),
 })
 
+export function resolvePostAuthRedirect(
+  rawRedirect: string | undefined,
+  locale: ActiveLocale,
+): string | null {
+  if (rawRedirect === undefined) {
+    return null
+  }
+  const fallback = locale === 'id' ? '/id' : '/'
+  return sanitizeSameOriginRedirect(rawRedirect, fallback)
+}
+
 export const Route = createFileRoute('/$locale/_public/auth')({
   ssr: false,
   validateSearch: authSearchSchema,
+  head: ({ matches, match }) => {
+    const leafPathname = matches.at(-1)?.pathname ?? match.pathname
+    return isNoIndexPath(toPublicPathname(leafPathname))
+      ? {
+          meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+        }
+      : {}
+  },
   component: AuthScreen,
 })
 
 function AuthScreen() {
   const { locale } = Route.useParams()
-  const safeLocale: Locale = locale === 'id' ? 'id' : 'en'
+  const safeLocale: ActiveLocale = normalizeLocale(locale)
   const search = Route.useSearch()
   const navigate = useNavigate()
 
   const handleAuthenticated = async () => {
-    if (search.redirect && search.redirect.startsWith('/')) {
-      window.location.href = search.redirect
+    const safeRedirect = resolvePostAuthRedirect(search.redirect, safeLocale)
+    if (safeRedirect !== null) {
+      window.location.href = safeRedirect
       return
     }
     await navigate({

@@ -1,5 +1,5 @@
-import { formatIdr } from '@encounter/shared'
-import type { Locale } from '@encounter/shared'
+import { formatIdr, normalizeLocale } from '@encounter/shared'
+import type { ActiveLocale } from '@encounter/shared'
 import {
   Badge,
   Button,
@@ -12,6 +12,21 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { getBookingDetailForTravelerFn } from '#/server/booking.functions'
 
+export function resolveLocalizedBookingExperienceTitle(
+  experience: { titleEn?: string | null; titleId?: string | null } | null | undefined,
+  locale: ActiveLocale,
+  fallback: string,
+): string {
+  if (!experience) {
+    return fallback
+  }
+  const titleId = experience.titleId?.trim()
+  const titleEn = experience.titleEn?.trim()
+  const localized =
+    locale === 'id' ? titleId || titleEn : titleEn || titleId
+  return localized || fallback
+}
+
 export const Route = createFileRoute('/$locale/_traveler/bookings/$id/status')({
   loader: async ({ params }) => {
     return getBookingDetailForTravelerFn({ data: { bookingId: params.id } })
@@ -21,7 +36,7 @@ export const Route = createFileRoute('/$locale/_traveler/bookings/$id/status')({
 
 function BookingRequestStatusScreen() {
   const { locale } = Route.useParams()
-  const safeLocale: Locale = locale === 'id' ? 'id' : 'en'
+  const safeLocale: ActiveLocale = normalizeLocale(locale)
   const data = Route.useLoaderData()
 
   if (!data) {
@@ -42,7 +57,11 @@ function BookingRequestStatusScreen() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            {experience ? experience.titleEn : 'Sumatra Experience'}
+            {resolveLocalizedBookingExperienceTitle(
+              experience,
+              safeLocale,
+              'Sumatra Experience',
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
