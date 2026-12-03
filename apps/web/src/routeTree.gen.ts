@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as SupplierRouteImport } from './routes/_supplier'
 import { Route as LocalePublicRouteImport } from './routes/$locale._public'
@@ -35,11 +34,6 @@ import { Route as LocaleTravelerBookingsIdReviewRouteImport } from './routes/$lo
 import { Route as LocaleTravelerBookingsIdStatusRouteImport } from './routes/$locale._traveler.bookings.$id.status'
 import { Route as LocaleTravelerBookingsIdVoucherRouteImport } from './routes/$locale._traveler.bookings.$id.voucher'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
   getParentRoute: () => rootRouteImport,
@@ -172,7 +166,7 @@ const LocaleTravelerBookingsIdVoucherRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof SupplierRouteWithChildren
   '/$locale': typeof LocaleTravelerRouteWithChildren
   '/api/concierge': typeof ApiConciergeRoute
   '/$locale/auth': typeof LocalePublicAuthRoute
@@ -196,7 +190,7 @@ export interface FileRoutesByFullPath {
   '/$locale/bookings/$id/': typeof LocaleTravelerBookingsIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof SupplierRouteWithChildren
   '/$locale': typeof LocalePublicIndexRoute
   '/api/concierge': typeof ApiConciergeRoute
   '/$locale/auth': typeof LocalePublicAuthRoute
@@ -220,7 +214,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
   '/_supplier': typeof SupplierRouteWithChildren
   '/$locale/_public': typeof LocalePublicRouteWithChildren
@@ -296,7 +289,6 @@ export interface FileRouteTypes {
     | '/$locale/bookings/$id'
   id:
     | '__root__'
-    | '/'
     | '/_admin'
     | '/_supplier'
     | '/$locale/_public'
@@ -324,7 +316,6 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   SupplierRoute: typeof SupplierRouteWithChildren
   LocalePublicRoute: typeof LocalePublicRouteWithChildren
@@ -336,13 +327,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_admin': {
       id: '/_admin'
       path: ''
@@ -587,7 +571,6 @@ const LocaleTravelerRouteWithChildren = LocaleTravelerRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   SupplierRoute: SupplierRouteWithChildren,
   LocalePublicRoute: LocalePublicRouteWithChildren,

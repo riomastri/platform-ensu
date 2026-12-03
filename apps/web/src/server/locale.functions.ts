@@ -1,12 +1,8 @@
-import type { Locale } from '@encounter/shared'
-import { createServerFn } from '@tanstack/react-start'
-import { getRequest } from '@tanstack/react-start/server'
-
-import { negotiateLocale } from '#/lib/i18n'
+import { i18nConfig } from '@encounter/shared'
 
 export function readCookieValue(
   cookieHeader: string | null,
-  names: string[],
+  names: readonly string[] = [i18nConfig.cookieName],
 ): string | null {
   if (!cookieHeader) return null
   const cookies = new Map<string, string>()
@@ -30,15 +26,3 @@ export function readCookieValue(
   }
   return null
 }
-
-export const negotiateRequestLocaleFn = createServerFn({
-  method: 'GET',
-}).handler(async (): Promise<Locale> => {
-  const request = getRequest()
-  const cookieLocale = readCookieValue(request.headers.get('cookie'), [
-    'ensu_locale',
-    'locale',
-  ])
-  const acceptLanguage = request.headers.get('accept-language')
-  return negotiateLocale(acceptLanguage, cookieLocale)
-})
