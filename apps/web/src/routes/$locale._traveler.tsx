@@ -77,10 +77,13 @@ export function buildTravelerAuthReturnLocation(input: {
   }
   const publicPathname = toPublicPathname(input.pathname)
   const search = input.searchStr ?? ''
+  const targetHash = normalizeTravelerHash(input.hash)
   const liveHash =
-    typeof window !== 'undefined'
-      ? normalizeTravelerHash(window.location.hash || input.hash)
-      : normalizeTravelerHash(input.hash)
+    targetHash ||
+    (typeof window !== 'undefined' &&
+    window.location.pathname === publicPathname
+      ? normalizeTravelerHash(window.location.hash)
+      : '')
   return sanitizeSameOriginRedirect(
     `${publicPathname}${search}${liveHash}`,
     fallback,

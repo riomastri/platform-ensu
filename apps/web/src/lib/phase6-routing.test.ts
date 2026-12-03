@@ -136,7 +136,7 @@ describe('Phase 6 Auth & Traveler Routing', () => {
     })
   })
 
-  it('sanitizes unsafe traveler return locations via buildTravelerAuthReturnLocation', () => {
+  it('sanitizes unsafe traveler return locations and prevents stale window.location.hash leakage', () => {
     expect(
       buildTravelerAuthReturnLocation({
         pathname: '//evil.com',
@@ -144,6 +144,53 @@ describe('Phase 6 Auth & Traveler Routing', () => {
         fallback: '/id',
       }),
     ).toBe('/id')
+
+    try {
+      vi.stubGlobal('window', {
+        location: {
+          pathname: '/experiences/mentawai',
+          hash: '#reviews',
+        },
+      })
+
+      // Navigating to /en/bookings without hash must NOT leak #reviews from previous page
+      expect(
+        buildTravelerAuthReturnLocation({
+          pathname: '/en/bookings',
+          searchStr: '?tab=upcoming',
+          hash: '',
+          fallback: '/',
+        }),
+      ).toBe('/bookings?tab=upcoming')
+
+      // Target hash takes priority over stale window.location.hash
+      expect(
+        buildTravelerAuthReturnLocation({
+          pathname: '/en/bookings',
+          searchStr: '',
+          hash: 'summary',
+          fallback: '/',
+        }),
+      ).toBe('/bookings#summary')
+
+      // Same-pathname direct browser load preserves window.location.hash when target hash is empty
+      vi.stubGlobal('window', {
+        location: {
+          pathname: '/id/bookings/123',
+          hash: '#receipt',
+        },
+      })
+      expect(
+        buildTravelerAuthReturnLocation({
+          pathname: '/id/bookings/123',
+          searchStr: '?tab=a&tab=b',
+          hash: '',
+          fallback: '/id',
+        }),
+      ).toBe('/id/bookings/123?tab=a&tab=b#receipt')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('emits noindex, nofollow on traveler routes in both locales', () => {
@@ -235,6 +282,13 @@ describe('Phase 6 Auth & Traveler Routing', () => {
     expect(
       resolveLocalizedBookingExperienceTitle(
         { titleEn: 'Mentawai Surf Expedition', titleId: '' },
+        'id',
+        'Fallback',
+      ),
+    ).toBe('Mentawai Surf Expedition')
+    expect(
+      resolveLocalizedBookingExperienceTitle(
+        { titleEn: '  Mentawai Surf Expedition  ', titleId: '   ' },
         'id',
         'Fallback',
       ),

@@ -20,10 +20,10 @@ export function resolveLocalizedBookingExperienceTitle(
   if (!experience) {
     return fallback
   }
+  const titleId = experience.titleId?.trim()
+  const titleEn = experience.titleEn?.trim()
   const localized =
-    locale === 'id'
-      ? experience.titleId || experience.titleEn
-      : experience.titleEn || experience.titleId
+    locale === 'id' ? titleId || titleEn : titleEn || titleId
   return localized || fallback
 }
 

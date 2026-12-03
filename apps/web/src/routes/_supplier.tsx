@@ -7,6 +7,13 @@ import {
   getSupplierMembershipFn,
 } from '#/server/auth.functions'
 
+function normalizePortalHash(raw: string | undefined): string {
+  if (!raw || raw === '#') {
+    return ''
+  }
+  return raw.startsWith('#') ? raw : `#${raw}`
+}
+
 function buildPortalReturnLocation(location?: {
   pathname?: string
   searchStr?: string
@@ -17,11 +24,13 @@ function buildPortalReturnLocation(location?: {
   }
   const publicPathname = toPublicPathname(location.pathname)
   const search = location.searchStr ?? ''
-  const rawHash =
-    typeof window !== 'undefined'
-      ? window.location.hash || location.hash || ''
-      : location.hash || ''
-  const hash = !rawHash || rawHash === '#' ? '' : rawHash.startsWith('#') ? rawHash : `#${rawHash}`
+  const targetHash = normalizePortalHash(location.hash)
+  const hash =
+    targetHash ||
+    (typeof window !== 'undefined' &&
+    window.location.pathname === publicPathname
+      ? normalizePortalHash(window.location.hash)
+      : '')
   return sanitizeSameOriginRedirect(`${publicPathname}${search}${hash}`, '/')
 }
 
