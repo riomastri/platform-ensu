@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
+import { getRouter } from '#/router'
 import { resolveMatchedLocale } from '#/routes/__root'
 import {
   buildClientLocaleCookieString,
   buildPublicSeoHeadLinks,
   getPublicAppOriginFromMatches,
+  normalizeHash,
+  resolveLiveSwitcherHref,
 } from '#/routes/$locale._public'
 import { Route as DestinationsSlugRoute } from '#/routes/$locale._public.destinations.$slug'
 import { Route as ExperiencesSlugRoute } from '#/routes/$locale._public.experiences.$slug'
@@ -53,28 +56,112 @@ describe('Phase 5: $locale._public.tsx switcher cookie & alternate URLs', () => 
     )
   })
 
-  it('preserves path, slug, duplicate query keys, and hash via buildAlternateUrls', () => {
+  it('preserves path, slug, duplicate query keys, and hash via getRouter rewrite.input + buildAlternateUrls', () => {
+    const router = getRouter()
+    const rewriteInput = router.options.rewrite!.input!
+
+    const enInternalUrl = rewriteInput({
+      url: new URL(
+        'https://encountersumatra.com/experiences/mentawai?tag=surf&tag=culture#faq',
+      ),
+    }) as URL
+    expect(enInternalUrl.pathname).toBe('/en/experiences/mentawai')
+
     const enToId = buildAlternateUrls({
-      pathname: '/en/experiences/mentawai-surf',
+      pathname: enInternalUrl.pathname,
       locale: 'en',
-      search: '?tag=surf&tag=culture&adults=2',
-      hash: '#map',
+      search: enInternalUrl.search,
+      hash: enInternalUrl.hash,
     })
     expect(enToId.switchPathByLocale.id).toBe(
-      '/id/pengalaman/mentawai-surf?tag=surf&tag=culture&adults=2#map',
+      '/id/pengalaman/mentawai?tag=surf&tag=culture#faq',
     )
-    expect(enToId.canonicalPathByLocale.id).toBe('/id/pengalaman/mentawai-surf')
+    expect(enToId.canonicalPathByLocale.id).toBe('/id/pengalaman/mentawai')
+
+    const idInternalUrl = rewriteInput({
+      url: new URL(
+        'https://encountersumatra.com/id/pengalaman/mentawai?tag=surf&tag=culture#faq',
+      ),
+    }) as URL
+    expect(idInternalUrl.pathname).toBe('/id/experiences/mentawai')
 
     const idToEn = buildAlternateUrls({
-      pathname: '/id/experiences/mentawai-surf',
+      pathname: idInternalUrl.pathname,
       locale: 'id',
-      search: '?tag=surf&tag=culture&adults=2',
-      hash: '#map',
+      search: idInternalUrl.search,
+      hash: idInternalUrl.hash,
     })
     expect(idToEn.switchPathByLocale.en).toBe(
-      '/experiences/mentawai-surf?tag=surf&tag=culture&adults=2#map',
+      '/experiences/mentawai?tag=surf&tag=culture#faq',
     )
-    expect(idToEn.canonicalPathByLocale.en).toBe('/experiences/mentawai-surf')
+    expect(idToEn.canonicalPathByLocale.en).toBe('/experiences/mentawai')
+
+    const rootEn = rewriteInput({
+      url: new URL('https://encountersumatra.com/?tag=surf&tag=culture'),
+    }) as URL
+    expect(rootEn.pathname).toBe('/en')
+    expect(
+      buildAlternateUrls({
+        pathname: rootEn.pathname,
+        locale: 'en',
+        search: rootEn.search,
+      }).switchPathByLocale.id,
+    ).toBe('/id?tag=surf&tag=culture')
+
+    const rootId = rewriteInput({
+      url: new URL('https://encountersumatra.com/id?tag=surf&tag=culture'),
+    }) as URL
+    expect(rootId.pathname).toBe('/id')
+    expect(
+      buildAlternateUrls({
+        pathname: rootId.pathname,
+        locale: 'id',
+        search: rootId.search,
+      }).switchPathByLocale.en,
+    ).toBe('/?tag=surf&tag=culture')
+  })
+
+  it('normalizes hash values consistently', () => {
+    expect(normalizeHash('faq')).toBe('#faq')
+    expect(normalizeHash('#faq')).toBe('#faq')
+    expect(normalizeHash('#')).toBe('')
+    expect(normalizeHash('')).toBe('')
+    expect(normalizeHash(undefined)).toBe('')
+  })
+
+  it('clears stale hash or updates changed hash on click via resolveLiveSwitcherHref', () => {
+    expect(
+      resolveLiveSwitcherHref({
+        pathname: '/en/experiences/mentawai',
+        locale: 'en',
+        targetLocale: 'id',
+        search: '?tag=surf&tag=culture',
+        hydratedHash: '#faq',
+        liveWindowHash: '',
+      }),
+    ).toBe('/id/pengalaman/mentawai?tag=surf&tag=culture')
+
+    expect(
+      resolveLiveSwitcherHref({
+        pathname: '/id/experiences/mentawai',
+        locale: 'id',
+        targetLocale: 'en',
+        search: '?tag=surf&tag=culture',
+        hydratedHash: '#faq',
+        liveWindowHash: 'reviews',
+      }),
+    ).toBe('/experiences/mentawai?tag=surf&tag=culture#reviews')
+
+    expect(
+      resolveLiveSwitcherHref({
+        pathname: '/en/experiences/mentawai',
+        locale: 'en',
+        targetLocale: 'id',
+        search: '?tag=surf&tag=culture',
+        hydratedHash: '#faq',
+        liveWindowHash: '#faq',
+      }),
+    ).toBeNull()
   })
 })
 

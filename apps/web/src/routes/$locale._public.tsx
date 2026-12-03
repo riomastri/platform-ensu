@@ -31,6 +31,33 @@ export interface PublicSeoHeadLink {
   hrefLang?: ActiveLocale | 'x-default'
 }
 
+export function normalizeHash(raw: string | undefined): string {
+  if (!raw || raw === '#') {
+    return ''
+  }
+  return raw.startsWith('#') ? raw : `#${raw}`
+}
+
+export function resolveLiveSwitcherHref(input: {
+  pathname: string
+  locale: ActiveLocale
+  targetLocale: ActiveLocale
+  search: string
+  hydratedHash: string
+  liveWindowHash: string | undefined
+}): string | null {
+  const liveHash = normalizeHash(input.liveWindowHash)
+  if (liveHash === input.hydratedHash) {
+    return null
+  }
+  return buildAlternateUrls({
+    pathname: input.pathname,
+    locale: input.locale,
+    search: input.search,
+    hash: liveHash,
+  }).switchPathByLocale[input.targetLocale]
+}
+
 export function buildClientLocaleCookieString(
   locale: ActiveLocale,
   isHttps: boolean,
@@ -113,7 +140,12 @@ function PublicLayout() {
   )
 
   useEffect(() => {
-    setHydratedHash(location.hash || window.location.hash)
+    const syncHash = () => {
+      setHydratedHash(normalizeHash(window.location.hash || location.hash))
+    }
+    syncHash()
+    window.addEventListener('hashchange', syncHash)
+    return () => window.removeEventListener('hashchange', syncHash)
   }, [location.hash])
 
   const { switchPathByLocale } = buildAlternateUrls({
@@ -169,28 +201,29 @@ function PublicLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              to={switchTarget as never}
-              preload={false}
-              reloadDocument
+            <a
+              href={switchTarget}
               onClick={(e) => {
                 writeLocaleCookie(otherLocale)
-                const liveHash =
-                  typeof window !== 'undefined' ? window.location.hash : ''
-                if (liveHash && liveHash !== hydratedHash) {
-                  const liveTarget = buildAlternateUrls({
-                    pathname: location.pathname,
-                    locale: safeLocale,
-                    search: location.searchStr,
-                    hash: liveHash,
-                  }).switchPathByLocale[otherLocale]
-                  e.currentTarget.setAttribute('href', liveTarget)
+                const updatedHref = resolveLiveSwitcherHref({
+                  pathname: location.pathname,
+                  locale: safeLocale,
+                  targetLocale: otherLocale,
+                  search: location.searchStr,
+                  hydratedHash,
+                  liveWindowHash:
+                    typeof window !== 'undefined'
+                      ? window.location.hash
+                      : undefined,
+                })
+                if (updatedHref !== null) {
+                  e.currentTarget.setAttribute('href', updatedHref)
                 }
               }}
               className="rounded-md border px-2.5 py-1 text-xs font-medium uppercase hover:bg-muted"
             >
               {otherLocale}
-            </Link>
+            </a>
             <Link to="/$locale/auth" params={{ locale: safeLocale }}>
               <Button size="sm" variant="outline">
                 {t.nav.signIn}
