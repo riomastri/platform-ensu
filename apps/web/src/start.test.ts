@@ -1,6 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type * as DbModule from '@encounter/db'
+import {
+  experiences as experiencesTable,
+  itineraryProducts as itineraryProductsTable,
+  provinces as provincesTable,
+  regions as regionsTable,
+} from '@encounter/db'
 
 import { getRouter } from './router'
+import {
+  buildSitemapXml,
+  handleSitemapRequest,
+} from './routes/sitemap[.]xml'
 import {
   canonicalAndLegacyRedirectMiddleware,
   csrfServerFnMiddleware,
@@ -8,6 +20,79 @@ import {
   rootLocalePreferenceMiddleware,
   startInstance,
 } from './start'
+
+type FixtureRow = Record<string, unknown>
+
+const { mockDbFixtures, withTenantContextMock } = vi.hoisted(() => {
+  const fixtures = {
+    regions: [] as FixtureRow[],
+    provinces: [] as FixtureRow[],
+    experiences: [] as FixtureRow[],
+    itineraryProducts: [] as FixtureRow[],
+  }
+  const withTenantMock = vi.fn(
+    async (
+      _db: unknown,
+      _ctx: { actorRole: string },
+      fn: (tx: unknown) => Promise<unknown>,
+    ) => {
+      const tx = {
+        select: () => ({
+          from: (table: unknown) => {
+            if (table === regionsTable) {
+              return Promise.resolve(
+                fixtures.regions.map((r) => ({ slug: r.slug })),
+              )
+            }
+            if (table === provincesTable) {
+              return Promise.resolve(
+                fixtures.provinces.map((p) => ({ slug: p.slug })),
+              )
+            }
+            if (table === experiencesTable) {
+              return {
+                where: () =>
+                  Promise.resolve(
+                    fixtures.experiences
+                      .filter(
+                        (e) =>
+                          e.status === 'active' && e.isFrozenSafety === false,
+                      )
+                      .map((e) => ({ slug: e.slug })),
+                  ),
+              }
+            }
+            if (table === itineraryProductsTable) {
+              return {
+                where: () =>
+                  Promise.resolve(
+                    fixtures.itineraryProducts
+                      .filter((i) => i.isActive === true)
+                      .map((i) => ({ slug: i.slug })),
+                  ),
+              }
+            }
+            return Promise.resolve([])
+          },
+        }),
+      }
+      return fn(tx)
+    },
+  )
+  return {
+    mockDbFixtures: fixtures,
+    withTenantContextMock: withTenantMock,
+  }
+})
+
+vi.mock('@encounter/db', async (importOriginal) => {
+  const actual = await importOriginal<typeof DbModule>()
+  return {
+    ...actual,
+    db: {},
+    withTenantContext: withTenantContextMock,
+  }
+})
 
 type MiddlewareResult = {
   request: Request
@@ -526,5 +611,183 @@ describe('router.tsx rewrite.input and rewrite.output', () => {
       }) as URL
       expect(outRes.pathname).toBe(excluded)
     }
+  })
+})
+
+describe('Phase 7 /sitemap.xml server route and middleware integration', () => {
+  const originalAppUrl = process.env.APP_URL
+  const originalNodeEnv = process.env.NODE_ENV
+
+  afterEach(() => {
+    process.env.APP_URL = originalAppUrl
+    process.env.NODE_ENV = originalNodeEnv
+    withTenantContextMock.mockClear()
+    mockDbFixtures.regions = []
+    mockDbFixtures.provinces = []
+    mockDbFixtures.experiences = []
+    mockDbFixtures.itineraryProducts = []
+  })
+
+  it('passes /sitemap.xml through start middleware without locale redirect or Vary: Cookie even with ensu_locale=id', async () => {
+    const res = await runStartPipeline(
+      new Request('https://encountersumatra.com/sitemap.xml', {
+        method: 'GET',
+        headers: { cookie: 'ensu_locale=id' },
+      }),
+    )
+
+    expect(res.reachedTerminal).toBe(true)
+    expect(res.response.status).toBe(200)
+    expect(res.response.headers.get('location')).toBeNull()
+    expect(res.response.headers.get('vary')).toBeNull()
+  })
+
+  it('emits valid UTF-8 XML with validated APP_URL, static listings, published entities, region precedence, and reciprocal hreflang', async () => {
+    process.env.APP_URL = 'https://encountersumatra.com'
+    process.env.NODE_ENV = 'production'
+
+    mockDbFixtures.regions = [{ slug: 'west-sumatra' }, { slug: 'mentawai' }]
+    mockDbFixtures.provinces = [
+      { slug: 'west-sumatra' },
+      { slug: 'aceh' },
+    ]
+    mockDbFixtures.experiences = [
+      { slug: 'mentawai-surf', status: 'active', isFrozenSafety: false },
+      { slug: 'paused-exp', status: 'paused', isFrozenSafety: false },
+      { slug: 'pending-exp', status: 'pending_review', isFrozenSafety: false },
+      { slug: 'frozen-exp', status: 'active', isFrozenSafety: true },
+    ]
+    mockDbFixtures.itineraryProducts = [
+      { slug: 'west-sumatra-7d', isActive: true },
+      { slug: 'inactive-itin', isActive: false },
+    ]
+
+    const getRes = await handleSitemapRequest('GET')
+    expect(getRes.status).toBe(200)
+    expect(getRes.headers.get('content-type')).toBe(
+      'application/xml; charset=utf-8',
+    )
+    expect(getRes.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=300',
+    )
+    expect(getRes.headers.get('vary')).toBeNull()
+    expect(withTenantContextMock).toHaveBeenCalledWith(
+      expect.anything(),
+      { actorRole: 'anonymous' },
+      expect.any(Function),
+    )
+
+    const xml = await getRes.text()
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true)
+    expect(xml).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
+
+    const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(
+      (m) => m[1],
+    )
+
+    // Expected static & published entity URLs
+    const expectedLocs = [
+      'https://encountersumatra.com/',
+      'https://encountersumatra.com/id',
+      'https://encountersumatra.com/experiences',
+      'https://encountersumatra.com/id/pengalaman',
+      'https://encountersumatra.com/experiences/mentawai-surf',
+      'https://encountersumatra.com/id/pengalaman/mentawai-surf',
+      'https://encountersumatra.com/destinations/west-sumatra',
+      'https://encountersumatra.com/id/destinasi/west-sumatra',
+      'https://encountersumatra.com/destinations/mentawai',
+      'https://encountersumatra.com/id/destinasi/mentawai',
+      'https://encountersumatra.com/destinations/aceh',
+      'https://encountersumatra.com/id/destinasi/aceh',
+      'https://encountersumatra.com/itineraries/west-sumatra-7d',
+      'https://encountersumatra.com/id/itinerari/west-sumatra-7d',
+    ]
+
+    expect(locs).toEqual(expectedLocs)
+    // Region-vs-province collision deduplicated
+    expect(
+      locs.filter(
+        (loc) =>
+          loc === 'https://encountersumatra.com/destinations/west-sumatra',
+      ),
+    ).toHaveLength(1)
+
+    // Non-existent listing routes, unpublished entities, and inactive locales must NEVER appear
+    for (const forbidden of [
+      '<loc>https://encountersumatra.com/destinations</loc>',
+      '<loc>https://encountersumatra.com/id/destinasi</loc>',
+      '<loc>https://encountersumatra.com/itineraries</loc>',
+      '<loc>https://encountersumatra.com/id/itinerari</loc>',
+      'paused-exp',
+      'pending-exp',
+      'frozen-exp',
+      'inactive-itin',
+      'unresolvable-slug',
+      '/fr/',
+      '/es/',
+      '/de/',
+      '/en/',
+    ]) {
+      expect(xml).not.toContain(forbidden)
+    }
+
+    // Every <url> block has reciprocal en, id, and x-default -> en
+    const urlBlocks = xml.match(/<url>[\s\S]*?<\/url>/g) ?? []
+    expect(urlBlocks).toHaveLength(expectedLocs.length)
+    for (const block of urlBlocks) {
+      expect(block).toContain('hreflang="en"')
+      expect(block).toContain('hreflang="id"')
+      expect(block).toContain('hreflang="x-default"')
+    }
+
+    const headRes = await handleSitemapRequest('HEAD')
+    expect(headRes.status).toBe(200)
+    expect(headRes.headers.get('content-type')).toBe(
+      'application/xml; charset=utf-8',
+    )
+    expect(await headRes.text()).toBe('')
+  })
+
+  it('escapes XML special characters, deduplicates entries, and omits excluded/noindex paths', () => {
+    const xml = buildSitemapXml('https://encountersumatra.com', [
+      {
+        enInternalPath: '/en/experiences/surf&dive',
+        idInternalPath: '/id/experiences/surf&dive',
+      },
+      {
+        enInternalPath: '/en/experiences/surf&dive',
+        idInternalPath: '/id/experiences/surf&dive',
+      },
+      {
+        enInternalPath: '/en/auth',
+        idInternalPath: '/id/auth',
+      },
+      {
+        enInternalPath: '/en/bookings',
+        idInternalPath: '/id/bookings',
+      },
+      {
+        enInternalPath: '/admin/catalog',
+        idInternalPath: '/admin/catalog',
+      },
+      {
+        enInternalPath: '/supplier/orders',
+        idInternalPath: '/supplier/orders',
+      },
+    ])
+
+    expect(xml).toContain(
+      '<loc>https://encountersumatra.com/experiences/surf&amp;dive</loc>',
+    )
+    expect(
+      xml.match(
+        /<loc>https:\/\/encountersumatra\.com\/experiences\/surf&amp;dive<\/loc>/g,
+      ),
+    ).toHaveLength(1)
+    expect(xml).not.toContain('/auth')
+    expect(xml).not.toContain('/bookings')
+    expect(xml).not.toContain('/admin')
+    expect(xml).not.toContain('/supplier')
   })
 })
