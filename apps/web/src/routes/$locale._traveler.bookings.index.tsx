@@ -1,5 +1,5 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
 import {
   Badge,
   Button,
@@ -96,7 +96,10 @@ function MyBookingsScreen() {
               <CardContent className="flex items-center justify-between text-sm">
                 <span>Status: {ord.orderStatus}</span>
                 {ord.orderStatus === 'PDF_READY' ? (
-                  <Button size="sm" onClick={() => void handleDownloadPdf(ord.id)}>
+                  <Button
+                    size="sm"
+                    onClick={() => void handleDownloadPdf(ord.id)}
+                  >
                     Download Signed PDF
                   </Button>
                 ) : null}

@@ -13,8 +13,7 @@ test.describe('CUJ-4: Completion, Dispute Hold, & Anti-Double-Review', () => {
   }) => {
     const travelerEmail =
       process.env.E2E_TRAVELER_EMAIL ?? 'traveler@encountersumatra.test'
-    const travelerPassword =
-      process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
+    const travelerPassword = process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
 
     await signInViaUi(page, {
       email: travelerEmail,

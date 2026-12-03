@@ -53,7 +53,8 @@ function AdminOperationsScreen() {
         <Alert variant="destructive">
           <AlertDescription>
             RED ALERT: {data.splitFallbackPayments.length} DOKU payment(s) fell
-            back to platform default account (<code>FALLBACK_DEFAULT_ACCOUNT</code>
+            back to platform default account (
+            <code>FALLBACK_DEFAULT_ACCOUNT</code>
             ). Manual supplier payout reconciliation required!
           </AlertDescription>
         </Alert>
@@ -68,7 +69,8 @@ function AdminOperationsScreen() {
             Wise Review ({data.manualReviewPayments.length})
           </TabsTrigger>
           <TabsTrigger value="disputes">
-            Disputes & Refunds ({data.openDisputes.length + data.pendingRefunds.length})
+            Disputes & Refunds (
+            {data.openDisputes.length + data.pendingRefunds.length})
           </TabsTrigger>
           <TabsTrigger value="ai">
             AI Escalations & Quota ({data.openEscalations.length})
@@ -124,10 +126,14 @@ function AdminOperationsScreen() {
             <Card key={r.id}>
               <CardContent className="flex items-center justify-between py-4 text-sm">
                 <span>
-                  Refund {r.reasonType} — {formatIdr(r.refundAmountIdr)} ({r.status})
+                  Refund {r.reasonType} — {formatIdr(r.refundAmountIdr)} (
+                  {r.status})
                 </span>
                 {r.status !== 'EXECUTED' && data.actorRole === 'admin' ? (
-                  <Button size="sm" onClick={() => void handleExecuteRefund(r.id)}>
+                  <Button
+                    size="sm"
+                    onClick={() => void handleExecuteRefund(r.id)}
+                  >
                     Approve & Execute Refund
                   </Button>
                 ) : null}

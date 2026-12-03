@@ -11,6 +11,41 @@ export interface DokuConfig {
   platformAccountId?: string
 }
 
+export class DokuCheckoutApiError extends Error {
+  readonly status: number
+  readonly responseBody: string
+  readonly errorCode?: string
+  readonly isDuplicateInvoice: boolean
+  readonly recoveredCheckoutUrl?: string
+
+  constructor(input: {
+    status: number
+    responseBody: string
+    errorCode?: string
+    isDuplicateInvoice?: boolean
+    recoveredCheckoutUrl?: string
+    message?: string
+  }) {
+    super(
+      input.message ??
+        `DOKU checkout failed (${input.status}): ${input.responseBody}`,
+    )
+    this.name = 'DokuCheckoutApiError'
+    this.status = input.status
+    this.responseBody = input.responseBody
+    this.errorCode = input.errorCode
+    this.isDuplicateInvoice = Boolean(input.isDuplicateInvoice)
+    this.recoveredCheckoutUrl = input.recoveredCheckoutUrl
+  }
+}
+
+export class DokuConfigurationError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'DokuConfigurationError'
+  }
+}
+
 export function getDokuConfigFromEnv(): DokuConfig {
   return {
     clientId: process.env.DOKU_CLIENT_ID ?? '',
@@ -52,7 +87,9 @@ export async function createDokuHostedCheckout(
   config: DokuConfig = getDokuConfigFromEnv(),
 ): Promise<CreateHostedCheckoutResult> {
   if (!config.clientId || !config.secretKey) {
-    throw new Error('DOKU_CLIENT_ID and DOKU_SECRET_KEY must be configured.')
+    throw new DokuConfigurationError(
+      'DOKU_CLIENT_ID and DOKU_SECRET_KEY must be configured.',
+    )
   }
 
   const requestTarget = '/checkout/v1/payment'
@@ -124,18 +161,72 @@ export async function createDokuHostedCheckout(
 
   if (!response.ok) {
     const errText = await response.text()
-    throw new Error(`DOKU checkout failed (${response.status}): ${errText}`)
+    let errorCode: string | undefined
+    let recoveredCheckoutUrl: string | undefined
+    let parsedText = errText
+    try {
+      const parsed = JSON.parse(errText) as {
+        error?: { code?: unknown; message?: unknown }
+        message?: unknown
+        response?: { payment?: { url?: unknown } }
+      }
+      if (typeof parsed.error?.code === 'string') {
+        errorCode = parsed.error.code
+      }
+      if (typeof parsed.response?.payment?.url === 'string') {
+        recoveredCheckoutUrl = parsed.response.payment.url.trim() || undefined
+      }
+      parsedText = [
+        errorCode ?? '',
+        typeof parsed.error?.message === 'string' ? parsed.error.message : '',
+        typeof parsed.message === 'string' ? parsed.message : '',
+        errText,
+      ].join(' ')
+    } catch {
+      // non-JSON error body
+    }
+
+    const isDuplicateInvoice =
+      response.status === 409 ||
+      /duplicate|already.?exist|invoice.*(used|exist)|invoice_number.*exist/i.test(
+        parsedText,
+      )
+
+    throw new DokuCheckoutApiError({
+      status: response.status,
+      responseBody: errText,
+      errorCode,
+      isDuplicateInvoice,
+      recoveredCheckoutUrl,
+    })
   }
 
   const data = (await response.json()) as {
-    response?: { payment?: { url?: string; token_id?: string } }
+    response?: {
+      payment?: { url?: string; token_id?: string; expired_date?: string }
+    }
   }
-  const checkoutUrl = data.response?.payment?.url ?? ''
-  const gatewayReference = data.response?.payment?.token_id ?? input.orderId
+  const checkoutUrl = data.response?.payment?.url?.trim() ?? ''
+  if (!checkoutUrl) {
+    throw new Error('DOKU checkout response missing payment URL.')
+  }
+  const checkoutToken = data.response?.payment?.token_id
+  let checkoutExpiresAt: Date | undefined
+  if (typeof data.response?.payment?.expired_date === 'string') {
+    const parsedExpiry = new Date(data.response.payment.expired_date)
+    if (!Number.isNaN(parsedExpiry.getTime())) {
+      checkoutExpiresAt = parsedExpiry
+    }
+  }
+  // Gunakan input.orderId (order.invoice_number) sebagai gatewayReference yang stabil,
+  // karena webhook DOKU dan endpoint status order menggunakan invoice_number, bukan token_id sesi checkout.
+  const gatewayReference = input.orderId
 
   return {
     checkoutUrl,
     gatewayReference,
+    ...(checkoutToken ? { checkoutToken } : {}),
+    ...(checkoutExpiresAt ? { checkoutExpiresAt } : {}),
     splitModeApplied,
   }
 }

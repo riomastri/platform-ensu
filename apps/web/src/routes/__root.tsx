@@ -15,7 +15,7 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Encounter Sumatra — Curated Sumatra & Mentawai Experiences',
+        title: 'Encounter Sumatra | Curated Sumatra & Mentawai Experiences',
       },
     ],
     links: [

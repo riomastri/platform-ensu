@@ -1,7 +1,7 @@
-import {  notificationsOutbox, user, withTenantContext } from '@encounter/db'
+import { notificationsOutbox, user, withTenantContext } from '@encounter/db'
 import { dispatchNotificationWithEmailFallback } from '@encounter/integrations/notifications'
 import { eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export interface NotifyDispatchPayload {
   outboxId: string
@@ -11,29 +11,37 @@ export async function handleNotifyDispatchJob(
   db: DbClient,
   payload: NotifyDispatchPayload,
 ): Promise<void> {
-  const record = await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
-    const outboxRows = await tx
-      .select()
-      .from(notificationsOutbox)
-      .where(eq(notificationsOutbox.id, payload.outboxId))
-      .limit(1)
-    const outbox = outboxRows.at(0)
-    if (!outbox || outbox.status === 'SENT' || outbox.status === 'FALLBACK_EMAIL') {
-      return null
-    }
-
-    let recipientEmail: string | undefined
-    if (outbox.recipientUserId) {
-      const recipientRows = await tx
-        .select({ email: user.email })
-        .from(user)
-        .where(eq(user.id, outbox.recipientUserId))
+  const record = await withTenantContext(
+    db,
+    { actorRole: 'worker' },
+    async (tx) => {
+      const outboxRows = await tx
+        .select()
+        .from(notificationsOutbox)
+        .where(eq(notificationsOutbox.id, payload.outboxId))
         .limit(1)
-      recipientEmail = recipientRows.at(0)?.email
-    }
+      const outbox = outboxRows.at(0)
+      if (
+        !outbox ||
+        outbox.status === 'SENT' ||
+        outbox.status === 'FALLBACK_EMAIL'
+      ) {
+        return null
+      }
 
-    return { outbox, recipientEmail }
-  })
+      let recipientEmail: string | undefined
+      if (outbox.recipientUserId) {
+        const recipientRows = await tx
+          .select({ email: user.email })
+          .from(user)
+          .where(eq(user.id, outbox.recipientUserId))
+          .limit(1)
+        recipientEmail = recipientRows.at(0)?.email
+      }
+
+      return { outbox, recipientEmail }
+    },
+  )
 
   if (!record) return
 

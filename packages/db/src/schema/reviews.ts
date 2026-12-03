@@ -33,5 +33,7 @@ export const reviews = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [check('reviews_rating_check', sql`${table.rating} BETWEEN 1 AND 5`)],
+  (table) => [
+    check('reviews_rating_check', sql`${table.rating} BETWEEN 1 AND 5`),
+  ],
 )

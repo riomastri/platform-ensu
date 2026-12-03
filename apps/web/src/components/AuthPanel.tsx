@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 
 import { AlertCircle, Info, Loader2 } from 'lucide-react'
 
@@ -42,7 +42,7 @@ export function AuthPanel({
     setFormError(null)
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFormError(null)
 

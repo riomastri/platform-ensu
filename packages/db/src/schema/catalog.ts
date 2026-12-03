@@ -45,9 +45,7 @@ export const experiences = pgTable(
     summaryId: text('summary_id').notNull(),
     summaryEn: text('summary_en').notNull(),
     operatorTier: operatorTierEnum('operator_tier').notNull(),
-    baseCurrency: char('base_currency', { length: 3 })
-      .default('IDR')
-      .notNull(),
+    baseCurrency: char('base_currency', { length: 3 }).default('IDR').notNull(),
     basePriceIdr: bigint('base_price_idr', { mode: 'number' }).notNull(),
     inventoryMode: inventoryModeEnum('inventory_mode').notNull(),
     capacityBasis: capacityBasisEnum('capacity_basis').notNull(),

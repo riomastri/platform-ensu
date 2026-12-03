@@ -14,8 +14,7 @@ test.describe('CUJ-2: 1P High-Value (>Rp15jt) Wise Bank Transfer & Admin Reconci
   }) => {
     const travelerEmail =
       process.env.E2E_TRAVELER_EMAIL ?? 'traveler@encountersumatra.test'
-    const travelerPassword =
-      process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
+    const travelerPassword = process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
     const adminEmail =
       process.env.E2E_ADMIN_EMAIL ?? 'admin@encountersumatra.test'
     const adminPassword = process.env.E2E_ADMIN_PASSWORD ?? 'Password123!'
@@ -36,7 +35,9 @@ test.describe('CUJ-2: 1P High-Value (>Rp15jt) Wise Bank Transfer & Admin Reconci
     await expect(
       adminPage.getByRole('heading', { name: /Admin & CS Operations/i }),
     ).toBeVisible()
-    await expect(adminPage.getByRole('tab', { name: /Wise Review/i })).toBeVisible()
+    await expect(
+      adminPage.getByRole('tab', { name: /Wise Review/i }),
+    ).toBeVisible()
     await adminCtx.close()
   })
 })

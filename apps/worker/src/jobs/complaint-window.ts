@@ -1,14 +1,13 @@
 import {
-  
   bookingStatusAuditLogs,
   bookings,
   disputes,
   payments,
-  withTenantContext
+  withTenantContext,
 } from '@encounter/db'
 import { releaseDokuHoldOrSettlement } from '@encounter/integrations/doku'
 import { and, eq, inArray } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export interface ComplaintWindowElapsedPayload {
   bookingId: string
@@ -83,7 +82,10 @@ export async function handleComplaintWindowElapsedJob(
 
   if (!releaseTarget) return
 
-  if (releaseTarget.payment?.provider === 'doku' && releaseTarget.payment.gatewayReference) {
+  if (
+    releaseTarget.payment?.provider === 'doku' &&
+    releaseTarget.payment.gatewayReference
+  ) {
     await releaseDokuHoldOrSettlement({
       gatewayReference: releaseTarget.payment.gatewayReference,
       orderId: releaseTarget.booking.id,

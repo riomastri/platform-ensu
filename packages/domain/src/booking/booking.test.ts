@@ -121,7 +121,8 @@ describe('booking domain (T1, opaque token, completion guard)', () => {
         actorRole: 'cs',
         isEarlyEmergencyOverride: true,
         evidenceReference: 'cs-ticket-991',
-        overrideReason: 'Traveler requested early disembarkation at Padang harbor.',
+        overrideReason:
+          'Traveler requested early disembarkation at Padang harbor.',
       }).allowed,
     ).toBe(true)
 
@@ -153,7 +154,9 @@ describe('booking domain (T1, opaque token, completion guard)', () => {
   })
 
   it('allows review submission only for EXPERIENCE_COMPLETED/CLOSED and REVIEW_ELIGIBLE', () => {
-    expect(canSubmitReview('EXPERIENCE_COMPLETED', 'REVIEW_ELIGIBLE')).toBe(true)
+    expect(canSubmitReview('EXPERIENCE_COMPLETED', 'REVIEW_ELIGIBLE')).toBe(
+      true,
+    )
     expect(canSubmitReview('CLOSED', 'REVIEW_ELIGIBLE')).toBe(true)
     expect(canSubmitReview('CLOSED', 'REVIEW_SUBMITTED')).toBe(false)
     expect(canSubmitReview('BOOKING_CONFIRMED', 'REVIEW_ELIGIBLE')).toBe(false)

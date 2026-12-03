@@ -16,8 +16,7 @@ test.describe('CUJ-6: Ready-Made Itinerary PDF Purchase, Credit Redemption, & An
 
     const travelerEmail =
       process.env.E2E_TRAVELER_EMAIL ?? 'traveler@encountersumatra.test'
-    const travelerPassword =
-      process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
+    const travelerPassword = process.env.E2E_TRAVELER_PASSWORD ?? 'Password123!'
 
     await signInViaUi(page, {
       email: travelerEmail,

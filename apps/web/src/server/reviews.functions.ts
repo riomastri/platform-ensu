@@ -25,7 +25,10 @@ export const submitExperienceReviewFn = createServerFn({ method: 'POST' })
           .select()
           .from(bookings)
           .where(
-            and(eq(bookings.id, data.bookingId), eq(bookings.userId, actor.userId)),
+            and(
+              eq(bookings.id, data.bookingId),
+              eq(bookings.userId, actor.userId),
+            ),
           )
           .for('update')
           .limit(1)

@@ -5,6 +5,7 @@ import {
   rankHybridRagChunks,
   scrubJsonValue,
   scrubPiiText,
+  searchDestinationsDef,
   validateItinerary,
 } from './index'
 
@@ -85,6 +86,32 @@ describe('ai-guardrails domain (PII Scrubber, validate_itinerary, 13 Tools, Hybr
     expect(createBookingRequestDef.needsApproval).toBe(true)
   })
 
+  it('exposes only geographic metadata in search_destinations outputSchema without isBookable', () => {
+    const itemShape = searchDestinationsDef.outputSchema.element.shape
+    expect(Object.keys(itemShape).sort()).toEqual(['id', 'name', 'slug', 'wave'])
+    expect('isBookable' in itemShape).toBe(false)
+
+    const parsed = searchDestinationsDef.outputSchema.parse([
+      {
+        id: 'reg-mentawai',
+        slug: 'mentawai',
+        name: 'Kepulauan Mentawai',
+        wave: 1,
+        isBookable: true,
+      },
+    ])
+
+    expect(parsed).toEqual([
+      {
+        id: 'reg-mentawai',
+        slug: 'mentawai',
+        name: 'Kepulauan Mentawai',
+        wave: 1,
+      },
+    ])
+    expect('isBookable' in (parsed[0] ?? {})).toBe(false)
+  })
+
   it('ranks Hybrid RAG candidates with 0.65 cosine + 0.35 RRF', () => {
     const ranked = rankHybridRagChunks([
       {
@@ -108,5 +135,140 @@ describe('ai-guardrails domain (PII Scrubber, validate_itinerary, 13 Tools, Hybr
     ])
     expect(ranked[0]?.id).toBe('2')
     expect(ranked[0]?.hybridScore).toBeGreaterThan(ranked[1]?.hybridScore ?? 0)
+  })
+
+  it('scrubs PII split across streaming SSE text chunks', async () => {
+    const { scrubAiStream } = await import('./index')
+    async function* mockChunks() {
+      yield {
+        type: 'TEXT_MESSAGE_START',
+        messageId: 'm1',
+        role: 'assistant',
+        timestamp: 1,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId: 'm1',
+        delta: 'Hubungi ',
+        timestamp: 2,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId: 'm1',
+        delta: '0812',
+        timestamp: 3,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId: 'm1',
+        delta: '3456',
+        timestamp: 4,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId: 'm1',
+        delta: '7890 atau user@',
+        timestamp: 5,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId: 'm1',
+        delta: 'example.com sekarang.',
+        timestamp: 6,
+      }
+      yield { type: 'TEXT_MESSAGE_END', messageId: 'm1', timestamp: 7 }
+    }
+
+    const out: Array<{ type: string; delta?: string }> = []
+    for await (const chunk of scrubAiStream(mockChunks())) {
+      out.push(chunk)
+    }
+
+    const fullText = out
+      .filter((c) => c.type === 'TEXT_MESSAGE_CONTENT')
+      .map((c) => c.delta ?? '')
+      .join('')
+    expect(fullText).toContain('[REDACTED_PHONE]')
+    expect(fullText).toContain('[REDACTED_EMAIL]')
+    expect(fullText).not.toContain('081234567890')
+    expect(fullText).not.toContain('user@example.com')
+  })
+
+  it('scrubs 16-digit NIK split across SSE chunks and preserves/scrubs non-text SSE events', async () => {
+    const { scrubAiStream } = await import('./index')
+    async function* mockMixedChunks() {
+      yield { type: 'RUN_STARTED', threadId: 't1', runId: 'r1', timestamp: 1 }
+      yield {
+        type: 'TOOL_CALL_START',
+        toolCallId: 'tc1',
+        toolCallName: 'lookup_booking',
+        timestamp: 2,
+      }
+      yield {
+        type: 'TOOL_CALL_RESULT',
+        toolCallId: 'tc1',
+        content: '{"nik":"1371012345678902","phone":"+628111222333"}',
+        timestamp: 3,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_START',
+        messageId: 'm2',
+        role: 'assistant',
+        timestamp: 4,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId: 'm2',
+        delta: 'NIK Anda adalah 13710123',
+        timestamp: 5,
+      }
+      yield {
+        type: 'TEXT_MESSAGE_CONTENT',
+        messageId: 'm2',
+        delta: '45678901 telah dicatat.',
+        timestamp: 6,
+      }
+      yield { type: 'TEXT_MESSAGE_END', messageId: 'm2', timestamp: 7 }
+      yield {
+        type: 'RUN_ERROR',
+        message: 'Gagal memverifikasi email admin@example.com',
+        timestamp: 8,
+      }
+    }
+
+    const out: Array<Record<string, unknown> & { type: string }> = []
+    for await (const chunk of scrubAiStream(mockMixedChunks())) {
+      out.push(chunk)
+    }
+
+    expect(out.find((c) => c.type === 'RUN_STARTED')).toEqual({
+      type: 'RUN_STARTED',
+      threadId: 't1',
+      runId: 'r1',
+      timestamp: 1,
+    })
+    expect(out.find((c) => c.type === 'TOOL_CALL_START')).toEqual({
+      type: 'TOOL_CALL_START',
+      toolCallId: 'tc1',
+      toolCallName: 'lookup_booking',
+      timestamp: 2,
+    })
+
+    const toolResult = out.find((c) => c.type === 'TOOL_CALL_RESULT')
+    expect(toolResult?.content).toContain('[REDACTED_NIK]')
+    expect(toolResult?.content).toContain('[REDACTED_PHONE]')
+    expect(toolResult?.content).not.toContain('1371012345678902')
+    expect(toolResult?.content).not.toContain('+628111222333')
+
+    const runError = out.find((c) => c.type === 'RUN_ERROR')
+    expect(runError?.message).toContain('[REDACTED_EMAIL]')
+    expect(runError?.message).not.toContain('admin@example.com')
+
+    const fullText = out
+      .filter((c) => c.type === 'TEXT_MESSAGE_CONTENT')
+      .map((c) => (typeof c.delta === 'string' ? c.delta : ''))
+      .join('')
+    expect(fullText).toContain('[REDACTED_NIK]')
+    expect(fullText).not.toContain('1371012345678901')
   })
 })

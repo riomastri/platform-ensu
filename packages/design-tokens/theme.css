@@ -8,8 +8,12 @@
 
 :root {
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans Variable', 'Inter Variable', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter Variable', 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-sans:
+    'Plus Jakarta Sans Variable', 'Inter Variable', system-ui, -apple-system,
+    sans-serif;
+  --font-body:
+    'Inter Variable', 'Plus Jakarta Sans Variable', system-ui, -apple-system,
+    sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Fluid Type Scale (320px -> 1440px) */

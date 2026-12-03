@@ -1,6 +1,6 @@
-import { eq } from 'drizzle-orm'
-import { rateLimitBuckets  } from '@encounter/db'
-import type {DbClient} from '@encounter/db';
+import { sql } from 'drizzle-orm'
+import { rateLimitBuckets } from '@encounter/db'
+import type { DbClient } from '@encounter/db'
 
 export type DrizzleTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]
 
@@ -131,42 +131,93 @@ export async function consumePgRateLimitTx(
   policy: RateLimitPolicy,
   now: Date = new Date(),
 ): Promise<RateLimitDecision> {
-  const existingRows = await tx
-    .select()
-    .from(rateLimitBuckets)
-    .where(eq(rateLimitBuckets.bucketKey, bucketKey))
-    .for('update')
-  const existing = existingRows.at(0)
+  const windowCutoff = new Date(now.getTime() - policy.windowMs)
+  const blockUntilValue =
+    policy.blockDurationMs !== undefined
+      ? new Date(now.getTime() + policy.blockDurationMs)
+      : null
 
-  const decision = evaluateRateLimitBucket(
-    existing
-      ? {
-          windowStartedAt: existing.windowStartedAt,
-          requestCount: existing.requestCount,
-          blockedUntil: existing.blockedUntil,
-        }
-      : null,
-    now,
-    policy,
-  )
-
-  if (!existing) {
-    await tx.insert(rateLimitBuckets).values({
+  // Atomic upsert prevents first-request PK races and concurrent counter drift
+  const rows = await tx
+    .insert(rateLimitBuckets)
+    .values({
       bucketKey,
-      windowStartedAt: decision.nextState.windowStartedAt,
-      requestCount: decision.nextState.requestCount,
-      blockedUntil: decision.nextState.blockedUntil,
+      windowStartedAt: now,
+      requestCount: 1,
+      blockedUntil: null,
     })
-  } else {
-    await tx
-      .update(rateLimitBuckets)
-      .set({
-        windowStartedAt: decision.nextState.windowStartedAt,
-        requestCount: decision.nextState.requestCount,
-        blockedUntil: decision.nextState.blockedUntil,
-      })
-      .where(eq(rateLimitBuckets.bucketKey, bucketKey))
+    .onConflictDoUpdate({
+      target: rateLimitBuckets.bucketKey,
+      set: {
+        windowStartedAt: sql`CASE
+          WHEN ${rateLimitBuckets.blockedUntil} IS NOT NULL AND ${rateLimitBuckets.blockedUntil} > ${now}
+            THEN ${rateLimitBuckets.windowStartedAt}
+          WHEN ${rateLimitBuckets.windowStartedAt} <= ${windowCutoff}
+            THEN ${now}
+          ELSE ${rateLimitBuckets.windowStartedAt}
+        END`,
+        requestCount: sql`CASE
+          WHEN ${rateLimitBuckets.blockedUntil} IS NOT NULL AND ${rateLimitBuckets.blockedUntil} > ${now}
+            THEN ${policy.limit + 1}
+          WHEN ${rateLimitBuckets.windowStartedAt} <= ${windowCutoff}
+            THEN 1
+          ELSE LEAST(${rateLimitBuckets.requestCount} + 1, ${policy.limit + 1})
+        END`,
+        blockedUntil: sql`CASE
+          WHEN ${rateLimitBuckets.blockedUntil} IS NOT NULL AND ${rateLimitBuckets.blockedUntil} > ${now}
+            THEN ${rateLimitBuckets.blockedUntil}
+          WHEN ${rateLimitBuckets.windowStartedAt} <= ${windowCutoff}
+            THEN NULL
+          WHEN ${rateLimitBuckets.requestCount} >= ${policy.limit}
+            THEN ${blockUntilValue}
+          ELSE NULL
+        END`,
+      },
+    })
+    .returning()
+
+  const updated = rows.at(0)
+  if (!updated) {
+    throw new Error(`Failed to upsert rate limit bucket: ${bucketKey}`)
   }
 
-  return decision
+  const nextState: RateLimitBucketState = {
+    windowStartedAt: updated.windowStartedAt,
+    requestCount: updated.requestCount,
+    blockedUntil: updated.blockedUntil,
+  }
+
+  if (updated.blockedUntil && updated.blockedUntil > now) {
+    return {
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds: Math.max(
+        1,
+        Math.ceil((updated.blockedUntil.getTime() - now.getTime()) / 1000),
+      ),
+      nextState,
+    }
+  }
+
+  if (updated.requestCount > policy.limit) {
+    const resetAt = new Date(
+      updated.windowStartedAt.getTime() + policy.windowMs,
+    )
+    return {
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds: Math.max(
+        1,
+        Math.ceil((resetAt.getTime() - now.getTime()) / 1000),
+      ),
+      nextState,
+    }
+  }
+
+  return {
+    allowed: true,
+    remaining: Math.max(0, policy.limit - updated.requestCount),
+    retryAfterSeconds: 0,
+    nextState,
+  }
 }

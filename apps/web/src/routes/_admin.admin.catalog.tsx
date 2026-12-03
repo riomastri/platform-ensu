@@ -84,8 +84,12 @@ function AdminCatalogScreen() {
                   <Badge variant="outline">
                     {exp.inventoryMode} / {exp.capacityBasis}
                   </Badge>
-                  <Badge variant={exp.isFrozenSafety ? 'destructive' : 'secondary'}>
-                    {exp.isFrozenSafety ? 'FROZEN (BMKG/Syahbandar)' : exp.status}
+                  <Badge
+                    variant={exp.isFrozenSafety ? 'destructive' : 'secondary'}
+                  >
+                    {exp.isFrozenSafety
+                      ? 'FROZEN (BMKG/Syahbandar)'
+                      : exp.status}
                   </Badge>
                 </div>
               </CardHeader>
@@ -116,12 +120,15 @@ function AdminCatalogScreen() {
                 <div>
                   <strong>{sup.displayName}</strong>
                   <div className="text-xs text-muted-foreground">
-                    KYB: {sup.kybStatus} | Active: {String(sup.isActive)} | Urgent:{' '}
-                    {String(sup.isUrgentApproved)}
+                    KYB: {sup.kybStatus} | Active: {String(sup.isActive)} |
+                    Urgent: {String(sup.isUrgentApproved)}
                   </div>
                 </div>
                 {sup.kybStatus !== 'APPROVED' ? (
-                  <Button size="sm" onClick={() => void handleApproveKyb(sup.id)}>
+                  <Button
+                    size="sm"
+                    onClick={() => void handleApproveKyb(sup.id)}
+                  >
                     Approve KYB + Urgent
                   </Button>
                 ) : (

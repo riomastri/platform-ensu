@@ -54,7 +54,9 @@ function ReviewSubmissionScreen() {
         params: { locale: safeLocale, id: booking.id },
       })
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to submit review.')
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to submit review.',
+      )
     }
   }
 

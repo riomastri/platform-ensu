@@ -1,15 +1,24 @@
 import { formatIdr } from '@encounter/shared'
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@encounter/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@encounter/ui'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { getBookingDetailForTravelerFn } from '#/server/booking.functions'
 
-export const Route = createFileRoute('/$locale/_traveler/bookings/$id/voucher')({
-  loader: async ({ params }) => {
-    return getBookingDetailForTravelerFn({ data: { bookingId: params.id } })
+export const Route = createFileRoute('/$locale/_traveler/bookings/$id/voucher')(
+  {
+    loader: async ({ params }) => {
+      return getBookingDetailForTravelerFn({ data: { bookingId: params.id } })
+    },
+    component: WebVoucherScreen,
   },
-  component: WebVoucherScreen,
-})
+)
 
 function WebVoucherScreen() {
   const data = Route.useLoaderData()
@@ -27,7 +36,9 @@ function WebVoucherScreen() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex items-center justify-between print:hidden">
-        <h1 className="font-heading text-2xl font-bold">Official Web e-Voucher</h1>
+        <h1 className="font-heading text-2xl font-bold">
+          Official Web e-Voucher
+        </h1>
         <Button onClick={() => window.print()}>Print / Save PDF</Button>
       </div>
 
@@ -57,8 +68,8 @@ function WebVoucherScreen() {
             Dates: {booking.serviceStartDate} to {booking.serviceEndDate}
           </p>
           <p>
-            Participants: {booking.bookedPaxCount} pax / {booking.bookedUnitCount}{' '}
-            unit(s)
+            Participants: {booking.bookedPaxCount} pax /{' '}
+            {booking.bookedUnitCount} unit(s)
           </p>
           <p>
             Paid Total: <strong>{formatIdr(booking.netPayableIdr)}</strong>

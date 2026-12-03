@@ -128,10 +128,11 @@ export const refundReasonTypeEnum = pgEnum('refund_reason_type', [
   'EXPIRED_LATE_PAYMENT',
 ])
 
-export const creditRestorationActionEnum = pgEnum(
-  'credit_restoration_action',
-  ['NONE', 'RESTORE_UNREDEEMED', 'FORFEITED'],
-)
+export const creditRestorationActionEnum = pgEnum('credit_restoration_action', [
+  'NONE',
+  'RESTORE_UNREDEEMED',
+  'FORFEITED',
+])
 
 export const refundStatusEnum = pgEnum('refund_status', [
   'PENDING',

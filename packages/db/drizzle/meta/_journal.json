@@ -29,6 +29,41 @@
       "when": 1795929000630,
       "tag": "0003_milky_cyclops",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795930847979,
+      "tag": "0004_rls_remaining_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796193694274,
+      "tag": "0005_rls_booking_preflight_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796198273419,
+      "tag": "0006_payments_single_blocking_booking_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796198823531,
+      "tag": "0007_payments_doku_checkout_url_and_gateway_ref_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796200181374,
+      "tag": "0008_payments_single_blocking_itinerary_order_idx",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
 import { bookings } from './bookings'
@@ -70,6 +71,10 @@ export const payments = pgTable(
       .notNull(),
     paymentStatus: text('payment_status').notNull(),
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    checkoutUrl: text('checkout_url'),
+    checkoutExpiresAt: timestamp('checkout_expires_at', {
+      withTimezone: true,
+    }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -79,5 +84,20 @@ export const payments = pgTable(
       'payments_target_xor_check',
       sql`((${table.bookingId} IS NOT NULL) <> (${table.itineraryOrderId} IS NOT NULL))`,
     ),
+    uniqueIndex('payments_one_active_per_booking_idx')
+      .on(table.bookingId)
+      .where(
+        sql`${table.bookingId} IS NOT NULL AND NOT (${table.paymentReconciliationStatus} = 'REJECTED' AND ${table.paymentStatus} = 'FAILED')`,
+      ),
+    uniqueIndex('payments_one_active_per_itinerary_order_idx')
+      .on(table.itineraryOrderId)
+      .where(
+        sql`${table.itineraryOrderId} IS NOT NULL AND NOT (${table.paymentReconciliationStatus} = 'REJECTED' AND ${table.paymentStatus} = 'FAILED')`,
+      ),
+    uniqueIndex('payments_doku_gateway_reference_unique_idx')
+      .on(table.gatewayReference)
+      .where(
+        sql`${table.provider} = 'doku' AND ${table.gatewayReference} IS NOT NULL`,
+      ),
   ],
 )

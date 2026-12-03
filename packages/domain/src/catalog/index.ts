@@ -1,11 +1,10 @@
-import {
-  ACTIVE_CAPACITY_BOOKING_STATUSES
-  
-  
-  
-  
+import { ACTIVE_CAPACITY_BOOKING_STATUSES } from '@encounter/shared'
+import type {
+  BookingStatus,
+  CapacityBasis,
+  InventoryMode,
+  OperatorTier,
 } from '@encounter/shared'
-import type {BookingStatus, CapacityBasis, InventoryMode, OperatorTier} from '@encounter/shared';
 
 export function validateExperienceCapacityBasis(
   inventoryMode: InventoryMode,

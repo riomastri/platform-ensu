@@ -1,6 +1,15 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
-import { Alert, AlertDescription, Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@encounter/ui'
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@encounter/ui'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -52,7 +61,9 @@ function ItineraryProductDetailScreen() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Badge variant="secondary">Digital Product • Ready-Made Itinerary PDF</Badge>
+      <Badge variant="secondary">
+        Digital Product • Ready-Made Itinerary PDF
+      </Badge>
       <h1 className="font-heading text-3xl font-bold">
         {safeLocale === 'id' ? product.titleId : product.titleEn}
       </h1>
@@ -69,8 +80,7 @@ function ItineraryProductDetailScreen() {
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Single-use credit: can be applied toward one package booking of at
-            least{' '}
-            <strong>{formatIdr(product.minBookingThresholdIdr)}</strong>{' '}
+            least <strong>{formatIdr(product.minBookingThresholdIdr)}</strong>{' '}
             (subject to 3P margin cap).
           </p>
           {errorMsg ? (
@@ -79,7 +89,9 @@ function ItineraryProductDetailScreen() {
             </Alert>
           ) : null}
           <Button size="lg" onClick={handleBuy} disabled={loading}>
-            {loading ? 'Preparing DOKU Checkout...' : 'Buy PDF via DOKU Checkout'}
+            {loading
+              ? 'Preparing DOKU Checkout...'
+              : 'Buy PDF via DOKU Checkout'}
           </Button>
         </CardContent>
       </Card>

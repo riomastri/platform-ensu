@@ -25,7 +25,8 @@ export function computeWorstCaseEffectiveGatewayCost(
     if (!cfg.isRateConfirmed) {
       return null
     }
-    const baseFeeNumer = grossTotalIdr * cfg.mdrPctBps + cfg.fixedFeeIdr * 10_000
+    const baseFeeNumer =
+      grossTotalIdr * cfg.mdrPctBps + cfg.fixedFeeIdr * 10_000
     const effectiveCost = Math.ceil(
       (baseFeeNumer * (10_000 + cfg.vatOnFeeBps)) / 100_000_000,
     )
@@ -61,10 +62,7 @@ export function computeCreditCap3p(input: {
 }
 
 export type CheckoutChannel =
-  | 'CREDIT_CARD'
-  | 'QRIS'
-  | 'VIRTUAL_ACCOUNT'
-  | 'EWALLET'
+  'CREDIT_CARD' | 'QRIS' | 'VIRTUAL_ACCOUNT' | 'EWALLET'
 
 export function getAllowedDokuChannels(
   settlementMode: DokuSettlementMode,
@@ -94,3 +92,6 @@ export function canAutoReactivateAfterExpired(
 ): boolean {
   return bookingStatus !== 'EXPIRED'
 }
+
+export * from './booking-payment-finalizer'
+export * from './itinerary-order-payment-finalizer'

@@ -106,7 +106,11 @@ function SupplierDashboardScreen() {
                   size="sm"
                   variant={s.isBlackout ? 'destructive' : 'outline'}
                   onClick={() =>
-                    void handleToggleBlackout(s.id, s.totalCapacity, s.isBlackout)
+                    void handleToggleBlackout(
+                      s.id,
+                      s.totalCapacity,
+                      s.isBlackout,
+                    )
                   }
                 >
                   {s.isBlackout ? 'Blackout Active' : 'Mark Blackout'}

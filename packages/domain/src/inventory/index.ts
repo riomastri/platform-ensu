@@ -2,10 +2,9 @@ import { and, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm'
 import {
   availabilitySchedules,
   inventoryHolds,
-  inventoryHoldSchedules
-  
+  inventoryHoldSchedules,
 } from '@encounter/db'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 import type { CapacityBasis, InventoryMode } from '@encounter/shared'
 
 export class InventoryConflictError extends Error {
@@ -200,13 +199,37 @@ export async function acquireMultiDayHoldTx(
   return { holdId: hold.id, scheduleIds }
 }
 
+export type CommitHoldFailureReason =
+  | 'HOLD_NOT_FOUND'
+  | 'HOLD_NOT_ACTIVE'
+  | 'HOLD_EXPIRED'
+  | 'HOLD_SCHEDULES_MISSING'
+  | 'SCHEDULE_NOT_FOUND'
+
+export type CommitHoldResult =
+  | {
+      committed: true
+      alreadyCommitted: boolean
+      holdId: string
+      scheduleIds?: string[]
+    }
+  | {
+      committed: false
+      alreadyCommitted: false
+      reason: CommitHoldFailureReason
+      holdStatus?: string | null
+    }
+
 /**
  * Mengubah hold ACTIVE -> COMMITTED dan menambah `committed_capacity` secara idempoten.
+ * Memastikan hold dan seluruh jadwal terkunci lebih dulu sebelum mengevaluasi expiry
+ * menggunakan clock_timestamp() PostgreSQL yang selalu segar.
  */
 export async function commitHoldTx(
   tx: DrizzleTx,
   bookingId: string,
-): Promise<{ committed: boolean }> {
+  options?: { now?: Date },
+): Promise<CommitHoldResult> {
   const holds = await tx
     .select()
     .from(inventoryHolds)
@@ -214,8 +237,29 @@ export async function commitHoldTx(
     .for('update')
   const hold = holds.at(0)
 
-  if (!hold || hold.holdStatus !== 'ACTIVE') {
-    return { committed: false }
+  if (!hold) {
+    return {
+      committed: false,
+      alreadyCommitted: false,
+      reason: 'HOLD_NOT_FOUND',
+    }
+  }
+
+  if (hold.holdStatus === 'COMMITTED') {
+    return {
+      committed: true,
+      alreadyCommitted: true,
+      holdId: hold.id,
+    }
+  }
+
+  if (hold.holdStatus !== 'ACTIVE') {
+    return {
+      committed: false,
+      alreadyCommitted: false,
+      reason: 'HOLD_NOT_ACTIVE',
+      holdStatus: hold.holdStatus,
+    }
   }
 
   const holdSchedules = await tx
@@ -224,23 +268,58 @@ export async function commitHoldTx(
     .where(eq(inventoryHoldSchedules.holdId, hold.id))
     .orderBy(asc(inventoryHoldSchedules.scheduleId))
 
-  const scheduleIds = holdSchedules.map((hs) => hs.scheduleId)
-  if (scheduleIds.length > 0) {
-    await tx
-      .select()
-      .from(availabilitySchedules)
-      .where(inArray(availabilitySchedules.id, scheduleIds))
-      .orderBy(asc(availabilitySchedules.id))
-      .for('update')
-
-    for (const hs of holdSchedules) {
-      await tx
-        .update(availabilitySchedules)
-        .set({
-          committedCapacity: sql`${availabilitySchedules.committedCapacity} + ${hs.quantity}`,
-        })
-        .where(eq(availabilitySchedules.id, hs.scheduleId))
+  if (holdSchedules.length === 0) {
+    return {
+      committed: false,
+      alreadyCommitted: false,
+      reason: 'HOLD_SCHEDULES_MISSING',
     }
+  }
+
+  const scheduleIds = holdSchedules.map((hs) => hs.scheduleId)
+  const lockedSchedules = await tx
+    .select()
+    .from(availabilitySchedules)
+    .where(inArray(availabilitySchedules.id, scheduleIds))
+    .orderBy(asc(availabilitySchedules.id))
+    .for('update')
+
+  if (lockedSchedules.length !== scheduleIds.length) {
+    return {
+      committed: false,
+      alreadyCommitted: false,
+      reason: 'SCHEDULE_NOT_FOUND',
+    }
+  }
+
+  // Evaluasi expiry SETELAH lock hold dan jadwal diperoleh agar tidak memakai timestamp basi.
+  let authoritativeNow = options?.now
+  if (!authoritativeNow) {
+    const clockResult = await tx.execute<{ current_time: Date | string }>(
+      sql`SELECT clock_timestamp() AS current_time`,
+    )
+    const rawNow = clockResult.rows.at(0)?.current_time
+    authoritativeNow = rawNow instanceof Date ? rawNow : new Date(String(rawNow))
+  }
+
+  if (
+    Number.isNaN(authoritativeNow.getTime()) ||
+    hold.expiresAt.getTime() < authoritativeNow.getTime()
+  ) {
+    return {
+      committed: false,
+      alreadyCommitted: false,
+      reason: 'HOLD_EXPIRED',
+    }
+  }
+
+  for (const hs of holdSchedules) {
+    await tx
+      .update(availabilitySchedules)
+      .set({
+        committedCapacity: sql`${availabilitySchedules.committedCapacity} + ${hs.quantity}`,
+      })
+      .where(eq(availabilitySchedules.id, hs.scheduleId))
   }
 
   await tx
@@ -248,7 +327,12 @@ export async function commitHoldTx(
     .set({ holdStatus: 'COMMITTED' })
     .where(eq(inventoryHolds.id, hold.id))
 
-  return { committed: true }
+  return {
+    committed: true,
+    alreadyCommitted: false,
+    holdId: hold.id,
+    scheduleIds,
+  }
 }
 
 /**

@@ -3,15 +3,16 @@ import {
   COMMISSION_RATE_BPS_DAILY_3P,
   COMMISSION_RATE_BPS_MULTIDAY_3P,
   SUPPLIER_REVIEW_REGULAR_MINUTES,
-  SUPPLIER_REVIEW_URGENT_MINUTES
-  
-  
-  
-  
-  
-  
+  SUPPLIER_REVIEW_URGENT_MINUTES,
 } from '@encounter/shared'
-import type {BookingStatus, InventoryMode, OperatorTier, ReviewStatus, SettlementStatus, UserRole} from '@encounter/shared';
+import type {
+  BookingStatus,
+  InventoryMode,
+  OperatorTier,
+  ReviewStatus,
+  SettlementStatus,
+  UserRole,
+} from '@encounter/shared'
 
 export interface UrgentSlaInput {
   supplierIsUrgentApproved: boolean

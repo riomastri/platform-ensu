@@ -1,6 +1,13 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@encounter/ui'
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@encounter/ui'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { getBookingDetailForTravelerFn } from '#/server/booking.functions'

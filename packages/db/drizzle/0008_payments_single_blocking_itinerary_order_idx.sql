@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "payments_one_active_per_itinerary_order_idx" ON "payments" USING btree ("itinerary_order_id") WHERE "payments"."itinerary_order_id" IS NOT NULL AND NOT ("payments"."payment_reconciliation_status" = 'REJECTED' AND "payments"."payment_status" = 'FAILED');

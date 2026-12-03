@@ -4,15 +4,10 @@ import {
   bookings,
   db,
   experiences,
-  notificationsOutbox,
   suppliers,
   withTenantContext,
 } from '@encounter/db'
 import { canSupplierEditCapacityBasis } from '@encounter/domain/catalog'
-import {
-  acquireMultiDayHoldTx,
-  resolveRequestedQuantity,
-} from '@encounter/domain/inventory'
 import {
   RATE_LIMIT_POLICIES,
   consumePgRateLimitTx,
@@ -20,11 +15,15 @@ import {
 import { maskContactDetailsBeforeConfirmed } from '@encounter/domain/supplier'
 import { ACTIVE_CAPACITY_BOOKING_STATUSES } from '@encounter/shared'
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, desc, eq, gte, inArray, lte } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { enqueueJobInTx } from '#/lib/boss.server'
 import { requireSupplierActor } from './session.server'
+import {
+  SupplierConfirmationError,
+  confirmSupplierBookingCore,
+} from './supplier-confirmation.server'
 
 export const getSupplierDashboardFn = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -120,7 +119,9 @@ export const updateSupplierScheduleQuotaFn = createServerFn({ method: 'POST' })
           .where(
             and(
               eq(bookings.experienceId, schedule.experienceId),
-              inArray(bookings.bookingStatus, [...ACTIVE_CAPACITY_BOOKING_STATUSES]),
+              inArray(bookings.bookingStatus, [
+                ...ACTIVE_CAPACITY_BOOKING_STATUSES,
+              ]),
             ),
           )
           .limit(1)
@@ -168,11 +169,14 @@ export const getSupplierBookingDetailFn = createServerFn({ method: 'GET' })
 
         return {
           booking,
-          travelerContact: maskContactDetailsBeforeConfirmed(booking.bookingStatus, {
-            email: 'traveler@encountersumatra.com',
-            phone: '+62811000000',
-            whatsapp: '+62811000000',
-          }),
+          travelerContact: maskContactDetailsBeforeConfirmed(
+            booking.bookingStatus,
+            {
+              email: 'traveler@encountersumatra.com',
+              phone: '+62811000000',
+              whatsapp: '+62811000000',
+            },
+          ),
         }
       },
     )
@@ -182,122 +186,23 @@ export const confirmSupplierBookingFn = createServerFn({ method: 'POST' })
   .validator(z.object({ bookingId: z.string().uuid() }))
   .handler(async ({ data }) => {
     const { actor, supplierId } = await requireSupplierActor()
-
-    return withTenantContext(
-      db,
-      { actorRole: 'supplier', userId: actor.userId, supplierId },
-      async (tx) => {
-        const bookingRows = await tx
-          .select()
-          .from(bookings)
-          .where(
-            and(
-              eq(bookings.id, data.bookingId),
-              eq(bookings.supplierId, supplierId),
-            ),
-          )
-          .for('update')
-          .limit(1)
-        const booking = bookingRows.at(0)
-
-        if (!booking || booking.bookingStatus !== 'SUPPLIER_REVIEW') {
-          throw new Error('Booking is not in SUPPLIER_REVIEW state.')
-        }
-
-        const expRows = await tx
-          .select()
-          .from(experiences)
-          .where(eq(experiences.id, booking.experienceId))
-          .limit(1)
-        const exp = expRows.at(0)
-        if (!exp || exp.isFrozenSafety) {
-          throw new Error('Experience is frozen by safety protocol.')
-        }
-
-        const scheduleRows = await tx
-          .select({ id: availabilitySchedules.id })
-          .from(availabilitySchedules)
-          .where(
-            and(
-              eq(availabilitySchedules.experienceId, booking.experienceId),
-              gte(availabilitySchedules.serviceDate, booking.serviceStartDate),
-              lte(availabilitySchedules.serviceDate, booking.serviceEndDate),
-            ),
-          )
-          .orderBy(asc(availabilitySchedules.id))
-
-        if (scheduleRows.length === 0) {
-          throw new Error('No availability schedules configured for requested dates.')
-        }
-
-        const paymentExpiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000)
-        const requestedQty = resolveRequestedQuantity({
-          inventoryMode: exp.inventoryMode,
-          capacityBasis: exp.capacityBasis,
-          paxCount: booking.bookedPaxCount,
-          unitCount: booking.bookedUnitCount,
-          maxPaxPerUnit: exp.maxPaxPerUnit,
-        })
-
-        await acquireMultiDayHoldTx(tx, {
-          bookingId: booking.id,
-          experienceId: booking.experienceId,
-          serviceStartDate: booking.serviceStartDate,
-          serviceEndDate: booking.serviceEndDate,
-          requestedQty,
-          expiresAt: paymentExpiresAt,
-        })
-
-        await tx
-          .update(bookings)
-          .set({ bookingStatus: 'AWAITING_PAYMENT' })
-          .where(eq(bookings.id, booking.id))
-
-        await tx.insert(bookingStatusAuditLogs).values({
-          bookingId: booking.id,
-          actorUserId: actor.userId,
-          actorRole: 'supplier',
-          fromState: 'SUPPLIER_REVIEW',
-          toState: 'AWAITING_PAYMENT',
-          notes: 'Supplier confirmed; 6-hour atomic inventory hold created.',
-        })
-
-        const outboxRows = await tx
-          .insert(notificationsOutbox)
-          .values({
-            bookingId: booking.id,
-            recipientUserId: booking.userId,
-            channel: 'email',
-            templateCode: 'BOOKING_SUPPLIER_CONFIRMED',
-            payloadJson: {
-              bookingCode: booking.bookingCode,
-              expiresAt: paymentExpiresAt.toISOString(),
-            },
-          })
-          .returning({ id: notificationsOutbox.id })
-        const outbox = outboxRows.at(0)
-
-        await enqueueJobInTx(
-          tx,
-          'booking.payment-timeout',
-          { bookingId: booking.id },
-          {
-            singletonKey: `payment-timeout:${booking.id}`,
-            startAfter: paymentExpiresAt,
-          },
-        )
-        if (outbox) {
-          await enqueueJobInTx(
-            tx,
-            'notify.dispatch',
-            { outboxId: outbox.id },
-            { singletonKey: `notify:${outbox.id}`, retryLimit: 5, retryBackoff: true },
-          )
-        }
-
-        return { bookingStatus: 'AWAITING_PAYMENT', paymentExpiresAt }
-      },
+    const result = await confirmSupplierBookingCore(
+      { bookingId: data.bookingId },
+      { userId: actor.userId, supplierId },
     )
+
+    if (!result.ok) {
+      throw new SupplierConfirmationError(
+        result.status,
+        result.code,
+        result.message,
+      )
+    }
+
+    return {
+      bookingStatus: result.bookingStatus,
+      paymentExpiresAt: result.paymentExpiresAt,
+    }
   })
 
 export const rejectSupplierBookingFn = createServerFn({ method: 'POST' })
@@ -367,7 +272,9 @@ export const verifyOpaqueVoucherTokenFn = createServerFn({ method: 'POST' })
           RATE_LIMIT_POLICIES.voucher_verify_fail,
         )
         if (!rate.allowed) {
-          throw new Error('Too many voucher verification attempts. Locked 15 minutes.')
+          throw new Error(
+            'Too many voucher verification attempts. Locked 15 minutes.',
+          )
         }
 
         const bookingRows = await tx
@@ -446,7 +353,9 @@ export const markExperienceCompletedBySupplierFn = createServerFn({
         }
 
         const completedAt = new Date()
-        const windowEndsAt = new Date(completedAt.getTime() + 24 * 60 * 60 * 1000)
+        const windowEndsAt = new Date(
+          completedAt.getTime() + 24 * 60 * 60 * 1000,
+        )
 
         await tx
           .update(bookings)

@@ -67,7 +67,10 @@ export async function requireSupplierActor(): Promise<{
           supplierId: suppliers.id,
         })
         .from(member)
-        .innerJoin(suppliers, eq(suppliers.organizationId, member.organizationId))
+        .innerJoin(
+          suppliers,
+          eq(suppliers.organizationId, member.organizationId),
+        )
         .where(
           and(
             eq(member.userId, actor.userId),
@@ -82,7 +85,9 @@ export async function requireSupplierActor(): Promise<{
   )
 
   if (!membership) {
-    throw new Error('FORBIDDEN: Active supplier organization membership required.')
+    throw new Error(
+      'FORBIDDEN: Active supplier organization membership required.',
+    )
   }
 
   return {

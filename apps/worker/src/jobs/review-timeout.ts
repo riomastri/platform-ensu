@@ -1,12 +1,11 @@
 import {
-  
   bookingStatusAuditLogs,
   bookings,
   notificationsOutbox,
-  withTenantContext
+  withTenantContext,
 } from '@encounter/db'
 import { and, eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export interface ReviewTimeoutPayload {
   bookingId: string
@@ -45,7 +44,8 @@ export async function handleReviewTimeoutJob(
       actorRole: 'worker',
       fromState: 'SUPPLIER_REVIEW',
       toState: 'EXPIRED',
-      notes: 'SUPPLIER_REVIEW SLA timeout elapsed without supplier confirmation.',
+      notes:
+        'SUPPLIER_REVIEW SLA timeout elapsed without supplier confirmation.',
     })
 
     await tx.insert(notificationsOutbox).values({

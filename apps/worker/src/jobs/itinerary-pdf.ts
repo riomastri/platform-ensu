@@ -1,13 +1,12 @@
 import {
-  
   itineraryOrders,
   itineraryProducts,
-  withTenantContext
+  withTenantContext,
 } from '@encounter/db'
 import { renderPdfViaCloudflareBrowserRun } from '@encounter/integrations/cloudflare-pdf'
 import { uploadPrivateR2Object } from '@encounter/integrations/cloudflare-r2'
 import { eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export interface ItineraryPdfPayload {
   orderId: string
@@ -17,31 +16,37 @@ export async function handleItineraryPdfJob(
   db: DbClient,
   payload: ItineraryPdfPayload,
 ): Promise<void> {
-  const record = await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
-    const orderRows = await tx
-      .select()
-      .from(itineraryOrders)
-      .where(eq(itineraryOrders.id, payload.orderId))
-      .limit(1)
-    const order = orderRows.at(0)
-    if (!order) return null
+  const record = await withTenantContext(
+    db,
+    { actorRole: 'worker' },
+    async (tx) => {
+      const orderRows = await tx
+        .select()
+        .from(itineraryOrders)
+        .where(eq(itineraryOrders.id, payload.orderId))
+        .limit(1)
+      const order = orderRows.at(0)
+      if (!order) return null
 
-    const productRows = await tx
-      .select()
-      .from(itineraryProducts)
-      .where(eq(itineraryProducts.id, order.itineraryProductId))
-      .limit(1)
-    const product = productRows.at(0)
+      const productRows = await tx
+        .select()
+        .from(itineraryProducts)
+        .where(eq(itineraryProducts.id, order.itineraryProductId))
+        .limit(1)
+      const product = productRows.at(0)
 
-    return { order, product: product ?? null }
-  })
+      return { order, product: product ?? null }
+    },
+  )
 
   if (!record || record.order.orderStatus === 'PDF_READY') {
     return
   }
 
-  const title = record.product?.titleEn ?? 'Encounter Sumatra Ready-Made Itinerary'
-  const summary = record.product?.summaryEn ?? 'Curated Sumatra travel blueprint.'
+  const title =
+    record.product?.titleEn ?? 'Encounter Sumatra Ready-Made Itinerary'
+  const summary =
+    record.product?.summaryEn ?? 'Curated Sumatra travel blueprint.'
   const html = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>${title}</title></head>

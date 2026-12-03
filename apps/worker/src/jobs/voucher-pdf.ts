@@ -1,9 +1,9 @@
-import {  bookings, withTenantContext } from '@encounter/db'
+import { bookings, withTenantContext } from '@encounter/db'
 import { renderPdfViaCloudflareBrowserRun } from '@encounter/integrations/cloudflare-pdf'
 import { uploadPrivateR2Object } from '@encounter/integrations/cloudflare-r2'
 import { formatIdr } from '@encounter/shared'
 import { eq } from 'drizzle-orm'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export interface VoucherPdfPayload {
   bookingId: string
@@ -13,14 +13,18 @@ export async function handleVoucherPdfJob(
   db: DbClient,
   payload: VoucherPdfPayload,
 ): Promise<void> {
-  const booking = await withTenantContext(db, { actorRole: 'worker' }, async (tx) => {
-    const rows = await tx
-      .select()
-      .from(bookings)
-      .where(eq(bookings.id, payload.bookingId))
-      .limit(1)
-    return rows.at(0) ?? null
-  })
+  const booking = await withTenantContext(
+    db,
+    { actorRole: 'worker' },
+    async (tx) => {
+      const rows = await tx
+        .select()
+        .from(bookings)
+        .where(eq(bookings.id, payload.bookingId))
+        .limit(1)
+      return rows.at(0) ?? null
+    },
+  )
 
   if (!booking || booking.bookingStatus !== 'BOOKING_CONFIRMED') {
     return

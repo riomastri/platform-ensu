@@ -1,5 +1,5 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
 import {
   Alert,
   AlertDescription,
@@ -66,7 +66,9 @@ function BookingDetailManagementScreen() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-bold">{booking.bookingCode}</h1>
+        <h1 className="font-heading text-2xl font-bold">
+          {booking.bookingCode}
+        </h1>
         <div className="flex gap-2">
           <Badge>{booking.bookingStatus}</Badge>
           <Badge variant="outline">{booking.settlementStatus}</Badge>
@@ -85,7 +87,8 @@ function BookingDetailManagementScreen() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p>
-            Net Paid (Refund Basis): <strong>{formatIdr(booking.netPayableIdr)}</strong>
+            Net Paid (Refund Basis):{' '}
+            <strong>{formatIdr(booking.netPayableIdr)}</strong>
           </p>
           {booking.reviewStatus === 'REVIEW_ELIGIBLE' &&
           (booking.bookingStatus === 'EXPERIENCE_COMPLETED' ||
@@ -103,7 +106,9 @@ function BookingDetailManagementScreen() {
       {booking.bookingStatus === 'BOOKING_CONFIRMED' ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Cancel Booking (OP-04 Tiered)</CardTitle>
+            <CardTitle className="text-base">
+              Cancel Booking (OP-04 Tiered)
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCancel} className="space-y-3">
@@ -126,7 +131,9 @@ function BookingDetailManagementScreen() {
       {booking.bookingStatus === 'EXPERIENCE_COMPLETED' ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">24-Hour Complaint Window</CardTitle>
+            <CardTitle className="text-base">
+              24-Hour Complaint Window
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleComplaint} className="space-y-3">

@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
-import { itineraryOrders  } from '@encounter/db'
-import type {DbClient} from '@encounter/db';
+import { itineraryOrders } from '@encounter/db'
+import type { DbClient } from '@encounter/db'
 import { MIN_ITINERARY_CREDIT_THRESHOLD_IDR } from '@encounter/shared'
 
 export type DrizzleTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]

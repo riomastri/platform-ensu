@@ -10,7 +10,8 @@ let cachedBoss: PgBoss | null = null
 export function getWebBoss(): PgBoss {
   if (!cachedBoss) {
     const connectionString =
-      process.env.DIRECT_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim()
+      process.env.DIRECT_DATABASE_URL?.trim() ||
+      process.env.DATABASE_URL?.trim()
     if (!connectionString) {
       throw new Error(
         '[web/boss] DATABASE_URL or DIRECT_DATABASE_URL is required.',

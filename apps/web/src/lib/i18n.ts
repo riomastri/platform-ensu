@@ -8,7 +8,10 @@ export function getMessages(locale: Locale): Messages {
   return locale === 'id' ? idMessages : enMessages
 }
 
-export function negotiateLocale(acceptLanguage: string | null | undefined, cookieLocale?: string | null): Locale {
+export function negotiateLocale(
+  acceptLanguage: string | null | undefined,
+  cookieLocale?: string | null,
+): Locale {
   if (cookieLocale === 'id' || cookieLocale === 'en') {
     return cookieLocale
   }

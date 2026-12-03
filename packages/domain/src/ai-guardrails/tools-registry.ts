@@ -18,7 +18,6 @@ export const searchDestinationsDef = toolDefinition({
       slug: z.string(),
       name: z.string(),
       wave: z.number(),
-      isBookable: z.boolean(),
     }),
   ),
 })
@@ -91,18 +90,28 @@ export const getProductDetailsDef = toolDefinition({
 // 5. check_product_availability
 export const checkProductAvailabilityDef = toolDefinition({
   name: 'check_product_availability',
-  description: 'Check real-time schedule availability for an experience.',
+  description:
+    'Check real-time database-backed schedule availability for an experience. Requires experienceId, startDate (YYYY-MM-DD), paxCount, optional endDate (YYYY-MM-DD, defaults to startDate), optional unitCount (for PER_UNIT), and optional slotLabel (for PER_SLOT, defaults to "default"). Ask the traveler for any missing date or guest count before calling.',
   inputSchema: z.object({
     experienceId: z.string(),
-    startDate: z.string(),
-    endDate: z.string(),
-    paxCount: z.number().int().positive(),
+    startDate: z.string().optional(),
+    endDate: z.string().optional(),
+    paxCount: z.number().int().positive().optional(),
     unitCount: z.number().int().positive().optional(),
+    slotLabel: z.string().optional(),
   }),
   outputSchema: z.object({
+    status: z.enum([
+      'AVAILABLE',
+      'UNAVAILABLE',
+      'REQUIRES_INFO',
+      'INELIGIBLE',
+    ]),
     available: z.boolean(),
-    remainingCapacity: z.number(),
+    remainingCapacity: z.number().int().nonnegative().nullable(),
+    capacityBasis: z.enum(['PAX', 'UNIT', 'SESSION']).optional(),
     reason: z.string().optional(),
+    missingFields: z.array(z.string()).optional(),
   }),
 })
 
@@ -238,9 +247,28 @@ export const createBookingRequestDef = toolDefinition({
     unitCount: z.number().int().positive().optional(),
   }),
   outputSchema: z.object({
-    status: z.enum(['AUTH_REQUIRED', 'BOOKING_CREATED']),
+    status: z.enum([
+      'AUTH_REQUIRED',
+      'BOOKING_CREATED',
+      'INELIGIBLE',
+      'UNAVAILABLE',
+      'INVALID_INPUT',
+      'INTERNAL_ERROR',
+    ]),
     bookingId: z.string().optional(),
-    redirectUrl: z.string(),
+    bookingCode: z.string().optional(),
+    bookingStatus: z.literal('SUPPLIER_REVIEW').optional(),
+    redirectUrl: z.string().optional(),
+    reason: z.string().optional(),
+    message: z.string().optional(),
+    capacityPreflight: z
+      .object({
+        available: z.boolean(),
+        remainingCapacity: z.number().int().nonnegative().nullable(),
+        capacityBasis: z.enum(['PAX', 'UNIT', 'SESSION']).optional(),
+        reason: z.string().optional(),
+      })
+      .optional(),
   }),
 })
 

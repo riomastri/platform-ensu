@@ -1,5 +1,5 @@
-import { formatIdr  } from '@encounter/shared'
-import type {Locale} from '@encounter/shared';
+import { formatIdr } from '@encounter/shared'
+import type { Locale } from '@encounter/shared'
 import {
   Alert,
   AlertDescription,
@@ -63,7 +63,8 @@ function ExperienceDetailScreen() {
         params: { locale: safeLocale, id: res.bookingId },
       })
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to submit booking.'
+      const msg =
+        err instanceof Error ? err.message : 'Unable to submit booking.'
       if (msg.includes('UNAUTHORIZED')) {
         await navigate({
           to: '/$locale/auth',
@@ -110,7 +111,8 @@ function ExperienceDetailScreen() {
               Operator: <strong>{supplier.displayName}</strong>
             </p>
             <p className="text-xs text-muted-foreground">
-              Supplier direct contact is masked until <code>BOOKING_CONFIRMED</code>.
+              Supplier direct contact is masked until{' '}
+              <code>BOOKING_CONFIRMED</code>.
             </p>
             <p>
               Minimum advance notice:{' '}

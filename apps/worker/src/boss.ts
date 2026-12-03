@@ -1,8 +1,9 @@
-import {  createDbPool } from '@encounter/db'
+import { asPgBossDb, createDbPool } from '@encounter/db'
+import type { EnqueueJobInTxFn } from '@encounter/domain/payments'
 import * as schema from '@encounter/db/schema'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { PgBoss } from 'pg-boss'
-import type {DbClient} from '@encounter/db';
+import type { DbClient } from '@encounter/db'
 
 export const WORKER_QUEUES = {
   BOOKING_REVIEW_TIMEOUT: 'booking.review-timeout',
@@ -22,7 +23,9 @@ export function createWorkerPool() {
   return createDbPool(Number.isFinite(max) && max > 0 ? max : 15)
 }
 
-export function createWorkerDb(pool: ReturnType<typeof createWorkerPool>): DbClient {
+export function createWorkerDb(
+  pool: ReturnType<typeof createWorkerPool>,
+): DbClient {
   return drizzle({ client: pool, schema })
 }
 
@@ -39,5 +42,38 @@ export function createBossInstance(): PgBoss {
   return new PgBoss({
     connectionString,
     max: 5,
+  })
+}
+
+type PgBossTx = Parameters<typeof asPgBossDb>[0]
+
+let cachedWorkerBoss: PgBoss | null = null
+
+export function createBossEnqueueJob(boss: PgBoss): EnqueueJobInTxFn {
+  return async (tx, queueName, data, options) => {
+    return boss.send(queueName, data, {
+      ...options,
+      db: asPgBossDb(tx as PgBossTx),
+    })
+  }
+}
+
+export async function enqueueJobInTx(
+  tx: unknown,
+  queueName: string,
+  data: object,
+  options?: {
+    singletonKey?: string
+    startAfter?: Date | number | string
+    retryLimit?: number
+    retryBackoff?: boolean
+  },
+): Promise<string | null> {
+  if (!cachedWorkerBoss) {
+    cachedWorkerBoss = createBossInstance()
+  }
+  return cachedWorkerBoss.send(queueName, data, {
+    ...options,
+    db: asPgBossDb(tx as PgBossTx),
   })
 }

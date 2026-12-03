@@ -6,11 +6,9 @@ import {
   aiMessages,
   aiThreads,
   aiToolAuditLogs,
-  bookings,
   db,
   experiences,
   itineraryProducts,
-  regions,
   suppliers,
   transitHubs,
   withTenantContext,
@@ -25,6 +23,7 @@ import {
   getProductDetailsDef,
   getSupplierInformationDef,
   requestHumanAssistanceDef,
+  scrubAiStream,
   scrubJsonValue,
   scrubPiiText,
   searchDestinationsDef,
@@ -33,10 +32,6 @@ import {
   validateItinerary,
   validateItineraryDef,
 } from '@encounter/domain/ai-guardrails'
-import {
-  computeBookingFinancialSnapshot,
-  generateBookingCode,
-} from '@encounter/domain/booking'
 import {
   RATE_LIMIT_POLICIES,
   consumePgRateLimitTx,
@@ -48,14 +43,58 @@ import {
   toServerSentEventsResponse,
 } from '@tanstack/ai'
 import { createFileRoute } from '@tanstack/react-router'
-import { and, eq, ilike, or, sql } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 
 import { getAuth } from '#/lib/auth.server'
+import { checkProductAvailability } from '#/server/availability.server'
+import { createBookingRequestCore } from '#/server/booking-request.server'
+import { searchDestinations } from '#/server/destination-search.server'
 
 const MAX_REQUEST_BYTES = 64 * 1024
 const MAX_MESSAGES = 30
 const MAX_TOTAL_CHARS = 24_000
 const ANON_COOKIE_NAME = 'ensu_ai_anon'
+
+export class ThreadOwnershipError extends Error {
+  constructor() {
+    super('Conversation thread access denied.')
+    this.name = 'ThreadOwnershipError'
+  }
+}
+
+export interface ThreadOwnershipRecord {
+  id: string
+  userId: string | null
+  visitorSessionHash: string | null
+}
+
+export interface ThreadCallerPrincipal {
+  authUserId: string | null
+  visitorSessionHash: string
+}
+
+export type ThreadOwnershipDecision =
+  | 'authorized'
+  | 'claim_for_user'
+  | 'denied'
+
+export function evaluateThreadOwnership(
+  thread: ThreadOwnershipRecord,
+  caller: ThreadCallerPrincipal,
+): ThreadOwnershipDecision {
+  if (thread.userId !== null) {
+    return caller.authUserId === thread.userId ? 'authorized' : 'denied'
+  }
+
+  if (
+    !thread.visitorSessionHash ||
+    thread.visitorSessionHash !== caller.visitorSessionHash
+  ) {
+    return 'denied'
+  }
+
+  return caller.authUserId !== null ? 'claim_for_user' : 'authorized'
+}
 
 function getAnonCookieSecret(): string {
   return (
@@ -151,7 +190,10 @@ export const Route = createFileRoute('/api/concierge')({
         // Enforce Day-1 PG Rate Limiting (per-minute + daily)
         const rateLimitResult = await withTenantContext(
           db,
-          { actorRole: authUserId ? 'traveler' : 'anonymous', userId: authUserId },
+          {
+            actorRole: authUserId ? 'traveler' : 'anonymous',
+            userId: authUserId,
+          },
           async (tx) => {
             const minuteClass = authUserId
               ? 'ai_concierge_auth_minute'
@@ -221,109 +263,128 @@ export const Route = createFileRoute('/api/concierge')({
         })
 
         const todayStr = new Date().toISOString().slice(0, 10)
-        const usageStats = await withTenantContext(
-          db,
-          { actorRole: 'worker' },
-          async (tx) => {
-            const existingThreads = await tx
-              .select()
-              .from(aiThreads)
-              .where(eq(aiThreads.id, threadId))
-              .limit(1)
-            const existingThread = existingThreads.at(0)
+        let usageStats: { cfNeuronsEstimatedToday: number }
+        try {
+          usageStats = await withTenantContext(
+            db,
+            { actorRole: 'worker' },
+            async (tx) => {
+              const authorizeExistingThread = async (
+                thread: ThreadOwnershipRecord,
+              ) => {
+                const ownershipDecision = evaluateThreadOwnership(thread, {
+                  authUserId,
+                  visitorSessionHash,
+                })
+                if (ownershipDecision === 'denied') {
+                  throw new ThreadOwnershipError()
+                }
+                if (ownershipDecision === 'claim_for_user' && authUserId) {
+                  const claimed = await tx
+                    .update(aiThreads)
+                    .set({ userId: authUserId })
+                    .where(
+                      and(eq(aiThreads.id, threadId), isNull(aiThreads.userId)),
+                    )
+                    .returning({ id: aiThreads.id })
+                  if (claimed.length === 0) {
+                    throw new ThreadOwnershipError()
+                  }
+                }
+              }
 
-            if (!existingThread) {
-              await tx.insert(aiThreads).values({
-                id: threadId,
-                userId: authUserId,
-                visitorSessionHash,
-                locale,
-              })
-            } else if (
-              authUserId &&
-              !existingThread.userId &&
-              existingThread.visitorSessionHash === visitorSessionHash
-            ) {
-              await tx
-                .update(aiThreads)
-                .set({ userId: authUserId })
+              const existingThreads = await tx
+                .select()
+                .from(aiThreads)
                 .where(eq(aiThreads.id, threadId))
-            }
+                .for('update')
+                .limit(1)
+              const existingThread = existingThreads.at(0)
 
-            const lastMsg = scrubbedMessages.at(-1)
-            const lastText =
-              lastMsg && 'content' in lastMsg && typeof lastMsg.content === 'string'
-                ? lastMsg.content
-                : lastMsg && 'parts' in lastMsg && Array.isArray(lastMsg.parts)
-                  ? lastMsg.parts
-                      .filter((p): p is { type: 'text'; content: string } => p.type === 'text')
-                      .map((p) => p.content)
-                      .join('\n')
-                  : null
-            if (lastMsg && lastText) {
-              await tx.insert(aiMessages).values({
-                threadId,
-                role: lastMsg.role === 'assistant' ? 'assistant' : 'user',
-                contentScrubbed: lastText,
-                modelProvider: 'pending',
-              })
-            }
+              if (!existingThread) {
+                const inserted = await tx
+                  .insert(aiThreads)
+                  .values({
+                    id: threadId,
+                    userId: authUserId,
+                    visitorSessionHash,
+                    locale,
+                  })
+                  .onConflictDoNothing({ target: aiThreads.id })
+                  .returning({ id: aiThreads.id })
 
-            const usageRows = await tx
-              .select()
-              .from(aiDailyUsage)
-              .where(eq(aiDailyUsage.usageDate, todayStr))
-              .limit(1)
-            const usage = usageRows.at(0)
+                if (inserted.length === 0) {
+                  const racedThreads = await tx
+                    .select()
+                    .from(aiThreads)
+                    .where(eq(aiThreads.id, threadId))
+                    .for('update')
+                    .limit(1)
+                  const racedThread = racedThreads.at(0)
+                  if (!racedThread) {
+                    throw new ThreadOwnershipError()
+                  }
+                  await authorizeExistingThread(racedThread)
+                }
+              } else {
+                await authorizeExistingThread(existingThread)
+              }
 
-            return {
-              cfNeuronsEstimatedToday: usage?.cfNeuronsEstimated ?? 0,
-            }
-          },
-        )
+              const lastMsg = scrubbedMessages.at(-1)
+              const lastText =
+                lastMsg &&
+                'content' in lastMsg &&
+                typeof lastMsg.content === 'string'
+                  ? lastMsg.content
+                  : lastMsg && 'parts' in lastMsg && Array.isArray(lastMsg.parts)
+                    ? lastMsg.parts
+                        .filter(
+                          (p): p is { type: 'text'; content: string } =>
+                            p.type === 'text',
+                        )
+                        .map((p) => p.content)
+                        .join('\n')
+                    : null
+              if (lastMsg && lastText) {
+                await tx.insert(aiMessages).values({
+                  threadId,
+                  role: lastMsg.role === 'assistant' ? 'assistant' : 'user',
+                  contentScrubbed: lastText,
+                  modelProvider: 'pending',
+                })
+              }
+
+              const usageRows = await tx
+                .select()
+                .from(aiDailyUsage)
+                .where(eq(aiDailyUsage.usageDate, todayStr))
+                .limit(1)
+              const usage = usageRows.at(0)
+
+              return {
+                cfNeuronsEstimatedToday: usage?.cfNeuronsEstimated ?? 0,
+              }
+            },
+          )
+        } catch (error) {
+          if (error instanceof ThreadOwnershipError) {
+            return Response.json(
+              { error: 'Conversation thread access denied.' },
+              { status: 403 },
+            )
+          }
+          throw error
+        }
 
         const { adapter, decision } = resolveAiTextAdapter({
           cfNeuronsEstimatedToday: usageStats.cfNeuronsEstimatedToday,
         })
 
         const serverTools = [
-          searchDestinationsDef.server(async ({ query, wave, locale: toolLocale }) => {
-            const rows = await withTenantContext(
-              db,
-              { actorRole: 'anonymous' },
-              async (tx) => {
-                return tx
-                  .select({
-                    id: regions.id,
-                    slug: regions.slug,
-                    nameId: regions.nameId,
-                    nameEn: regions.nameEn,
-                    expansionWave: regions.expansionWave,
-                  })
-                  .from(regions)
-                  .where(
-                    and(
-                      wave ? eq(regions.expansionWave, wave) : undefined,
-                      query
-                        ? or(
-                            ilike(regions.nameId, `%${query}%`),
-                            ilike(regions.nameEn, `%${query}%`),
-                            ilike(regions.slug, `%${query}%`),
-                          )
-                        : undefined,
-                    ),
-                  )
-                  .limit(12)
-              },
-            )
-            return rows.map((r) => ({
-              id: r.id,
-              slug: r.slug,
-              name: toolLocale === 'id' ? r.nameId : r.nameEn,
-              wave: r.expansionWave,
-              isBookable: r.expansionWave === 1,
-            }))
-          }),
+          searchDestinationsDef.server(
+            async ({ query, wave, locale: toolLocale }) =>
+              searchDestinations({ query, wave, locale: toolLocale }),
+          ),
 
           searchExperiencesDef.server(
             async ({ category, maxPriceIdr, locale: toolLocale }) => {
@@ -337,7 +398,9 @@ export const Route = createFileRoute('/api/concierge')({
                     .where(
                       and(
                         eq(experiences.status, 'active'),
-                        category ? eq(experiences.category, category) : undefined,
+                        category
+                          ? eq(experiences.category, category)
+                          : undefined,
                       ),
                     )
                     .limit(12)
@@ -405,34 +468,9 @@ export const Route = createFileRoute('/api/concierge')({
             }
           }),
 
-          checkProductAvailabilityDef.server(
-            async ({ experienceId }) => {
-              const expRows = await withTenantContext(
-                db,
-                { actorRole: 'anonymous' },
-                async (tx) =>
-                  tx
-                    .select({
-                      isFrozenSafety: experiences.isFrozenSafety,
-                    })
-                    .from(experiences)
-                    .where(eq(experiences.id, experienceId))
-                    .limit(1),
-              )
-              const exp = expRows.at(0)
-              if (!exp || exp.isFrozenSafety) {
-                return {
-                  available: false,
-                  remainingCapacity: 0,
-                  reason: exp ? 'EMERGENCY_FREEZE_ACTIVE' : 'EXPERIENCE_NOT_FOUND',
-                }
-              }
-              return {
-                available: true,
-                remainingCapacity: 8,
-              }
-            },
-          ),
+          checkProductAvailabilityDef.server(async (input) => {
+            return checkProductAvailability(input)
+          }),
 
           calculateTripBudgetDef.server(async ({ items, applyPdfCreditId }) => {
             const grossTotalIdr = items.reduce(
@@ -534,10 +572,19 @@ export const Route = createFileRoute('/api/concierge')({
           }),
 
           createBookingRequestDef.server(
-            async ({ experienceId, startDate, endDate, paxCount, unitCount }) => {
+            async ({
+              experienceId,
+              startDate,
+              endDate,
+              paxCount,
+              unitCount,
+            }) => {
               await withTenantContext(
                 db,
-                { actorRole: authUserId ? 'traveler' : 'anonymous', userId: authUserId },
+                {
+                  actorRole: authUserId ? 'traveler' : 'anonymous',
+                  userId: authUserId,
+                },
                 async (tx) => {
                   await tx.insert(aiToolAuditLogs).values({
                     threadId,
@@ -562,76 +609,69 @@ export const Route = createFileRoute('/api/concierge')({
                   redirectUrl: `/${locale}/auth?redirect=${encodeURIComponent(
                     `/${locale}/experiences`,
                   )}`,
+                  reason: 'AUTHENTICATION_REQUIRED',
+                  message:
+                    'Authentication is required to create a booking request.',
                 }
               }
 
-              const createdBooking = await withTenantContext(
-                db,
-                { actorRole: 'traveler', userId: authUserId },
-                async (tx) => {
-                  const expRows = await tx
-                    .select()
-                    .from(experiences)
-                    .where(eq(experiences.id, experienceId))
-                    .limit(1)
-                  const exp = expRows.at(0)
-
-                  if (!exp || exp.isFrozenSafety) {
-                    return null
-                  }
-
-                  const snapshot = computeBookingFinancialSnapshot({
-                    operatorTier: exp.operatorTier,
-                    inventoryMode: exp.inventoryMode,
-                    unitPriceIdr: exp.basePriceIdr,
+              try {
+                const res = await createBookingRequestCore(
+                  {
+                    experienceId,
+                    serviceStartDate: startDate,
+                    serviceEndDate: endDate,
                     paxCount,
-                    unitCount: unitCount ?? 1,
-                    durationDays: 1,
-                  })
+                    unitCount,
+                  },
+                  { userId: authUserId },
+                )
 
-                  const rows = await tx
-                    .insert(bookings)
-                    .values({
-                      bookingCode: generateBookingCode(),
-                      userId: authUserId,
-                      experienceId: exp.id,
-                      supplierId: exp.supplierId,
-                      serviceStartDate: startDate,
-                      serviceEndDate: endDate,
-                      scheduledEndAt: new Date(`${endDate}T17:00:00+07:00`),
-                      operatorTier: exp.operatorTier,
-                      bookedPaxCount: paxCount,
-                      bookedUnitCount: unitCount ?? 1,
-                      unitPriceIdr: exp.basePriceIdr,
-                      grossTotalIdr: snapshot.grossTotalIdr,
-                      pdfCreditAppliedIdr: snapshot.pdfCreditAppliedIdr,
-                      netPayableIdr: snapshot.netPayableIdr,
-                      commissionRateBps: snapshot.commissionRateBps,
-                      platformCommissionIdr: snapshot.platformCommissionIdr,
-                      supplierNetIdr: snapshot.supplierNetIdr,
-                      communitySharePct: exp.communitySharePct,
-                      communityShareIdr: snapshot.communityShareIdr,
-                      cancelPolicySnapshotJson: exp.customCancelPolicyJson ?? {},
-                      productPolicyVersion: exp.policyVersion,
-                      bookingStatus: 'SUPPLIER_REVIEW',
-                    })
-                    .returning({ id: bookings.id })
-
-                  return rows.at(0) ?? null
-                },
-              )
-
-              if (!createdBooking) {
-                return {
-                  status: 'AUTH_REQUIRED' as const,
-                  redirectUrl: `/${locale}/experiences`,
+                if (res.ok) {
+                  return {
+                    status: 'BOOKING_CREATED' as const,
+                    bookingId: res.bookingId,
+                    bookingCode: res.bookingCode,
+                    bookingStatus: res.bookingStatus,
+                    redirectUrl: `/${locale}/bookings/${res.bookingId}/status`,
+                    capacityPreflight: res.capacityPreflight,
+                  }
                 }
-              }
 
-              return {
-                status: 'BOOKING_CREATED' as const,
-                bookingId: createdBooking.id,
-                redirectUrl: `/${locale}/bookings/${createdBooking.id}/status`,
+                if (res.status === 'AUTH_REQUIRED') {
+                  return {
+                    status: 'AUTH_REQUIRED' as const,
+                    redirectUrl: `/${locale}/auth?redirect=${encodeURIComponent(
+                      `/${locale}/experiences`,
+                    )}`,
+                    reason: res.reason,
+                    message: res.message,
+                  }
+                }
+
+                if (
+                  res.status === 'RATE_LIMITED' ||
+                  res.status === 'INTERNAL_ERROR'
+                ) {
+                  return {
+                    status: 'INTERNAL_ERROR' as const,
+                    reason: res.reason,
+                    message: res.message,
+                  }
+                }
+
+                return {
+                  status: res.status,
+                  reason: res.reason,
+                  message: res.message,
+                }
+              } catch {
+                return {
+                  status: 'INTERNAL_ERROR' as const,
+                  reason: 'BOOKING_REQUEST_FAILED',
+                  message:
+                    'Unable to create booking request right now. Please try again later.',
+                }
               }
             },
           ),
@@ -640,7 +680,10 @@ export const Route = createFileRoute('/api/concierge')({
             const scrubbedSummary = scrubPiiText(summary).scrubbedText
             const escalationRows = await withTenantContext(
               db,
-              { actorRole: authUserId ? 'traveler' : 'anonymous', userId: authUserId },
+              {
+                actorRole: authUserId ? 'traveler' : 'anonymous',
+                userId: authUserId,
+              },
               async (tx) => {
                 return tx
                   .insert(aiEscalations)
@@ -651,7 +694,10 @@ export const Route = createFileRoute('/api/concierge')({
                     summaryScrubbed: scrubbedSummary,
                     status: 'OPEN',
                   })
-                  .returning({ id: aiEscalations.id, status: aiEscalations.status })
+                  .returning({
+                    id: aiEscalations.id,
+                    status: aiEscalations.status,
+                  })
               },
             )
             const escalation = escalationRows.at(0)
@@ -707,7 +753,8 @@ Never expose PII. Before creating a booking, always invoke create_booking_reques
             })
         })
 
-        const sseResponse = toServerSentEventsResponse(stream)
+        const scrubbedStream = scrubAiStream(stream)
+        const sseResponse = toServerSentEventsResponse(scrubbedStream)
         if (setCookieHeader) {
           sseResponse.headers.append('Set-Cookie', setCookieHeader)
         }
