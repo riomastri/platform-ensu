@@ -10,12 +10,23 @@ import {
 } from '@encounter/ui'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
+import {
+  buildPublicSeoHeadLinks,
+  getPublicAppOriginFromMatches,
+} from '#/routes/$locale._public'
 import { getDestinationDetailFn } from '#/server/catalog.functions'
 
 export const Route = createFileRoute('/$locale/_public/destinations/$slug')({
   loader: async ({ params }) => {
     return getDestinationDetailFn({ data: { slug: params.slug } })
   },
+  head: ({ matches, match, params }) => ({
+    links: buildPublicSeoHeadLinks({
+      appOrigin: getPublicAppOriginFromMatches(matches),
+      pathname: match.pathname,
+      locale: params.locale,
+    }),
+  }),
   component: DestinationPageScreen,
 })
 

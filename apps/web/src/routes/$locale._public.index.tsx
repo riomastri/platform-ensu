@@ -11,6 +11,10 @@ import {
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { getMessages } from '#/lib/i18n'
+import {
+  buildPublicSeoHeadLinks,
+  getPublicAppOriginFromMatches,
+} from '#/routes/$locale._public'
 import { getHomepageCatalogFn } from '#/server/catalog.functions'
 
 export const Route = createFileRoute('/$locale/_public/')({
@@ -18,6 +22,13 @@ export const Route = createFileRoute('/$locale/_public/')({
     const locale: Locale = params.locale === 'id' ? 'id' : 'en'
     return getHomepageCatalogFn({ data: { locale } })
   },
+  head: ({ matches, match, params }) => ({
+    links: buildPublicSeoHeadLinks({
+      appOrigin: getPublicAppOriginFromMatches(matches),
+      pathname: match.pathname,
+      locale: params.locale,
+    }),
+  }),
   component: HomepageScreen,
 })
 

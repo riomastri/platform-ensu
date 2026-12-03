@@ -13,6 +13,10 @@ import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import {
+  buildPublicSeoHeadLinks,
+  getPublicAppOriginFromMatches,
+} from '#/routes/$locale._public'
 import { searchExperiencesFn } from '#/server/catalog.functions'
 
 const searchSchema = z.object({
@@ -33,6 +37,13 @@ export const Route = createFileRoute('/$locale/_public/experiences/')({
       },
     })
   },
+  head: ({ matches, match, params }) => ({
+    links: buildPublicSeoHeadLinks({
+      appOrigin: getPublicAppOriginFromMatches(matches),
+      pathname: match.pathname,
+      locale: params.locale,
+    }),
+  }),
   component: SearchResultsScreen,
 })
 

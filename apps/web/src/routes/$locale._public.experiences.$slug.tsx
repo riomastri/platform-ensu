@@ -15,6 +15,10 @@ import {
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 
+import {
+  buildPublicSeoHeadLinks,
+  getPublicAppOriginFromMatches,
+} from '#/routes/$locale._public'
 import { createBookingRequestFn } from '#/server/booking.functions'
 import { getExperienceDetailFn } from '#/server/catalog.functions'
 
@@ -22,6 +26,13 @@ export const Route = createFileRoute('/$locale/_public/experiences/$slug')({
   loader: async ({ params }) => {
     return getExperienceDetailFn({ data: { slug: params.slug } })
   },
+  head: ({ matches, match, params }) => ({
+    links: buildPublicSeoHeadLinks({
+      appOrigin: getPublicAppOriginFromMatches(matches),
+      pathname: match.pathname,
+      locale: params.locale,
+    }),
+  }),
   component: ExperienceDetailScreen,
 })
 

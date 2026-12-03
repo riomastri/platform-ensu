@@ -13,6 +13,10 @@ import {
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 
+import {
+  buildPublicSeoHeadLinks,
+  getPublicAppOriginFromMatches,
+} from '#/routes/$locale._public'
 import { getItineraryProductDetailFn } from '#/server/catalog.functions'
 import { createItineraryOrderCheckoutFn } from '#/server/itineraries.functions'
 
@@ -20,6 +24,13 @@ export const Route = createFileRoute('/$locale/_public/itineraries/$slug')({
   loader: async ({ params }) => {
     return getItineraryProductDetailFn({ data: { slug: params.slug } })
   },
+  head: ({ matches, match, params }) => ({
+    links: buildPublicSeoHeadLinks({
+      appOrigin: getPublicAppOriginFromMatches(matches),
+      pathname: match.pathname,
+      locale: params.locale,
+    }),
+  }),
   component: ItineraryProductDetailScreen,
 })
 
