@@ -208,9 +208,10 @@ export async function handleDokuReconcileJob(
         statusResult.amountIdr === BigInt(lockedPayment.expectedIdr)
 
       if (normalizedCurrency !== 'IDR' || !isExactAmount) {
-        const receivedIdr = hasValidAmount
-          ? Number(statusResult.amountIdr)
-          : null
+        const receivedIdr =
+          normalizedCurrency === 'IDR' && hasValidAmount
+            ? Number(statusResult.amountIdr)
+            : null
 
         await tx
           .update(payments)

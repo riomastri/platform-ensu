@@ -612,6 +612,7 @@ describe('handleWisePollMutationsJob', () => {
     expect(hBadCurrency.state.payments[0]?.paymentStatus).toBe(
       'MANUAL_REVIEW_CURRENCY_MISMATCH',
     )
+    expect(hBadCurrency.state.payments[0]?.actualReceivedIdr).toBeNull()
     expect(hBadCurrency.state.bookings[0]?.bookingStatus).toBe(
       'AWAITING_PAYMENT',
     )

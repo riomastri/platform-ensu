@@ -556,6 +556,7 @@ describe('handleDokuReconcileJob', () => {
     expect(h.state.payments[0]?.paymentStatus).toBe(
       'MANUAL_REVIEW_CURRENCY_MISMATCH',
     )
+    expect(h.state.payments[0]?.actualReceivedIdr).toBeNull()
     expect(h.state.bookings[0]?.bookingStatus).toBe('AWAITING_PAYMENT')
     expect(h.state.enqueuedJobs).toHaveLength(0)
   })
@@ -1434,6 +1435,7 @@ describe('handleDokuReconcileJob — itinerary-order reconciliation (TASK 25.4.6
     expect(h.state.payments[0]?.paymentStatus).toBe(
       'MANUAL_REVIEW_CURRENCY_MISMATCH',
     )
+    expect(h.state.payments[0]?.actualReceivedIdr).toBeNull()
     expect(h.state.itineraryOrders[0]?.orderStatus).toBe('PENDING_PAYMENT')
     expect(h.state.ledgerRows).toHaveLength(0)
     expect(h.state.enqueuedJobs).toHaveLength(0)

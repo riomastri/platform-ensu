@@ -122,7 +122,10 @@ export async function handleWisePollMutationsJob(
           .update(payments)
           .set({
             paymentReconciliationStatus: 'MANUAL_REVIEW',
-            actualReceivedIdr: isValidAmount ? matchedMutation.amountIdr : null,
+            actualReceivedIdr:
+              isValidCurrency && isValidAmount
+                ? matchedMutation.amountIdr
+                : null,
             paymentStatus: !isValidCurrency
               ? 'MANUAL_REVIEW_CURRENCY_MISMATCH'
               : 'MANUAL_REVIEW_INVALID_AMOUNT',
