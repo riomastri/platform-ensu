@@ -12,6 +12,9 @@ describe('sanitizeSameOriginRedirect', () => {
     expect(sanitizeSameOriginRedirect('/auth?next=%2Fbookings')).toBe(
       '/auth?next=%2Fbookings',
     )
+    expect(sanitizeSameOriginRedirect('/auth?next=%252Fbookings')).toBe(
+      '/auth?next=%252Fbookings',
+    )
   })
 
   it('rejects undefined, empty, and whitespace-only values', () => {
@@ -36,9 +39,11 @@ describe('sanitizeSameOriginRedirect', () => {
     expect(sanitizeSameOriginRedirect('/%2F%2Fevil.com')).toBe('/')
     expect(sanitizeSameOriginRedirect('/%2e%2e//evil.com')).toBe('/')
     expect(sanitizeSameOriginRedirect('/.%2f/evil.com')).toBe('/')
-    expect(sanitizeSameOriginRedirect('/%252f%252fevil.com')).not.toBe(
-      '//evil.com',
-    )
+    expect(sanitizeSameOriginRedirect('/%252f%252fevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%255c%255cevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%25252f%25252fevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%25255c%25255cevil.com')).toBe('/')
+    expect(sanitizeSameOriginRedirect('/%252F%255Cevil.com')).toBe('/')
     expect(sanitizeSameOriginRedirect('/%ZZ')).toBe('/')
     expect(sanitizeSameOriginRedirect('/%E0%A4%A')).toBe('/')
   })

@@ -1,5 +1,5 @@
 const DUMMY_ORIGIN = 'https://ensu.local'
-const ENCODED_SEPARATOR_RE = /%(?:2f|5c)/i
+const ENCODED_SEPARATOR_RE = /%(?:25)*(?:2f|5c)/i
 
 function hasAsciiControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
