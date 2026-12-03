@@ -1,24 +1,53 @@
 import { Link, Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 
+import { isNoIndexPath, toPublicPathname } from '#/lib/routing-i18n'
+import { sanitizeSameOriginRedirect } from '#/lib/safe-redirect'
 import { getCurrentSessionFn } from '#/server/auth.functions'
+
+function buildPortalReturnLocation(location?: {
+  pathname?: string
+  searchStr?: string
+  hash?: string
+}): string {
+  if (!location?.pathname) {
+    return '/'
+  }
+  const publicPathname = toPublicPathname(location.pathname)
+  const search = location.searchStr ?? ''
+  const rawHash =
+    typeof window !== 'undefined'
+      ? window.location.hash || location.hash || ''
+      : location.hash || ''
+  const hash = !rawHash || rawHash === '#' ? '' : rawHash.startsWith('#') ? rawHash : `#${rawHash}`
+  return sanitizeSameOriginRedirect(`${publicPathname}${search}${hash}`, '/')
+}
 
 export const Route = createFileRoute('/_admin')({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const session = await getCurrentSessionFn()
     if (!session) {
       throw redirect({
         to: '/$locale/auth',
-        params: { locale: 'id' },
+        params: { locale: 'en' },
+        search: { redirect: buildPortalReturnLocation(location) },
       })
     }
     if (!['admin', 'travel_ops', 'cs'].includes(session.user.role)) {
       throw redirect({
         to: '/$locale',
-        params: { locale: 'id' },
+        params: { locale: 'en' },
       })
     }
     return { session }
+  },
+  head: ({ matches, match }) => {
+    const leafPathname = matches.at(-1)?.pathname ?? match.pathname
+    return isNoIndexPath(toPublicPathname(leafPathname))
+      ? {
+          meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+        }
+      : {}
   },
   component: AdminLayout,
 })
