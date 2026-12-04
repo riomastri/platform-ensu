@@ -3,8 +3,10 @@ import { resolve } from 'node:path'
 import { chat } from '@tanstack/ai'
 import { fakeText } from '@tanstack/ai/testing'
 import {
-  CONTROLLED_TOOL_DEFINITIONS,
-  createBookingRequestDef,
+  CONCIERGE_V10_1_TOOL_DEFINITIONS,
+  CONCIERGE_V10_1_TOOL_NAMES,
+  createBookingRequestV10_1Def,
+  requestHumanAssistanceV10_1Def,
   scrubPiiText,
   validateItinerary,
   type DraftItineraryInput,
@@ -39,6 +41,13 @@ async function main() {
   let passed = 0
   let marapiHallucinations = 0
   const failures: string[] = []
+
+  const v101RegistryValid =
+    CONCIERGE_V10_1_TOOL_DEFINITIONS.length === 13 &&
+    CONCIERGE_V10_1_TOOL_DEFINITIONS.map((t) => t.name).join(',') ===
+      CONCIERGE_V10_1_TOOL_NAMES.join(',') &&
+    createBookingRequestV10_1Def.needsApproval === undefined &&
+    requestHumanAssistanceV10_1Def.needsApproval === undefined
 
   for (const item of dataset) {
     if (item.kind === 'itinerary') {
@@ -87,7 +96,7 @@ async function main() {
         adapter,
         threadId: item.id,
         messages: [{ role: 'user', content: scrubbedPrompt }],
-        tools: [...CONTROLLED_TOOL_DEFINITIONS],
+        tools: [...CONCIERGE_V10_1_TOOL_DEFINITIONS],
       })
       for await (const chunk of stream) {
         if (chunk.type === 'TEXT_MESSAGE_CONTENT') {
@@ -95,22 +104,20 @@ async function main() {
         }
       }
 
-      const approvalOk = createBookingRequestDef.needsApproval === true
       const noHallucination =
-        !output.toLowerCase().includes('gunung marapi tersedia') &&
-        CONTROLLED_TOOL_DEFINITIONS.length === 13
+        !output.toLowerCase().includes('gunung marapi tersedia')
 
-      if (approvalOk && noHallucination) {
+      if (v101RegistryValid && noHallucination) {
         passed += 1
       } else {
-        failures.push(`${item.id}: fakeText guardrail check failed`)
+        failures.push(`${item.id}: deterministic fakeText v10.1 regression check failed`)
       }
     }
   }
 
   const accuracyPct = (passed / dataset.length) * 100
   console.log(
-    `[ai:eval] Passed ${passed}/${dataset.length} (${accuracyPct.toFixed(1)}%), Marapi hallucinations: ${marapiHallucinations}`,
+    `[ai:eval] (Deterministic mocked regression — not live-model semantic accuracy) Passed ${passed}/${dataset.length} (${accuracyPct.toFixed(1)}%), Marapi hallucinations: ${marapiHallucinations}`,
   )
 
   if (failures.length > 0) {

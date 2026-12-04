@@ -141,8 +141,8 @@
         "@encounter/domain": "workspace:*",
         "@encounter/shared": "workspace:*",
         "@tanstack/ai": "^1.8.0",
-        "@tanstack/ai-cloudflare": "latest",
-        "@tanstack/ai-openai": "latest",
+        "@tanstack/ai-cloudflare": "1.2.1",
+        "@tanstack/ai-openai": "1.2.0",
         "drizzle-orm": "^0.45.1",
       },
       "devDependencies": {
@@ -150,6 +150,7 @@
         "@types/node": "^26.6.11",
         "eslint": "^9.20.0",
         "typescript": "^6.0.2",
+        "vitest": "^5.1.2",
       },
     },
     "packages/shared": {
