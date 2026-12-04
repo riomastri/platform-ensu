@@ -3,8 +3,6 @@ import {
   bookingStatusAuditLogs,
   bookings,
   db,
-  experiences,
-  suppliers,
   withTenantContext,
 } from '@encounter/db'
 import { canSupplierEditCapacityBasis } from '@encounter/domain/catalog'
@@ -15,11 +13,12 @@ import {
 import { maskContactDetailsBeforeConfirmed } from '@encounter/domain/supplier'
 import { ACTIVE_CAPACITY_BOOKING_STATUSES } from '@encounter/shared'
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { enqueueJobInTx } from '#/lib/boss.server'
 import { requireSupplierActor } from './session.server'
+import { loadSupplierDashboardTx } from './supplier-projections.server'
 import {
   SupplierConfirmationError,
   confirmSupplierBookingCore,
@@ -32,53 +31,8 @@ export const getSupplierDashboardFn = createServerFn({ method: 'GET' }).handler(
     return withTenantContext(
       db,
       { actorRole: 'supplier', userId: actor.userId, supplierId },
-      async (tx) => {
-        const supplierRows = await tx
-          .select()
-          .from(suppliers)
-          .where(eq(suppliers.id, supplierId))
-          .limit(1)
-        const supplier = supplierRows.at(0)
-
-        const supplierExperiences = await tx
-          .select()
-          .from(experiences)
-          .where(eq(experiences.supplierId, supplierId))
-
-        const supplierBookings = await tx
-          .select()
-          .from(bookings)
-          .where(eq(bookings.supplierId, supplierId))
-          .orderBy(desc(bookings.createdAt))
-          .limit(50)
-
-        const maskedBookings = supplierBookings.map((b) => ({
-          ...b,
-          travelerContact: maskContactDetailsBeforeConfirmed(b.bookingStatus, {
-            email: 'traveler@masked.local',
-            phone: '+62811000000',
-            whatsapp: '+62811000000',
-          }),
-        }))
-
-        const expIds = supplierExperiences.map((e) => e.id)
-        const schedules =
-          expIds.length > 0
-            ? await tx
-                .select()
-                .from(availabilitySchedules)
-                .where(inArray(availabilitySchedules.experienceId, expIds))
-                .orderBy(asc(availabilitySchedules.serviceDate))
-                .limit(60)
-            : []
-
-        return {
-          supplier: supplier ?? null,
-          experiences: supplierExperiences,
-          bookings: maskedBookings,
-          schedules,
-        }
-      },
+      // Explicit supplier projection (no settlement credentials): see supplier-projections.server.ts
+      (tx) => loadSupplierDashboardTx(tx, supplierId),
     )
   },
 )

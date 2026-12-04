@@ -2,7 +2,7 @@ import '@tanstack/react-start/server-only'
 
 import {
   account,
-  db,
+  getAuthDb,
   invitation,
   member,
   organization,
@@ -22,7 +22,7 @@ function createAuth() {
     appName: process.env.APP_TITLE?.trim() || 'Platform Encounter Sumatra',
     baseURL: getBetterAuthUrl(),
     secret: getBetterAuthSecret(),
-    database: drizzleAdapter(db, {
+    database: drizzleAdapter(getAuthDb(), {
       provider: 'pg',
       schema: {
         user,

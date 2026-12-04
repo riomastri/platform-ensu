@@ -1,21 +1,19 @@
-import {
-  db,
-  experiences,
-  supplierKybDocs,
-  suppliers,
-  withTenantContext,
-} from '@encounter/db'
+import { db, experiences, withTenantContext } from '@encounter/db'
 import {
   validateExperienceCapacityBasis,
   validateUrgentSlaConfig,
 } from '@encounter/domain/catalog'
 import { createPrivateR2PresignedUrl } from '@encounter/integrations/cloudflare-r2'
 import { createServerFn } from '@tanstack/react-start'
-import { desc, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { enqueueJobInTx } from '#/lib/boss.server'
 import { requireStaffRole } from './session.server'
+import {
+  loadAdminCatalogTx,
+  updateSupplierKybTx,
+} from './supplier-projections.server'
 
 export const getAdminCatalogFn = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -24,31 +22,7 @@ export const getAdminCatalogFn = createServerFn({ method: 'GET' }).handler(
     return withTenantContext(
       db,
       { actorRole: actor.role, userId: actor.userId },
-      async (tx) => {
-        const [allExperiences, allSuppliers, kybDocs] = await Promise.all([
-          tx
-            .select()
-            .from(experiences)
-            .orderBy(desc(experiences.createdAt))
-            .limit(100),
-          tx
-            .select()
-            .from(suppliers)
-            .orderBy(desc(suppliers.createdAt))
-            .limit(100),
-          tx
-            .select()
-            .from(supplierKybDocs)
-            .orderBy(desc(supplierKybDocs.createdAt))
-            .limit(100),
-        ])
-
-        return {
-          experiences: allExperiences,
-          suppliers: allSuppliers,
-          kybDocs,
-        }
-      },
+      (tx) => loadAdminCatalogTx(tx),
     )
   },
 )
@@ -100,18 +74,8 @@ export const approveSupplierKybFn = createServerFn({ method: 'POST' })
     return withTenantContext(
       db,
       { actorRole: 'admin', userId: actor.userId },
-      async (tx) => {
-        const [updated] = await tx
-          .update(suppliers)
-          .set({
-            kybStatus: data.kybStatus,
-            isActive: data.isActive,
-            isUrgentApproved: data.isUrgentApproved,
-          })
-          .where(eq(suppliers.id, data.supplierId))
-          .returning()
-        return updated
-      },
+      // Minimal return ({ id }): never echo the full supplier row.
+      (tx) => updateSupplierKybTx(tx, data),
     )
   })
 

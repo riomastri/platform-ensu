@@ -673,7 +673,10 @@ describe('Phase 7 /sitemap.xml server route and middleware integration', () => {
     expect(getRes.headers.get('vary')).toBeNull()
     expect(withTenantContextMock).toHaveBeenCalledWith(
       expect.anything(),
-      { actorRole: 'anonymous' },
+      {
+        actorRole: 'anonymous',
+        visitorSessionHash: expect.stringMatching(/^[0-9a-f]{64}$/),
+      },
       expect.any(Function),
     )
 

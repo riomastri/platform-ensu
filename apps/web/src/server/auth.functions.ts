@@ -1,9 +1,8 @@
-import { db, member, suppliers, withTenantContext } from '@encounter/db'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { and, eq } from 'drizzle-orm'
 
 import { getAuth } from '#/lib/auth.server'
+import { resolveSupplierMembershipForUser } from './session.server'
 
 export const getCurrentSessionFn = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -38,23 +37,8 @@ export const getSupplierMembershipFn = createServerFn({
     (sessionData.session as { activeOrganizationId?: string | null })
       .activeOrganizationId ?? null
 
-  return withTenantContext(db, { actorRole: 'admin' }, async (tx) => {
-    const rows = await tx
-      .select({
-        organizationId: member.organizationId,
-        supplierId: suppliers.id,
-      })
-      .from(member)
-      .innerJoin(suppliers, eq(suppliers.organizationId, member.organizationId))
-      .where(
-        and(
-          eq(member.userId, sessionData.user.id),
-          activeOrganizationId
-            ? eq(member.organizationId, activeOrganizationId)
-            : undefined,
-        ),
-      )
-      .limit(1)
-    return rows.at(0) ?? null
-  })
+  return resolveSupplierMembershipForUser(
+    sessionData.user.id,
+    activeOrganizationId,
+  )
 })

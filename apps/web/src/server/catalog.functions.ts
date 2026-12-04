@@ -15,10 +15,15 @@ import { createServerFn } from '@tanstack/react-start'
 import { and, asc, desc, eq, gte, ilike, or } from 'drizzle-orm'
 import { z } from 'zod'
 
+import { resolveAnonymousVisitorHash } from './visitor-session.server'
+
 export const getHomepageCatalogFn = createServerFn({ method: 'GET' })
   .validator(z.object({ locale: z.enum(['id', 'en']) }))
   .handler(async ({ data }) => {
-    return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
+    return withTenantContext(
+      db,
+      { actorRole: 'anonymous', visitorSessionHash: resolveAnonymousVisitorHash() },
+      async (tx) => {
       const [featuredExperiences, featuredRegions, featuredItineraries] =
         await Promise.all([
           tx
@@ -58,7 +63,10 @@ export const searchExperiencesFn = createServerFn({ method: 'GET' })
     }),
   )
   .handler(async ({ data }) => {
-    return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
+    return withTenantContext(
+      db,
+      { actorRole: 'anonymous', visitorSessionHash: resolveAnonymousVisitorHash() },
+      async (tx) => {
       const rows = await tx
         .select()
         .from(experiences)
@@ -89,7 +97,10 @@ export const searchExperiencesFn = createServerFn({ method: 'GET' })
 export const getDestinationDetailFn = createServerFn({ method: 'GET' })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
-    return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
+    return withTenantContext(
+      db,
+      { actorRole: 'anonymous', visitorSessionHash: resolveAnonymousVisitorHash() },
+      async (tx) => {
       const regionRows = await tx
         .select()
         .from(regions)
@@ -142,7 +153,10 @@ export const getDestinationDetailFn = createServerFn({ method: 'GET' })
 export const getExperienceDetailFn = createServerFn({ method: 'GET' })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
-    return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
+    return withTenantContext(
+      db,
+      { actorRole: 'anonymous', visitorSessionHash: resolveAnonymousVisitorHash() },
+      async (tx) => {
       const expRows = await tx
         .select()
         .from(experiences)
@@ -195,7 +209,10 @@ export const getExperienceDetailFn = createServerFn({ method: 'GET' })
 export const getItineraryProductDetailFn = createServerFn({ method: 'GET' })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
-    return withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
+    return withTenantContext(
+      db,
+      { actorRole: 'anonymous', visitorSessionHash: resolveAnonymousVisitorHash() },
+      async (tx) => {
       const productRows = await tx
         .select()
         .from(itineraryProducts)
