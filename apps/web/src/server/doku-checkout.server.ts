@@ -1,20 +1,10 @@
-import { randomUUID } from 'node:crypto'
-
 import {
-  bookings,
   db,
-  itineraryOrders,
-  paymentFeeConfigs,
-  payments,
-  suppliers,
   withTenantContext,
-  type DbClient,
 } from '@encounter/db'
-import { reserveItineraryCreditTx, releaseItineraryCreditTx } from '@encounter/domain/itineraries'
-import {
-  computeCreditCap3p,
-  getAllowedDokuChannels,
-} from '@encounter/domain/payments'
+import type { DbClient } from '@encounter/db'
+import { ItineraryCreditError } from '@encounter/domain/itineraries'
+import { getAllowedDokuChannels } from '@encounter/domain/payments'
 import {
   RATE_LIMIT_POLICIES,
   consumePgRateLimitTx,
@@ -23,11 +13,10 @@ import {
   DokuCheckoutApiError,
   DokuConfigurationError,
   dokuPaymentGateway,
-  type PaymentGatewayPort,
 } from '@encounter/integrations/doku'
-import { MIN_ITINERARY_CREDIT_THRESHOLD_IDR } from '@encounter/shared'
+import type { PaymentGatewayPort } from '@encounter/integrations/doku'
 import type { DokuSettlementMode } from '@encounter/shared'
-import { and, eq } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 
 export class CheckoutConflictError extends Error {
   constructor(message: string) {
@@ -40,6 +29,39 @@ export class CheckoutEligibilityError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'CheckoutEligibilityError'
+  }
+}
+
+/**
+ * Minimal DOKU settlement target resolved through the SECURITY DEFINER function
+ * public.get_doku_settlement_for_booking(). app_web/app_staff have no direct
+ * SELECT privilege on these columns. NEVER return this from a browser-facing
+ * server function.
+ */
+export interface DokuSettlementTarget {
+  bankAccountSettlementId: string | null
+  dokuSubAccountProfileId: string | null
+}
+
+type DokuCheckoutTx = Parameters<Parameters<DbClient['transaction']>[0]>[0]
+
+async function loadDokuSettlementForBookingTx(
+  tx: DokuCheckoutTx,
+  bookingId: string,
+): Promise<DokuSettlementTarget> {
+  const result = await tx.execute<{
+    bank_account_settlement_id: string | null
+    doku_sub_account_profile_id: string | null
+  }>(
+    sql`SELECT bank_account_settlement_id, doku_sub_account_profile_id FROM public.get_doku_settlement_for_booking(${bookingId}::uuid)`,
+  )
+  const row = result.rows.at(0)
+  if (!row) {
+    throw new CheckoutEligibilityError('DOKU settlement target is unavailable.')
+  }
+  return {
+    bankAccountSettlementId: row.bank_account_settlement_id,
+    dokuSubAccountProfileId: row.doku_sub_account_profile_id,
   }
 }
 
@@ -98,6 +120,40 @@ function isBlockingPayment(payment: {
     payment.paymentStatus === 'FAILED'
   )
 }
+void isBlockingPayment
+
+function extractPgErrorMessage(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return ''
+  const maybe = error as { message?: unknown; cause?: { message?: unknown } }
+  const causeMsg = typeof maybe.cause?.message === 'string' ? maybe.cause.message : ''
+  const msg = typeof maybe.message === 'string' ? maybe.message : ''
+  return causeMsg || msg
+}
+
+function mapPrepareCheckoutError(error: unknown): never {
+  if (isPgUniqueViolation(error)) {
+    throw new CheckoutConflictError(
+      'Concurrent checkout attempt already exists for this booking.',
+    )
+  }
+  const msg = extractPgErrorMessage(error)
+  if (msg.includes('CHECKOUT_ELIGIBILITY:')) {
+    throw new CheckoutEligibilityError(
+      msg.split('CHECKOUT_ELIGIBILITY:')[1]?.trim() || 'Booking is not awaiting payment.',
+    )
+  }
+  if (msg.includes('CHECKOUT_CONFLICT:')) {
+    throw new CheckoutConflictError(
+      msg.split('CHECKOUT_CONFLICT:')[1]?.trim() || 'Checkout conflict.',
+    )
+  }
+  if (msg.includes('ITINERARY_CREDIT_ERROR:')) {
+    throw new ItineraryCreditError(
+      msg.split('ITINERARY_CREDIT_ERROR:')[1]?.trim() || 'Itinerary credit error.',
+    )
+  }
+  throw error
+}
 
 export function classifyDokuCheckoutFailure(
   error: unknown,
@@ -139,65 +195,10 @@ export async function compensateDefinitiveDokuFailureCore(
     dbClient,
     { actorRole: 'traveler', userId: actor.userId },
     async (tx) => {
-      const paymentRows = await tx
-        .select()
-        .from(payments)
-        .where(eq(payments.id, input.paymentId))
-        .for('update')
-        .limit(1)
-      const payment = paymentRows.at(0)
-
-      if (
-        !payment ||
-        payment.provider !== 'doku' ||
-        payment.bookingId !== input.bookingId ||
-        payment.paymentReconciliationStatus !== 'PENDING'
-      ) {
-        return { compensated: false }
-      }
-
-      const bookingRows = await tx
-        .select()
-        .from(bookings)
-        .where(
-          and(
-            eq(bookings.id, input.bookingId),
-            eq(bookings.userId, actor.userId),
-          ),
-        )
-        .for('update')
-        .limit(1)
-      const booking = bookingRows.at(0)
-
-      if (!booking || booking.bookingStatus !== 'AWAITING_PAYMENT') {
-        return { compensated: false }
-      }
-
-      await tx
-        .update(payments)
-        .set({
-          paymentReconciliationStatus: 'REJECTED',
-          paymentStatus: 'FAILED',
-        })
-        .where(
-          and(
-            eq(payments.id, payment.id),
-            eq(payments.paymentReconciliationStatus, 'PENDING'),
-          ),
-        )
-
-      const creditRelease = await releaseItineraryCreditTx(tx, booking.id)
-      if (creditRelease.released) {
-        await tx
-          .update(bookings)
-          .set({
-            pdfCreditAppliedIdr: 0,
-            netPayableIdr: booking.grossTotalIdr,
-          })
-          .where(eq(bookings.id, booking.id))
-      }
-
-      return { compensated: true }
+      const result = await tx.execute<{ compensated: boolean }>(
+        sql`SELECT public.compensate_definitive_doku_failure(${input.paymentId}::uuid, ${input.bookingId}::uuid) AS compensated`,
+      )
+      return { compensated: Boolean(result.rows.at(0)?.compensated) }
     },
   )
 }
@@ -212,51 +213,17 @@ export async function persistCheckoutResponseCore(
   deps?: Pick<DokuCheckoutDeps, 'dbClient'>,
 ): Promise<void> {
   const dbClient = deps?.dbClient ?? db
+  const expiresAtIso = input.checkoutExpiresAt
+    ? input.checkoutExpiresAt.toISOString()
+    : null
 
   await withTenantContext(
     dbClient,
     { actorRole: 'traveler', userId: actor.userId },
     async (tx) => {
-      const lockedRows = await tx
-        .select()
-        .from(payments)
-        .where(eq(payments.id, input.paymentId))
-        .for('update')
-        .limit(1)
-      const locked = lockedRows.at(0)
-      if (!locked) return
-
-      if (locked.paymentReconciliationStatus === 'PENDING') {
-        await tx
-          .update(payments)
-          .set({
-            paymentStatus:
-              locked.paymentStatus === 'CREATING_SESSION'
-                ? 'INITIATED'
-                : locked.paymentStatus,
-            checkoutUrl: input.checkoutUrl,
-            ...(input.checkoutExpiresAt !== undefined
-              ? { checkoutExpiresAt: input.checkoutExpiresAt }
-              : {}),
-          })
-          .where(eq(payments.id, locked.id))
-        return
-      }
-
-      // If a concurrent webhook already moved the payment to MATCHED/MANUAL_REVIEW/REJECTED,
-      // never regress status or reconciliation state; only fill missing harmless checkout metadata.
-      if (!locked.checkoutUrl) {
-        await tx
-          .update(payments)
-          .set({
-            checkoutUrl: input.checkoutUrl,
-            ...(input.checkoutExpiresAt !== undefined &&
-            !locked.checkoutExpiresAt
-              ? { checkoutExpiresAt: input.checkoutExpiresAt }
-              : {}),
-          })
-          .where(eq(payments.id, locked.id))
-      }
+      await tx.execute(
+        sql`SELECT public.persist_doku_checkout_response(${input.paymentId}::uuid, ${input.checkoutUrl}, ${expiresAtIso}::timestamptz)`,
+      )
     },
   )
 }
@@ -286,8 +253,12 @@ export async function initiateDokuCheckoutCore(
         idempotencyKey: string
         netPayable: number
         existingCheckoutUrl: string | null
-        booking: typeof bookings.$inferSelect
-        supplier: typeof suppliers.$inferSelect | null
+        booking: {
+          id: string
+          operatorTier: '1P' | '3P'
+          supplierNetIdr: number
+        }
+        settlement: DokuSettlementTarget | null
       }
 
   try {
@@ -306,224 +277,63 @@ export async function initiateDokuCheckoutCore(
           }
         }
 
-        // Lock existing payment rows FIRST (before booking row) to match
-        // finalizeBookingPaymentTx lock order: payments -> bookings -> itinerary_orders.
-        let existingPayments = await tx
-          .select()
-          .from(payments)
-          .where(eq(payments.bookingId, input.bookingId))
-          .for('update')
-
-        const bookingRows = await tx
-          .select()
-          .from(bookings)
-          .where(
-            and(
-              eq(bookings.id, input.bookingId),
-              eq(bookings.userId, actor.userId),
-            ),
-          )
-          .for('update')
-          .limit(1)
-        const booking = bookingRows.at(0)
-
-        if (!booking || booking.bookingStatus !== 'AWAITING_PAYMENT') {
-          throw new CheckoutEligibilityError(
-            'Booking is not awaiting payment.',
-          )
-        }
-
-        // Recheck payments after acquiring booking lock if none were visible before.
-        if (existingPayments.length === 0) {
-          existingPayments = await tx
-            .select()
-            .from(payments)
-            .where(eq(payments.bookingId, booking.id))
-            .for('update')
-        }
-
-        const blockingPayment = existingPayments.find(isBlockingPayment)
-
-        const supRows = await tx
-          .select()
-          .from(suppliers)
-          .where(eq(suppliers.id, booking.supplierId))
-          .limit(1)
-        const supplier = supRows.at(0) ?? null
-
-        if (blockingPayment) {
-          if (blockingPayment.provider !== 'doku') {
-            throw new CheckoutConflictError(
-              'An active payment with another provider already exists for this booking.',
-            )
-          }
-
-          if (blockingPayment.paymentReconciliationStatus === 'MATCHED') {
-            throw new CheckoutConflictError(
-              'Payment for this booking has already been matched.',
-            )
-          }
-
-          if (blockingPayment.paymentReconciliationStatus === 'MANUAL_REVIEW') {
-            throw new CheckoutConflictError(
-              'Payment for this booking is under manual review.',
-            )
-          }
-
-          if (blockingPayment.paymentReconciliationStatus === 'REJECTED') {
-            throw new CheckoutConflictError(
-              'A previous payment attempt is expired or closed and blocks new checkout.',
-            )
-          }
-
-          // Existing PENDING DOKU attempt: verify credit parameters match.
-          const reservedOrders = await tx
-            .select()
-            .from(itineraryOrders)
-            .where(
-              and(
-                eq(itineraryOrders.creditedToBookingId, booking.id),
-                eq(itineraryOrders.creditStatus, 'RESERVED'),
-              ),
-            )
-            .limit(1)
-          const reservedOrder = reservedOrders.at(0)
-
-          if (reservedOrder || booking.pdfCreditAppliedIdr > 0) {
-            if (
-              !input.applyItineraryOrderId ||
-              (reservedOrder &&
-                input.applyItineraryOrderId !== reservedOrder.id)
-            ) {
-              throw new CheckoutConflictError(
-                'Existing checkout attempt already has a different itinerary credit applied.',
-              )
-            }
-          } else if (input.applyItineraryOrderId) {
-            throw new CheckoutConflictError(
-              'Existing checkout attempt was created without itinerary credit.',
-            )
-          }
-
-          const isUrlExpired =
-            blockingPayment.checkoutExpiresAt !== null &&
-            blockingPayment.checkoutExpiresAt.getTime() <= now.getTime()
-
-          if (blockingPayment.checkoutUrl && !isUrlExpired) {
-            return {
-              mode: 'REUSE_URL' as const,
-              paymentId: blockingPayment.id,
-              checkoutUrl: blockingPayment.checkoutUrl,
-            }
-          }
-
-          if (!blockingPayment.gatewayReference) {
-            throw new CheckoutConflictError(
-              'Existing pending DOKU payment is missing gateway reference.',
-            )
-          }
-
-          return {
-            mode: 'CALL_DOKU' as const,
-            paymentId: blockingPayment.id,
-            gatewayReference: blockingPayment.gatewayReference,
-            idempotencyKey: blockingPayment.idempotencyKey,
-            netPayable: blockingPayment.expectedIdr,
-            existingCheckoutUrl: blockingPayment.checkoutUrl,
-            booking,
-            supplier,
-          }
-        }
-
-        // No blocking payment exists: create a brand-new attempt.
-        let pdfCreditAppliedIdr = booking.pdfCreditAppliedIdr
-        if (
-          input.applyItineraryOrderId &&
-          booking.grossTotalIdr >= MIN_ITINERARY_CREDIT_THRESHOLD_IDR
-        ) {
-          const feeConfigs = await tx
-            .select()
-            .from(paymentFeeConfigs)
-            .where(eq(paymentFeeConfigs.isEnabledOnCheckout, true))
-
-          const cap =
-            booking.operatorTier === '1P'
-              ? booking.grossTotalIdr
-              : computeCreditCap3p({
-                  platformGrossCommissionIdr: booking.platformCommissionIdr,
-                  grossTotalIdr: booking.grossTotalIdr,
-                  feeConfigs: feeConfigs.map((c) => ({
-                    methodCode: c.methodCode,
-                    isEnabledOnCheckout: c.isEnabledOnCheckout,
-                    isRateConfirmed: c.isRateConfirmed,
-                    mdrPctBps: c.mdrPctBps,
-                    fixedFeeIdr: c.fixedFeeIdr,
-                    vatOnFeeBps: c.vatOnFeeBps,
-                  })),
-                })
-
-          if (cap > 0) {
-            await reserveItineraryCreditTx(tx, {
-              orderId: input.applyItineraryOrderId,
-              userId: actor.userId,
-              bookingId: booking.id,
-              grossTotalIdr: booking.grossTotalIdr,
-            })
-            pdfCreditAppliedIdr = Math.min(210_000, cap)
-            await tx
-              .update(bookings)
-              .set({
-                pdfCreditAppliedIdr,
-                netPayableIdr: Math.max(
-                  0,
-                  booking.grossTotalIdr - pdfCreditAppliedIdr,
-                ),
-              })
-              .where(eq(bookings.id, booking.id))
-          }
-        }
-
-        const netPayable = Math.max(
-          0,
-          booking.grossTotalIdr - pdfCreditAppliedIdr,
+        const prepRes = await tx.execute<{
+          mode: 'REUSE_URL' | 'CALL_DOKU'
+          payment_id: string
+          gateway_reference: string | null
+          idempotency_key: string | null
+          net_payable_idr: string | number | null
+          existing_checkout_url: string | null
+          checkout_url: string | null
+          operator_tier: '1P' | '3P' | null
+          supplier_net_idr: string | number | null
+        }>(
+          sql`SELECT mode, payment_id, gateway_reference, idempotency_key, net_payable_idr, existing_checkout_url, checkout_url, operator_tier, supplier_net_idr
+              FROM public.prepare_doku_booking_checkout(
+                ${input.bookingId}::uuid,
+                ${input.applyItineraryOrderId ?? null}::uuid,
+                ${allowedChannels.join(',')},
+                ${now.toISOString()}::timestamptz
+              )`,
         )
-        const paymentId = randomUUID()
-        const gatewayReference = buildDokuAttemptGatewayReference(paymentId)
-        const idempotencyKey = buildDokuAttemptIdempotencyKey(paymentId)
 
-        await tx.insert(payments).values({
-          id: paymentId,
-          bookingId: booking.id,
-          provider: 'doku',
-          paymentChannel: allowedChannels.join(','),
-          gatewayReference,
-          idempotencyKey,
-          splitSettlementStatus:
-            booking.operatorTier === '3P' ? 'PENDING_CONFIG' : 'NOT_APPLICABLE',
-          expectedIdr: netPayable,
-          paymentReconciliationStatus: 'PENDING',
-          paymentStatus: 'CREATING_SESSION',
-        })
+        const row = prepRes.rows.at(0)
+        if (!row) {
+          throw new CheckoutEligibilityError('Booking is not awaiting payment.')
+        }
+
+        if (row.mode === 'REUSE_URL') {
+          return {
+            mode: 'REUSE_URL' as const,
+            paymentId: row.payment_id,
+            checkoutUrl: row.checkout_url!,
+          }
+        }
+
+        const operatorTier = row.operator_tier ?? '1P'
+        const needsSettlement =
+          settlementMode === 'SUB_ACCOUNT_V2' || operatorTier === '3P'
 
         return {
           mode: 'CALL_DOKU' as const,
-          paymentId,
-          gatewayReference,
-          idempotencyKey,
-          netPayable,
-          existingCheckoutUrl: null,
-          booking,
-          supplier,
+          paymentId: row.payment_id,
+          gatewayReference: row.gateway_reference!,
+          idempotencyKey: row.idempotency_key!,
+          netPayable: Number(row.net_payable_idr ?? 0),
+          existingCheckoutUrl: row.existing_checkout_url,
+          booking: {
+            id: input.bookingId,
+            operatorTier,
+            supplierNetIdr: Number(row.supplier_net_idr ?? 0),
+          },
+          settlement: needsSettlement
+            ? await loadDokuSettlementForBookingTx(tx, input.bookingId)
+            : null,
         }
       },
     )
   } catch (error) {
-    if (isPgUniqueViolation(error)) {
-      throw new CheckoutConflictError(
-        'Concurrent checkout attempt already exists for this booking.',
-      )
-    }
-    throw error
+    mapPrepareCheckoutError(error)
   }
 
   if (prep.mode === 'REUSE_URL') {
@@ -544,13 +354,13 @@ export async function initiateDokuCheckoutCore(
       holdSettlement: settlementMode === 'HOLD_RELEASE',
       subAccountProfileId:
         settlementMode === 'SUB_ACCOUNT_V2'
-          ? (prep.supplier?.dokuSubAccountProfileId ?? undefined)
+          ? (prep.settlement?.dokuSubAccountProfileId ?? undefined)
           : undefined,
       splitFixTarget:
         prep.booking.operatorTier === '3P' &&
-        prep.supplier?.bankAccountSettlementId
+        prep.settlement?.bankAccountSettlementId
           ? {
-              accountId: prep.supplier.bankAccountSettlementId,
+              accountId: prep.settlement.bankAccountSettlementId,
               amountIdr: BigInt(prep.booking.supplierNetIdr),
             }
           : undefined,

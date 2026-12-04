@@ -1,9 +1,15 @@
 import '@tanstack/react-start/server-only'
 
-import { db, member, suppliers, withTenantContext } from '@encounter/db'
+import {
+  db,
+  getAuthDb,
+  member,
+  suppliers,
+  withTenantContext,
+} from '@encounter/db'
 import type { UserRole } from '@encounter/shared'
 import { getRequest } from '@tanstack/react-start/server'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 
 import { getAuth } from '#/lib/auth.server'
 
@@ -50,6 +56,46 @@ export async function requireStaffRole(
   return actor
 }
 
+export async function resolveSupplierMembershipForUser(
+  userId: string,
+  activeOrganizationId: string | null,
+): Promise<{ organizationId: string; supplierId: string } | null> {
+  const authDb = getAuthDb()
+  const memberRows = await authDb
+    .select({ organizationId: member.organizationId })
+    .from(member)
+    .where(
+      and(
+        eq(member.userId, userId),
+        activeOrganizationId
+          ? eq(member.organizationId, activeOrganizationId)
+          : undefined,
+      ),
+    )
+    .limit(10)
+
+  const orgIds = memberRows.map((row) => row.organizationId)
+  if (orgIds.length === 0) {
+    return null
+  }
+
+  return withTenantContext(
+    db,
+    { actorRole: 'traveler', userId },
+    async (tx) => {
+      const rows = await tx
+        .select({
+          organizationId: suppliers.organizationId,
+          supplierId: suppliers.id,
+        })
+        .from(suppliers)
+        .where(inArray(suppliers.organizationId, orgIds))
+        .limit(1)
+      return rows.at(0) ?? null
+    },
+  )
+}
+
 export async function requireSupplierActor(): Promise<{
   actor: AuthenticatedActor
   supplierId: string
@@ -57,31 +103,9 @@ export async function requireSupplierActor(): Promise<{
 }> {
   const actor = await requireAuthenticatedUser()
 
-  const membership = await withTenantContext(
-    db,
-    { actorRole: 'admin' },
-    async (tx) => {
-      const rows = await tx
-        .select({
-          organizationId: member.organizationId,
-          supplierId: suppliers.id,
-        })
-        .from(member)
-        .innerJoin(
-          suppliers,
-          eq(suppliers.organizationId, member.organizationId),
-        )
-        .where(
-          and(
-            eq(member.userId, actor.userId),
-            actor.activeOrganizationId
-              ? eq(member.organizationId, actor.activeOrganizationId)
-              : undefined,
-          ),
-        )
-        .limit(1)
-      return rows.at(0) ?? null
-    },
+  const membership = await resolveSupplierMembershipForUser(
+    actor.userId,
+    actor.activeOrganizationId,
   )
 
   if (!membership) {

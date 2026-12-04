@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 
 import {
   aiDailyUsage,
@@ -49,11 +49,17 @@ import { getAuth } from '#/lib/auth.server'
 import { checkProductAvailability } from '#/server/availability.server'
 import { createBookingRequestCore } from '#/server/booking-request.server'
 import { searchDestinations } from '#/server/destination-search.server'
+import {
+  ANON_COOKIE_NAME,
+  hashVisitorId,
+  parseCookie,
+  signVisitorToken,
+  verifyVisitorToken,
+} from '#/server/visitor-session.server'
 
 const MAX_REQUEST_BYTES = 64 * 1024
 const MAX_MESSAGES = 30
 const MAX_TOTAL_CHARS = 24_000
-const ANON_COOKIE_NAME = 'ensu_ai_anon'
 
 export class ThreadOwnershipError extends Error {
   constructor() {
@@ -94,45 +100,6 @@ export function evaluateThreadOwnership(
   }
 
   return caller.authUserId !== null ? 'claim_for_user' : 'authorized'
-}
-
-function getAnonCookieSecret(): string {
-  return (
-    process.env.ANON_AI_COOKIE_SECRET?.trim() ||
-    process.env.BETTER_AUTH_SECRET?.trim() ||
-    'dev-anon-ai-secret'
-  )
-}
-
-function signVisitorToken(visitorId: string): string {
-  const sig = createHmac('sha256', getAnonCookieSecret())
-    .update(visitorId)
-    .digest('hex')
-  return `${visitorId}.${sig}`
-}
-
-function verifyVisitorToken(token: string): string | null {
-  const [visitorId, sig] = token.split('.')
-  if (!visitorId || !sig) return null
-  const expected = createHmac('sha256', getAnonCookieSecret())
-    .update(visitorId)
-    .digest('hex')
-  return sig === expected ? visitorId : null
-}
-
-function hashVisitorId(visitorId: string): string {
-  return createHmac('sha256', getAnonCookieSecret())
-    .update(`hash:${visitorId}`)
-    .digest('hex')
-}
-
-function parseCookie(header: string | null, name: string): string | null {
-  if (!header) return null
-  for (const part of header.split(';')) {
-    const [k, ...rest] = part.trim().split('=')
-    if (k === name) return decodeURIComponent(rest.join('='))
-  }
-  return null
 }
 
 export const Route = createFileRoute('/api/concierge')({
@@ -190,10 +157,9 @@ export const Route = createFileRoute('/api/concierge')({
         // Enforce Day-1 PG Rate Limiting (per-minute + daily)
         const rateLimitResult = await withTenantContext(
           db,
-          {
-            actorRole: authUserId ? 'traveler' : 'anonymous',
-            userId: authUserId,
-          },
+          authUserId
+            ? { actorRole: 'traveler', userId: authUserId }
+            : { actorRole: 'anonymous', visitorSessionHash },
           async (tx) => {
             const minuteClass = authUserId
               ? 'ai_concierge_auth_minute'
@@ -390,7 +356,7 @@ export const Route = createFileRoute('/api/concierge')({
             async ({ category, maxPriceIdr, locale: toolLocale }) => {
               const rows = await withTenantContext(
                 db,
-                { actorRole: 'anonymous' },
+                { actorRole: 'anonymous', visitorSessionHash },
                 async (tx) => {
                   return tx
                     .select()
@@ -422,7 +388,7 @@ export const Route = createFileRoute('/api/concierge')({
           searchItineraryProductsDef.server(async ({ locale: toolLocale }) => {
             const rows = await withTenantContext(
               db,
-              { actorRole: 'anonymous' },
+              { actorRole: 'anonymous', visitorSessionHash },
               async (tx) => {
                 return tx
                   .select()
@@ -443,7 +409,7 @@ export const Route = createFileRoute('/api/concierge')({
           getProductDetailsDef.server(async ({ slug }) => {
             const expRows = await withTenantContext(
               db,
-              { actorRole: 'anonymous' },
+              { actorRole: 'anonymous', visitorSessionHash },
               async (tx) =>
                 tx
                   .select()
@@ -490,7 +456,7 @@ export const Route = createFileRoute('/api/concierge')({
             async ({ originHubCode, destinationRegionSlug, travelProfile }) => {
               const hubRows = await withTenantContext(
                 db,
-                { actorRole: 'anonymous' },
+                { actorRole: 'anonymous', visitorSessionHash },
                 async (tx) =>
                   tx
                     .select()
@@ -517,7 +483,7 @@ export const Route = createFileRoute('/api/concierge')({
           getSupplierInformationDef.server(async ({ supplierId }) => {
             const supRows = await withTenantContext(
               db,
-              { actorRole: 'anonymous' },
+              { actorRole: 'anonymous', visitorSessionHash },
               async (tx) =>
                 tx
                   .select({
@@ -581,10 +547,9 @@ export const Route = createFileRoute('/api/concierge')({
             }) => {
               await withTenantContext(
                 db,
-                {
-                  actorRole: authUserId ? 'traveler' : 'anonymous',
-                  userId: authUserId,
-                },
+                authUserId
+                  ? { actorRole: 'traveler', userId: authUserId }
+                  : { actorRole: 'anonymous', visitorSessionHash },
                 async (tx) => {
                   await tx.insert(aiToolAuditLogs).values({
                     threadId,
@@ -680,10 +645,9 @@ export const Route = createFileRoute('/api/concierge')({
             const scrubbedSummary = scrubPiiText(summary).scrubbedText
             const escalationRows = await withTenantContext(
               db,
-              {
-                actorRole: authUserId ? 'traveler' : 'anonymous',
-                userId: authUserId,
-              },
+              authUserId
+                ? { actorRole: 'traveler', userId: authUserId }
+                : { actorRole: 'anonymous', visitorSessionHash },
               async (tx) => {
                 return tx
                   .insert(aiEscalations)

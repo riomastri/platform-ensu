@@ -1,6 +1,8 @@
 import { db, provinces, regions, withTenantContext } from '@encounter/db'
 import { and, eq, ilike, or } from 'drizzle-orm'
 
+import { resolveAnonymousVisitorHash } from './visitor-session.server'
+
 export type DestinationSearchParams = {
   query?: string
   wave?: number
@@ -35,7 +37,10 @@ export async function searchDestinations(
 
   const rows = await runWithTenantContext(
     dbClient,
-    { actorRole: 'anonymous' },
+    {
+      actorRole: 'anonymous',
+      visitorSessionHash: resolveAnonymousVisitorHash(),
+    },
     async (tx) => {
       const pattern = normalizedQuery ? `%${normalizedQuery}%` : undefined
       return tx

@@ -66,7 +66,44 @@ function createFakeDb(
 
   function makeTx(workState: InMemoryState) {
     return {
-      execute: async () => undefined,
+      execute: async (query?: { queryChunks?: Array<{ value?: string[] } | unknown> }) => {
+        const chunks = query?.queryChunks
+        if (!Array.isArray(chunks)) return { rows: [] }
+        const rawText = chunks
+          .map((c) =>
+            typeof c === 'object' && c !== null && 'value' in c && Array.isArray((c as { value?: unknown }).value)
+              ? ((c as { value: string[] }).value.join(''))
+              : '',
+          )
+          .join('')
+        if (rawText.includes('persist_doku_checkout_response')) {
+          const params = chunks.filter(
+            (c) => !(typeof c === 'object' && c !== null && 'value' in c),
+          )
+          const paymentId = params[0] as string
+          const checkoutUrl = params[1] as string
+          const expiresAtRaw = params[2] as string | null
+          const target = workState.payments.find((p) => p.id === paymentId)
+          if (target) {
+            if (target.paymentReconciliationStatus === 'PENDING') {
+              target.paymentStatus =
+                target.paymentStatus === 'CREATING_SESSION'
+                  ? 'INITIATED'
+                  : target.paymentStatus
+              target.checkoutUrl = checkoutUrl
+              if (expiresAtRaw) {
+                target.checkoutExpiresAt = new Date(expiresAtRaw)
+              }
+            } else if (!target.checkoutUrl) {
+              target.checkoutUrl = checkoutUrl
+              if (expiresAtRaw && !target.checkoutExpiresAt) {
+                target.checkoutExpiresAt = new Date(expiresAtRaw)
+              }
+            }
+          }
+        }
+        return { rows: [] }
+      },
       select: (fields?: Record<string, unknown>) => ({
         from: (table: unknown) => {
           const chain = {

@@ -16,6 +16,7 @@ import {
   isNoIndexPath,
   toPublicPathname,
 } from '#/lib/routing-i18n'
+import { resolveAnonymousVisitorHash } from '#/server/visitor-session.server'
 
 const SITEMAP_CACHE_CONTROL = 'public, max-age=300, s-maxage=300'
 
@@ -95,7 +96,13 @@ export async function generateSitemapXml(): Promise<string> {
   const appOrigin = getValidatedAppUrl()
 
   const { regionRows, provinceRows, experienceRows, itineraryRows } =
-    await withTenantContext(db, { actorRole: 'anonymous' }, async (tx) => {
+    await withTenantContext(
+      db,
+      {
+        actorRole: 'anonymous',
+        visitorSessionHash: resolveAnonymousVisitorHash(),
+      },
+      async (tx) => {
       const [regRows, provRows, expRows, itinRows] = await Promise.all([
         tx.select({ slug: regions.slug }).from(regions),
         tx.select({ slug: provinces.slug }).from(provinces),

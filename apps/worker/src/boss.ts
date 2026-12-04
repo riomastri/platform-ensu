@@ -1,9 +1,9 @@
 import { asPgBossDb, createDbPool } from '@encounter/db'
-import type { EnqueueJobInTxFn } from '@encounter/domain/payments'
 import * as schema from '@encounter/db/schema'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { PgBoss } from 'pg-boss'
 import type { DbClient } from '@encounter/db'
+import type { EnqueueJobInTxFn } from '@encounter/domain/payments'
 
 export const WORKER_QUEUES = {
   BOOKING_REVIEW_TIMEOUT: 'booking.review-timeout',
@@ -20,7 +20,12 @@ export const WORKER_QUEUES = {
 export function createWorkerPool() {
   const rawMax = process.env.DB_POOL_MAX_WORKER?.trim()
   const max = rawMax ? Number.parseInt(rawMax, 10) : 15
-  return createDbPool(Number.isFinite(max) && max > 0 ? max : 15)
+  const connectionString =
+    process.env.DATABASE_WORKER_URL?.trim() || process.env.DATABASE_URL?.trim()
+  return createDbPool(
+    Number.isFinite(max) && max > 0 ? max : 15,
+    connectionString,
+  )
 }
 
 export function createWorkerDb(
